@@ -1,0 +1,208 @@
+{
+  "period_before": {
+    "type": "range",
+    "start": "2026-11-23",
+    "end": "2026-11-29"
+  },
+  "new_key": "R|2026-11-30|2026-12-06",
+  "existing_n": 0,
+  "existing_bci": [],
+  "dropped_duplicates": [],
+  "extras": [],
+  "n": 38,
+  "sheet_n": 38,
+  "total": 29510471,
+  "sheet_total": 29510471,
+  "cargas": [
+    {
+      "nombre": "2ª Quincena (Día 30)",
+      "cat": "RRHH",
+      "monto": 3218250
+    },
+    {
+      "nombre": "Turnos y Dobles",
+      "cat": "RRHH",
+      "monto": 1200000
+    },
+    {
+      "nombre": "Bono Locomoción",
+      "cat": "RRHH",
+      "monto": 200000
+    },
+    {
+      "nombre": "Bono Basura",
+      "cat": "Bono",
+      "monto": 21000
+    },
+    {
+      "nombre": "Bono Comedor",
+      "cat": "RRHH",
+      "monto": 120000
+    },
+    {
+      "nombre": "Bono Marcelo",
+      "cat": "RRHH",
+      "monto": 100000
+    },
+    {
+      "nombre": "Bono Chef",
+      "cat": "RRHH",
+      "monto": 200000
+    },
+    {
+      "nombre": "Lavado Jiménez",
+      "cat": "RRHH",
+      "monto": 70000
+    },
+    {
+      "nombre": "Javier Audiovisual",
+      "cat": "RRHH",
+      "monto": 297500
+    },
+    {
+      "nombre": "Abogada",
+      "cat": "Servicio",
+      "monto": 350000
+    },
+    {
+      "nombre": "Abastible",
+      "cat": "Servicio",
+      "monto": 671671
+    },
+    {
+      "nombre": "Chilquinta (Luz / Abono)",
+      "cat": "Servicio",
+      "monto": 400000
+    },
+    {
+      "nombre": "Mantención",
+      "cat": "Servicio",
+      "monto": 600000
+    },
+    {
+      "nombre": "Bodegaje",
+      "cat": "Servicio",
+      "monto": 174000
+    },
+    {
+      "nombre": "Pacto Proveedores",
+      "cat": "Proveedor",
+      "monto": 3732669
+    },
+    {
+      "nombre": "Crédito Informal Alberto",
+      "cat": "Crédito",
+      "monto": 2250000
+    },
+    {
+      "nombre": "Crédito Informal Matías/Pancho",
+      "cat": "Crédito",
+      "monto": 3000000
+    },
+    {
+      "nombre": "Crédito Matías a Priscila",
+      "cat": "Crédito",
+      "monto": 303000
+    },
+    {
+      "nombre": "Cuota Matías",
+      "cat": "Crédito",
+      "monto": 1250000
+    },
+    {
+      "nombre": "Crédito Fogape",
+      "cat": "Crédito",
+      "monto": 3600000
+    },
+    {
+      "nombre": "Caja Los Andes Paula",
+      "cat": "Crédito",
+      "monto": 235000
+    },
+    {
+      "nombre": "Retiro Personal Sebastián",
+      "cat": "Retiro",
+      "monto": 250000
+    },
+    {
+      "nombre": "Sra. Paty – Retiro Personal",
+      "cat": "Retiro",
+      "monto": 550000
+    },
+    {
+      "nombre": "PRISCILA BCI",
+      "cat": "Otro",
+      "monto": 550000
+    },
+    {
+      "nombre": "Priscila – Gastos Comunes",
+      "cat": "Otro",
+      "monto": 600000
+    },
+    {
+      "nombre": "Fruttalo F°50438",
+      "cat": "Otro",
+      "monto": 429938
+    },
+    {
+      "nombre": "Comercial Logistic F°50438",
+      "cat": "Otro",
+      "monto": 220511
+    },
+    {
+      "nombre": "Comercial Logistic F°50439",
+      "cat": "Otro",
+      "monto": 266892
+    },
+    {
+      "nombre": "La Vinoteca F°730043",
+      "cat": "Otro",
+      "monto": 501529
+    },
+    {
+      "nombre": "Lepe F°13417",
+      "cat": "Otro",
+      "monto": 210437
+    },
+    {
+      "nombre": "Gustavo Schele",
+      "cat": "Otro",
+      "monto": 827657
+    },
+    {
+      "nombre": "Ebisu P°2802",
+      "cat": "Otro",
+      "monto": 852387
+    },
+    {
+      "nombre": "Intertrade",
+      "cat": "Otro",
+      "monto": 140000
+    },
+    {
+      "nombre": "Serviplaga",
+      "cat": "Otro",
+      "monto": 523600
+    },
+    {
+      "nombre": "Río Sur F°5150",
+      "cat": "Otro",
+      "monto": 831753
+    },
+    {
+      "nombre": "Beef and Fish",
+      "cat": "Otro",
+      "monto": 110000
+    },
+    {
+      "nombre": "Comercial Logistic F°50442",
+      "cat": "Otro",
+      "monto": 228561
+    },
+    {
+      "nombre": "Cohesa SPA F°7649, 7777, 7867",
+      "cat": "Otro",
+      "monto": 424116
+    }
+  ]
+}
