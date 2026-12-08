@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.08.4">
+<meta name="cerebrus-version" content="2026.12.08.5">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.08.4';
+  var bootVer = '2026.12.08.5';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -2784,6 +2784,99 @@ body.dark-mode .pi-page-title{color:#f5f5f7;}
   input, select {border:none!important;background:transparent!important;font-weight:600;}
 }
 
+
+/* ---- TOPBAR MORE (tablet/móvil) ---- */
+.topbar-more{position:relative;display:none;}
+.topbar-more > summary{
+  list-style:none;cursor:pointer;user-select:none;
+  border:1px solid var(--border);border-radius:10px;padding:8px 12px;
+  font-size:13px;font-weight:700;font-family:inherit;background:var(--white);color:var(--text-strong);
+  min-height:44px;display:inline-flex;align-items:center;gap:6px;
+}
+.topbar-more > summary::-webkit-details-marker{display:none;}
+.topbar-more[open] > summary{border-color:var(--accent);color:var(--accent);}
+.topbar-more-menu{
+  position:absolute;right:0;top:calc(100% + 6px);z-index:80;
+  min-width:220px;padding:8px;border-radius:14px;border:1px solid var(--border);
+  background:var(--white);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:6px;
+}
+.topbar-more-menu .btn,.topbar-more-menu .btn-undo,.topbar-more-menu .dark-toggle{
+  width:100%;justify-content:flex-start;min-height:44px;
+}
+body.dark-mode .topbar-more > summary,body.dark-mode .topbar-more-menu{background:#1c1c1e;border-color:rgba(255,255,255,.12);}
+@media (max-width: 1180px){
+  .topbar-more{display:inline-block;}
+  .topbar-secondary{display:none!important;}
+  .online-strip{display:none!important;}
+  .sync-status{max-width:110px;}
+}
+
+/* ---- SAC PERIOD BAR (always visible) ---- */
+.sac-period-bar{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin:0 0 16px;padding:16px 18px;border-radius:16px;
+  background:linear-gradient(135deg,#fff7ed,#ffffff 55%);
+  border:1px solid rgba(234,88,12,.22);border-left:5px solid #ea580c;
+  box-shadow:0 6px 18px rgba(234,88,12,.08);
+}
+.sac-period-bar-kicker{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#c2410c;margin-bottom:4px;}
+.sac-period-bar-title{font-size:clamp(18px,2.4vw,24px);font-weight:850;letter-spacing:-.03em;color:#9a3412;line-height:1.2;}
+.sac-period-bar-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.sac-period-bar-actions .fac-btn{min-height:40px;}
+.sac-period-tools{margin:0 0 14px;}
+.sac-period-tools > summary{
+  cursor:pointer;list-style:none;user-select:none;font-size:12px;font-weight:700;color:var(--text-faint);
+  padding:8px 4px;
+}
+.sac-period-tools > summary::-webkit-details-marker{display:none;}
+.sac-period-tools > summary::before{content:'▸ ';color:var(--accent);}
+.sac-period-tools[open] > summary::before{content:'▾ ';}
+body.dark-mode .sac-period-bar{
+  background:linear-gradient(135deg,rgba(234,88,12,.18),rgba(28,28,30,.95));
+  border-color:rgba(255,159,10,.28);
+}
+body.dark-mode .sac-period-bar-kicker{color:#fdba74;}
+body.dark-mode .sac-period-bar-title{color:#ffedd5;}
+
+/* Module page heads */
+.mod-page-head{margin:0 0 16px;padding:2px 2px 0;}
+.mod-page-head .pi-page-kicker{margin-bottom:4px;}
+.mod-page-head .pi-page-title{margin:0 0 4px;}
+#creditos .mod-page-head .pi-page-kicker{color:#7c3aed;}
+#facturas .mod-page-head .pi-page-kicker{color:#dc2626;}
+#detalle .mod-page-head .pi-page-kicker{color:#475569;}
+#semanas .mod-page-head .pi-page-kicker,#historial .mod-page-head .pi-page-kicker,#resumen .mod-page-head .pi-page-kicker{color:#5e5ce6;}
+
+/* Facturas attention centre */
+.fac-attention{
+  border:1px solid rgba(220,38,38,.22);border-radius:16px;padding:12px 14px;margin-bottom:16px;
+  background:linear-gradient(180deg,#fff7f7,#ffffff);
+}
+.fac-attention-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;
+}
+.fac-attention-title{font-size:14px;font-weight:800;color:#991b1b;letter-spacing:-.01em;}
+.fac-attention-note{font-size:11px;color:var(--text-faint);}
+.fac-attention-body > [id^="fac-"]{margin-bottom:8px;}
+.fac-attention-body > [id^="fac-"]:last-child{margin-bottom:0;}
+body.dark-mode .fac-attention{background:linear-gradient(180deg,rgba(220,38,38,.12),rgba(28,28,30,.95));border-color:rgba(248,113,113,.28);}
+body.dark-mode .fac-attention-title{color:#fecaca;}
+
+/* Nav group labels */
+.nav-sep-ops{color:#c2410c;}
+.nav-sep-ana{color:#4338ca;}
+.nav-sep-cfg{color:#475569;}
+
+/* Focus-visible for clickable chrome */
+.nav-item:focus-visible,
+.export-menu-item:focus-visible,
+.user-chip:focus-visible,
+.fac-prov-card:focus-visible,
+.kpi-card:focus-visible{
+  outline:3px solid var(--ring);
+  outline-offset:2px;
+}
+
 /* ---- MOBILE RESPONSIVE ---- */
 .hamburger{display:flex;align-items:center;justify-content:center;background:none;border:none;cursor:pointer;padding:6px;border-radius:6px;color:var(--primary);font-size:20px;line-height:1;margin-right:8px;width:36px;height:36px;flex-shrink:0;}
 .nav-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:250;transition:opacity .3s ease;}
@@ -3615,26 +3708,27 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
     </div>
     <p class="nav-brand-admin">Administrado por Diego Palacios Brockhaus</p>
   </div>
-  <div class="nav-sep">Vistas</div>
-  <div class="nav-item active" id="nav-sac" onclick="showTab('sac')" title="Semana Actual"><span class="ni">⚡</span><span class="nav-label">Semana Actual</span></div>
-  <div class="nav-item" id="nav-informe" onclick="showTab('informe')" title="Informe Diario"><span class="ni">📋</span><span class="nav-label">Informe Diario</span></div>
-  <div class="nav-item" id="nav-propinas" onclick="showTab('propinas')" title="Propinas"><span class="ni">💵</span><span class="nav-label">Propinas</span></div>
-  <div class="nav-item" id="nav-facturas" onclick="showTab('facturas')" title="Facturas Proveedores"><span class="ni">🧾</span><span class="nav-label">Facturas Proveedores</span></div>
-  <div class="nav-item" id="nav-inventario" onclick="showTab('inventario')" title="Inventario"><span class="ni">📦</span><span class="nav-label">Inventario</span></div>
-  <div class="nav-item" id="nav-creditos" onclick="showTab('creditos')" title="Créditos Informales"><span class="ni">💳</span><span class="nav-label">Créditos Informales</span></div>
-  <div class="nav-item" id="nav-detalle" onclick="showTab('detalle')" title="Configuración"><span class="ni">⚙️</span><span class="nav-label">Configuración</span></div>
-  <div class="nav-item" id="nav-semanas" onclick="showTab('semanas')" title="Proyección Mensual"><span class="ni">📊</span><span class="nav-label">Proyección Mensual</span></div>
-  <div class="nav-item" id="nav-venta" onclick="showTab('sac')" style="display:none;" title="Venta Semanal"><span class="ni">📈</span><span class="nav-label">Venta Semanal</span></div>
-  <div class="nav-item" id="nav-historial" onclick="showTab('historial')" title="Historial Meses"><span class="ni">🗓</span><span class="nav-label">Historial Meses</span></div>
-  <div class="nav-item" id="nav-resumen" onclick="showTab('resumen')" title="Dashboard"><span class="ni">📊</span><span class="nav-label">Dashboard</span></div>
-  <div class="nav-sep">Secciones</div>
-  <div class="nav-item nav-sec-ingresos" onclick="goto('sec-ingresos')" title="Ingresos"><span class="ni">💰</span><span class="nav-label">Ingresos</span></div>
-  <div class="nav-item" onclick="goto('sec-mercaderia')" style="display:none;" title="Mercadería"><span class="ni">🛒</span><span class="nav-label">Mercadería</span></div>
-  <div class="nav-item nav-sec-rrhh" onclick="goto('sec-rrhh')" title="RRHH y Bonos"><span class="ni">👥</span><span class="nav-label">RRHH &amp; Bonos</span></div>
-  <div class="nav-item nav-sec-operacion" onclick="goto('sec-operacion')" title="Operación"><span class="ni">⚡</span><span class="nav-label">Operación</span></div>
-  <div class="nav-item nav-sec-pasivos" onclick="goto('sec-pasivos')" title="Pasivos"><span class="ni">🏦</span><span class="nav-label">Pasivos</span></div>
-  <div class="nav-item nav-sec-socias" onclick="goto('sec-socias')" title="Socias"><span class="ni">🤝</span><span class="nav-label">Socias</span></div>
-  <div class="nav-item nav-sec-gestion" onclick="goto('sec-gestion')" title="Gestión Sebas"><span class="ni">💼</span><span class="nav-label">Gestión Sebas</span></div>
+  <div class="nav-sep nav-sep-ops">Operación diaria</div>
+  <div class="nav-item active" id="nav-sac" onclick="showTab('sac')" role="button" tabindex="0" title="Semana Actual"><span class="ni">⚡</span><span class="nav-label">Semana Actual</span></div>
+  <div class="nav-item" id="nav-informe" onclick="showTab('informe')" role="button" tabindex="0" title="Informe Diario"><span class="ni">📋</span><span class="nav-label">Informe Diario</span></div>
+  <div class="nav-item" id="nav-propinas" onclick="showTab('propinas')" role="button" tabindex="0" title="Propinas"><span class="ni">💵</span><span class="nav-label">Propinas</span></div>
+  <div class="nav-item" id="nav-facturas" onclick="showTab('facturas')" role="button" tabindex="0" title="Facturas Proveedores"><span class="ni">🧾</span><span class="nav-label">Facturas Proveedores</span></div>
+  <div class="nav-item" id="nav-inventario" onclick="showTab('inventario')" role="button" tabindex="0" title="Inventario"><span class="ni">📦</span><span class="nav-label">Inventario</span></div>
+  <div class="nav-item" id="nav-creditos" onclick="showTab('creditos')" role="button" tabindex="0" title="Créditos Informales"><span class="ni">💳</span><span class="nav-label">Créditos Informales</span></div>
+  <div class="nav-sep nav-sep-ana">Análisis</div>
+  <div class="nav-item" id="nav-semanas" onclick="showTab('semanas')" role="button" tabindex="0" title="Proyección Mensual"><span class="ni">📊</span><span class="nav-label">Proyección Mensual</span></div>
+  <div class="nav-item" id="nav-venta" onclick="showTab('sac')" style="display:none;" role="button" tabindex="0" title="Venta Semanal"><span class="ni">📈</span><span class="nav-label">Venta Semanal</span></div>
+  <div class="nav-item" id="nav-historial" onclick="showTab('historial')" role="button" tabindex="0" title="Historial Meses"><span class="ni">🗓</span><span class="nav-label">Historial Meses</span></div>
+  <div class="nav-item" id="nav-resumen" onclick="showTab('resumen')" role="button" tabindex="0" title="Dashboard"><span class="ni">📊</span><span class="nav-label">Dashboard</span></div>
+  <div class="nav-sep nav-sep-cfg">Configuración</div>
+  <div class="nav-item" id="nav-detalle" onclick="showTab('detalle')" role="button" tabindex="0" title="Configuración"><span class="ni">⚙️</span><span class="nav-label">Configuración</span></div>
+  <div class="nav-item nav-sec-ingresos" onclick="goto('sec-ingresos')" role="button" tabindex="0" title="Ingresos"><span class="ni">💰</span><span class="nav-label">Ingresos</span></div>
+  <div class="nav-item" onclick="goto('sec-mercaderia')" style="display:none;" role="button" tabindex="0" title="Mercadería"><span class="ni">🛒</span><span class="nav-label">Mercadería</span></div>
+  <div class="nav-item nav-sec-rrhh" onclick="goto('sec-rrhh')" role="button" tabindex="0" title="RRHH y Bonos"><span class="ni">👥</span><span class="nav-label">RRHH &amp; Bonos</span></div>
+  <div class="nav-item nav-sec-operacion" onclick="goto('sec-operacion')" role="button" tabindex="0" title="Operación"><span class="ni">⚡</span><span class="nav-label">Operación</span></div>
+  <div class="nav-item nav-sec-pasivos" onclick="goto('sec-pasivos')" role="button" tabindex="0" title="Pasivos"><span class="ni">🏦</span><span class="nav-label">Pasivos</span></div>
+  <div class="nav-item nav-sec-socias" onclick="goto('sec-socias')" role="button" tabindex="0" title="Socias"><span class="ni">🤝</span><span class="nav-label">Socias</span></div>
+  <div class="nav-item nav-sec-gestion" onclick="goto('sec-gestion')" role="button" tabindex="0" title="Gestión Sebas"><span class="ni">💼</span><span class="nav-label">Gestión Sebas</span></div>
   <button type="button" class="nav-collapse-btn" id="nav-collapse-btn" onclick="toggleNavCollapse()" aria-label="Ocultar menú" title="Ocultar nombres del menú"><span class="nav-collapse-ico">‹</span><span class="nav-label">Ocultar menú</span></button>
 </nav>
 
@@ -3730,23 +3824,35 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
       <span class="sync-status" id="sync-status" title="Sincronización con Google (carga, guardado, errores)"></span>
       <span class="sync-risk" id="sync-risk" style="display:none;" title="No editen la misma pestaña/área al mismo tiempo: al guardar puede haber conflicto o pisado y tocar recargar desde nube.">⚠ Concurrencia</span>
       <span class="mode-badge mode-local" id="mode-badge" title="Modo de almacenamiento: nube o solo este equipo">💾 LOCAL</span>
-      <span class="user-chip" id="user-chip" onclick="openLogPanel()" title="Ver registro de actividad">👤 —</span>
-      <button class="btn-undo" id="btn-undo" onclick="undo()" disabled title="Deshacer último cambio (Ctrl+Z)">↩ Deshacer</button>
-      <button class="btn" onclick="showAvisosManual()" title="Mostrar avisos del día">🔔 Avisos</button>
-      <button class="btn" onclick="checkAppVersion(true)" title="Buscar actualizaciones">🔄 Actualizar</button>
-      <button type="button" class="dark-toggle" id="btn-tts-toggle" onclick="toggleCerebrusTts()" title="Voz del sistema: bienvenida y avisos">🔊</button>
-      <button class="dark-toggle" onclick="toggleDark()" id="dark-btn" title="Modo oscuro">🌙</button>
+      <span class="user-chip" id="user-chip" onclick="openLogPanel()" role="button" tabindex="0" title="Ver registro de actividad">👤 —</span>
+      <span class="topbar-secondary">
+        <button class="btn-undo" id="btn-undo" onclick="undo()" disabled title="Deshacer último cambio (Ctrl+Z)">↩ Deshacer</button>
+        <button class="btn" onclick="showAvisosManual()" title="Mostrar avisos del día">🔔 Avisos</button>
+        <button class="btn" onclick="checkAppVersion(true)" title="Buscar actualizaciones">🔄 Actualizar</button>
+        <button type="button" class="dark-toggle" id="btn-tts-toggle" onclick="toggleCerebrusTts()" title="Voz del sistema: bienvenida y avisos" aria-label="Voz">🔊</button>
+        <button class="dark-toggle" onclick="toggleDark()" id="dark-btn" title="Modo oscuro" aria-label="Modo oscuro">🌙</button>
+      </span>
+      <details class="topbar-more" id="topbar-more">
+        <summary aria-label="Más acciones">⋯ Más</summary>
+        <div class="topbar-more-menu">
+          <button class="btn-undo" id="btn-undo-more" onclick="undo();document.getElementById('topbar-more').removeAttribute('open')" disabled title="Deshacer">↩ Deshacer</button>
+          <button class="btn" onclick="showAvisosManual();document.getElementById('topbar-more').removeAttribute('open')">🔔 Avisos</button>
+          <button class="btn" onclick="checkAppVersion(true);document.getElementById('topbar-more').removeAttribute('open')">🔄 Actualizar</button>
+          <button type="button" class="dark-toggle" onclick="toggleCerebrusTts();document.getElementById('topbar-more').removeAttribute('open')">🔊 Voz</button>
+          <button class="dark-toggle" onclick="toggleDark();document.getElementById('topbar-more').removeAttribute('open')">🌙 Tema</button>
+        </div>
+      </details>
       <button class="btn btn-save" id="btn-save-indicator" onclick="saveState()">💾 Guardar</button>
       <div class="export-menu" id="exportMenu">
         <button class="btn btn-export" onclick="toggleExportMenu()">📤 Exportar ▾</button>
         <div class="export-menu-list" id="exportList">
-          <div class="export-menu-item" onclick="exportHTML()"><span class="emi">🌐</span> Archivo HTML <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">portátil</span></div>
-          <div class="export-menu-item" onclick="exportJSON()"><span class="emi">🧩</span> Respaldo JSON <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">estado completo</span></div>
-          <div class="export-menu-item" onclick="exportGastosReferenciaWord()"><span class="emi">📝</span> Word · gastos referencia <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">fijos + cargas SAC</span></div>
-          <div class="export-menu-item" onclick="importJSON()"><span class="emi">📥</span> Importar JSON <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">restaurar estado</span></div>
+          <div class="export-menu-item" onclick="exportHTML()" role="button" tabindex="0"><span class="emi">🌐</span> Archivo HTML <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">portátil</span></div>
+          <div class="export-menu-item" onclick="exportJSON()" role="button" tabindex="0"><span class="emi">🧩</span> Respaldo JSON <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">estado completo</span></div>
+          <div class="export-menu-item" onclick="exportGastosReferenciaWord()" role="button" tabindex="0"><span class="emi">📝</span> Word · gastos referencia <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">fijos + cargas SAC</span></div>
+          <div class="export-menu-item" onclick="importJSON()" role="button" tabindex="0"><span class="emi">📥</span> Importar JSON <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">restaurar estado</span></div>
           <hr class="export-sep-line">
-          <div class="export-menu-item" onclick="exportExcel()"><span class="emi">📊</span> Excel (.xlsx)</div>
-          <div class="export-menu-item" onclick="exportPDF()"><span class="emi">🖨</span> PDF / Imprimir</div>
+          <div class="export-menu-item" onclick="exportExcel()" role="button" tabindex="0"><span class="emi">📊</span> Excel (.xlsx)</div>
+          <div class="export-menu-item" onclick="exportPDF()" role="button" tabindex="0"><span class="emi">🖨</span> PDF / Imprimir</div>
         </div>
       </div>
     </div>
@@ -3756,7 +3862,12 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
   <div id="resumen" class="tab-content active">
     <div class="content">
 
-      <!-- Reloj — hora Chile -->
+            <div class="mod-page-head pi-page-head">
+        <div class="pi-page-kicker">Cerebrus · Resumen</div>
+        <h2 class="pi-page-title">Dashboard</h2>
+        <p class="pi-page-sub">Vista rápida del mes, calendario y distribución de egresos.</p>
+      </div>
+<!-- Reloj — hora Chile -->
       <div class="dash-clock-bar" id="dash-clock-bar">
         <div class="dash-clock-inner">
           <span class="dash-clock-label">🕐 Chile</span>
@@ -4009,17 +4120,21 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
   <div id="sac" class="tab-content">
     <div class="content">
 
-      <details class="sac-toolbar-fold" id="sac-periodo-fold">
-        <summary>
-          <span>📅 Período en edición</span>
-          <span class="sac-help" title="Ventas y cargas se guardan por período (lun–dom). Usa «Cambiar período» para otra semana. Los bloques 1–4 del mes no siempre coinciden con lun–dom.">?</span>
-          <span class="sac-toolbar-summary-desc" id="sac-toolbar-desc">Cargando…</span>
-        </summary>
-        <div class="sac-toolbar-expanded">
+      <div class="sac-period-bar" id="sac-periodo-fold">
+        <div class="sac-period-bar-main">
+          <div class="sac-period-bar-kicker">Período en edición</div>
+          <div class="sac-period-bar-title" id="sac-toolbar-desc">Cargando…</div>
+        </div>
+        <div class="sac-period-bar-actions">
+          <button type="button" class="fac-btn" onclick="sacAbrirElegirSemana()">📆 Cambiar período</button>
+          <button type="button" class="fac-btn sac-close-btn" onclick="sacCerrarSemanaClick()">📋 Cerrar semana</button>
+        </div>
+      </div>
+      <details class="sac-period-tools sac-toolbar-fold">
+        <summary>Más herramientas del período</summary>
+        <div class="sac-toolbar-expanded" style="padding-top:4px;">
           <div class="sac-toolbar-actions">
-            <button type="button" class="fac-btn" onclick="sacAbrirElegirSemana()">📆 Cambiar período</button>
             <button type="button" class="fac-btn" onclick="exportGastosReferenciaWord()" title="Word con gastos fijos (config) y cargas de todas las semanas — columna para montos nuevos">📝 Word referencia</button>
-            <button type="button" class="fac-btn sac-close-btn" onclick="sacCerrarSemanaClick()">📋 Cerrar semana</button>
           </div>
           <details id="sac-periodos-datos-wrap" class="sac-period-alt" style="display:none;margin:10px 0 0;">
             <summary>Otras semanas con datos</summary>
@@ -4314,7 +4429,12 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
   <!-- ======= TAB SEMANAS ======= -->
   <div id="semanas" class="tab-content">
     <div class="content">
-      <div class="week-intro">
+            <div class="mod-page-head pi-page-head">
+        <div class="pi-page-kicker">Cerebrus · Análisis</div>
+        <h2 class="pi-page-title">Proyección mensual</h2>
+        <p class="pi-page-sub">Distribución semanal de cargas fijas y calendario del mes.</p>
+      </div>
+<div class="week-intro">
         <strong>📊 Proyección Mensual</strong> — Vista de referencia: cómo se distribuyen tus gastos fijos en las 4 semanas del mes según Configuración. Solo informativo — los pagos reales se gestionan en <b>⚡ Semana Actual</b>.
         <br><br>
         <div class="week-legend">
@@ -4517,6 +4637,11 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
   <!-- ======= TAB CRÉDITOS INFORMALES ======= -->
   <div id="creditos" class="tab-content">
     <div class="content">
+      <div class="mod-page-head pi-page-head">
+        <div class="pi-page-kicker">Cerebrus · Deudas</div>
+        <h2 class="pi-page-title">Créditos informales</h2>
+        <p class="pi-page-sub">Seguimiento de cuotas, saldos y pagos por acreedor.</p>
+      </div>
 
       <!-- Alert banner -->
       <div class="cred-alert-banner" id="cred-alert-banner">
@@ -4777,40 +4902,52 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
   <!-- ======= TAB FACTURAS PROVEEDORES ======= -->
   <div id="facturas" class="tab-content">
     <div class="content">
-
-      <!-- Panel NC / documentos pendientes -->
-      <div id="fac-nc-panel" style="display:none;"></div>
-      <!-- Tareas: revisar documento físico (escaneo ilegible) -->
-      <div id="fac-revisar-panel" style="display:none;"></div>
-
-      <!-- Alerta vencimientos próximos -->
-      <!-- Vencimientos: solo botón discreto, lista desplegable al hacer click -->
-      <div id="fac-venc-banner" style="display:none;margin-bottom:10px;">
-        <button onclick="document.getElementById('fac-venc-detail').style.display=document.getElementById('fac-venc-detail').style.display==='none'?'block':'none'"
-          style="background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:6px 14px;font-size:11px;font-weight:700;color:#991b1b;cursor:pointer;font-family:inherit;">
-          🔔 <span id="fac-venc-count">0</span> factura(s) por vencer — ver detalle ▾
-        </button>
-        <button class="fac-btn" style="margin-left:6px;padding:4px 8px;font-size:10px;" onclick="facDismissWarning('venc')">Ocultar</button>
-        <div id="fac-venc-detail" style="display:none;margin-top:8px;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:10px 14px;">
-          <div id="fac-venc-list"></div>
-        </div>
+      <div class="mod-page-head pi-page-head">
+        <div class="pi-page-kicker">Cerebrus · Proveedores</div>
+        <h2 class="pi-page-title">Facturas</h2>
+        <p class="pi-page-sub">Pagos, vencimientos y documentos por proveedor.</p>
       </div>
 
-      <!-- Alerta conflictos RUT -->
-      <div id="fac-rut-banner" style="display:none;margin-bottom:12px;"></div>
+      <div class="fac-attention" id="fac-attention">
+        <div class="fac-attention-head">
+          <div class="fac-attention-title">Centro de atención</div>
+          <div class="fac-attention-note">NC, revisar papel, vencimientos, RUT y duplicados</div>
+        </div>
+        <div class="fac-attention-body">
+          <!-- Panel NC / documentos pendientes -->
+          <div id="fac-nc-panel" style="display:none;"></div>
+          <!-- Tareas: revisar documento físico (escaneo ilegible) -->
+          <div id="fac-revisar-panel" style="display:none;"></div>
 
-      <!-- Alerta duplicados -->
-      <div id="fac-dup-banner" style="display:none;margin-bottom:16px;padding:12px 16px;background:#fef2f2;border:1px solid #fecaca;border-radius:var(--radius-sm);font-size:12px;color:#991b1b;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <strong>⚠ Posibles facturas duplicadas detectadas</strong>
-          <div style="display:flex;gap:6px;">
-            <button class="fac-btn" style="font-size:10px;padding:3px 8px;" onclick="facCheckAllDuplicates()">Revisar de nuevo</button>
-            <button class="fac-btn" style="font-size:10px;padding:3px 8px;" onclick="facDupSelectAll(true)">Seleccionar todo</button>
-            <button class="fac-btn success" style="font-size:10px;padding:3px 8px;" onclick="facDupApplySelected()">Aprobar unificación</button>
-            <button class="fac-btn" style="font-size:10px;padding:3px 8px;" onclick="facDismissWarning('dup')">Ocultar</button>
+          <!-- Alerta vencimientos próximos -->
+          <div id="fac-venc-banner" style="display:none;margin-bottom:10px;">
+            <button onclick="document.getElementById('fac-venc-detail').style.display=document.getElementById('fac-venc-detail').style.display==='none'?'block':'none'"
+              style="background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:6px 14px;font-size:11px;font-weight:700;color:#991b1b;cursor:pointer;font-family:inherit;">
+              🔔 <span id="fac-venc-count">0</span> factura(s) por vencer — ver detalle ▾
+            </button>
+            <button class="fac-btn" style="margin-left:6px;padding:4px 8px;font-size:10px;" onclick="facDismissWarning('venc')">Ocultar</button>
+            <div id="fac-venc-detail" style="display:none;margin-top:8px;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:10px 14px;">
+              <div id="fac-venc-list"></div>
+            </div>
+          </div>
+
+          <!-- Alerta conflictos RUT -->
+          <div id="fac-rut-banner" style="display:none;margin-bottom:12px;"></div>
+
+          <!-- Alerta duplicados -->
+          <div id="fac-dup-banner" style="display:none;margin-bottom:8px;padding:12px 16px;background:#fef2f2;border:1px solid #fecaca;border-radius:var(--radius-sm);font-size:12px;color:#991b1b;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <strong>⚠ Posibles facturas duplicadas detectadas</strong>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="fac-btn" style="font-size:10px;padding:3px 8px;" onclick="facCheckAllDuplicates()">Revisar de nuevo</button>
+                <button class="fac-btn" style="font-size:10px;padding:3px 8px;" onclick="facDupSelectAll(true)">Seleccionar todo</button>
+                <button class="fac-btn success" style="font-size:10px;padding:3px 8px;" onclick="facDupApplySelected()">Aprobar unificación</button>
+                <button class="fac-btn" style="font-size:10px;padding:3px 8px;" onclick="facDismissWarning('dup')">Ocultar</button>
+              </div>
+            </div>
+            <div id="fac-dup-list" style="margin-top:8px;display:flex;flex-direction:column;gap:4px;"></div>
           </div>
         </div>
-        <div id="fac-dup-list" style="margin-top:8px;display:flex;flex-direction:column;gap:4px;"></div>
       </div>
 
       <!-- KPIs -->
@@ -6096,7 +6233,12 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
   <!-- ======= TAB HISTORIAL ======= -->
   <div id="historial" class="tab-content">
     <div class="content">
-      <div class="close-month-form">
+            <div class="mod-page-head pi-page-head">
+        <div class="pi-page-kicker">Cerebrus · Análisis</div>
+        <h2 class="pi-page-title">Historial de meses</h2>
+        <p class="pi-page-sub">Meses cerrados y fotografías del estado financiero.</p>
+      </div>
+<div class="close-month-form">
         <h3>📸 Cerrar Mes Actual</h3>
         <p style="font-size:11px;color:var(--text-faint);margin-bottom:12px;">Guarda una fotografía del estado actual del mes. Podrás consultarla o recuperarla cuando quieras.</p>
         <div class="close-month-row">
@@ -6112,7 +6254,12 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
   <div id="detalle" class="tab-content">
     <div class="content">
 
-      <!-- BÚSQUEDA -->
+            <div class="mod-page-head pi-page-head">
+        <div class="pi-page-kicker">Cerebrus · Configuración</div>
+        <h2 class="pi-page-title">Configuración</h2>
+        <p class="pi-page-sub">Ingresos, RRHH, operación, pasivos, socias y cargas de gestión.</p>
+      </div>
+<!-- BÚSQUEDA -->
       <div class="search-bar">
         <span class="search-icon">🔍</span>
         <input type="text" id="search-input" placeholder="Buscar ítem en todas las secciones…" oninput="doSearch(this.value)">
@@ -7273,6 +7420,34 @@ document.addEventListener('click', e => {
 // ============================================================
 //  DARK MODE
 // ============================================================
+function cerebrusSyncUndoButtons() {
+  try {
+    var a = document.getElementById('btn-undo');
+    var b = document.getElementById('btn-undo-more');
+    if (a && b) b.disabled = !!a.disabled;
+  } catch (e) {}
+}
+function cerebrusBindNavKeyboard() {
+  document.querySelectorAll('.nav-item[role="button"], .export-menu-item[role="button"], .user-chip[role="button"]').forEach(function(el) {
+    if (el.dataset.keyBound === '1') return;
+    el.dataset.keyBound = '1';
+    el.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        el.click();
+      }
+    });
+  });
+}
+document.addEventListener('DOMContentLoaded', function() {
+  try { cerebrusBindNavKeyboard(); } catch (e) {}
+  try {
+    var obs = new MutationObserver(function() { cerebrusSyncUndoButtons(); });
+    var u = document.getElementById('btn-undo');
+    if (u) obs.observe(u, { attributes: true, attributeFilter: ['disabled'] });
+  } catch (e2) {}
+});
+
 function toggleDark() {
   const isDark = document.body.classList.toggle('dark-mode');
   document.getElementById('dark-btn').textContent = isDark ? '☀️' : '🌙';
@@ -7591,7 +7766,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.08.4';
+const APP_VERSION = '2026.12.08.5';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -26683,7 +26858,7 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.08.4"></script>
+<script src="js/sac.js?v=2026.12.08.5"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
