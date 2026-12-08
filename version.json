@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.08.5",
-  "notes": "Topbar liviana, período SAC visible, headers unificados, nav agrupada y centro de atención Facturas."
+  "version": "2026.12.08.6",
+  "notes": "Topbar liviana, período SAC visible, headers, nav agrupada, atención Facturas; sync undo en Más."
 }
