@@ -5,20 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.11.13.2">
+<meta name="cerebrus-version" content="2026.12.08.2">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
   try {
     document.documentElement.classList.add('cerebrus-sin-inventario');
-    if (String(localStorage.getItem('cerebrus_user')||'').toLowerCase() === 'bodega') {
+    var savedUser = String(localStorage.getItem('cerebrus_user')||'');
+    var savedNorm = savedUser.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+    if (savedNorm === 'bodega') {
       localStorage.removeItem('cerebrus_user');
       location.replace('servare/index.html');
       return;
     }
+    if (savedNorm === 'sebastian' || savedNorm === 'sebas') {
+      localStorage.removeItem('cerebrus_user');
+      try { sessionStorage.removeItem('cerebrus_reload_user'); } catch (e2) {}
+    }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.11.13.2';
+  var bootVer = '2026.12.08.2';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -1350,8 +1356,7 @@ body.dark-mode .inv-cat-btn{background:#1e293b;}
 body.dark-mode .fac-venc-banner{background:#2d1a1a;border-color:#7f1d1d;}
 
 /* ---- FINANZAS SEBAS ---- */
-/* Finanzas Sebas: solo Diego y Sebastián (clase user-sebas-ok en login) */
-body:not(.user-sebas-ok) #nav-sebas{display:none!important;}
+/* Finanzas Sebas retirado del menú */
 
 /* ── BODEGA: app aparte en /servare/ (ya no entra a Cerebrus) ── */
 html.cerebrus-sin-inventario #nav-inventario,
@@ -3431,7 +3436,6 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
   <div class="nav-item" id="nav-facturas" onclick="showTab('facturas')" title="Facturas Proveedores"><span class="ni">🧾</span><span class="nav-label">Facturas Proveedores</span></div>
   <div class="nav-item" id="nav-inventario" onclick="showTab('inventario')" title="Inventario"><span class="ni">📦</span><span class="nav-label">Inventario</span></div>
   <div class="nav-item" id="nav-creditos" onclick="showTab('creditos')" title="Créditos Informales"><span class="ni">💳</span><span class="nav-label">Créditos Informales</span></div>
-  <div class="nav-item" id="nav-sebas" onclick="showTab('sebas')" title="Finanzas Sebas"><span class="ni">🔐</span><span class="nav-label">Finanzas Sebas</span></div>
   <div class="nav-item" id="nav-detalle" onclick="showTab('detalle')" title="Configuración"><span class="ni">⚙️</span><span class="nav-label">Configuración</span></div>
   <div class="nav-item" id="nav-semanas" onclick="showTab('semanas')" title="Proyección Mensual"><span class="ni">📊</span><span class="nav-label">Proyección Mensual</span></div>
   <div class="nav-item" id="nav-venta" onclick="showTab('sac')" style="display:none;" title="Venta Semanal"><span class="ni">📈</span><span class="nav-label">Venta Semanal</span></div>
@@ -3460,10 +3464,6 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
     <!-- Paso 1: elegir usuario -->
     <div id="login-step1">
       <div class="login-users">
-        <button class="login-user-btn login-user-sebas" onclick="selectUser('Sebastián','Gerente General','#2980b9','SE')">
-          <div class="login-avatar av-sebas">SE</div>
-          <div><div class="login-user-name">Sebastián</div><div class="login-user-role">Gerente General</div></div>
-        </button>
         <button class="login-user-btn login-user-alberto" onclick="selectUser('Alberto','Administrador','#27ae60','AL')">
           <div class="login-avatar av-alberto">AL</div>
           <div><div class="login-user-name">Alberto</div><div class="login-user-role">Administrador</div></div>
@@ -4446,7 +4446,6 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
         <div class="cred-modal-input-label">Pagado por</div>
         <select class="cred-modal-input-user" id="cred-modal-user">
           <option value="Diego">Diego</option>
-          <option value="Sebastián">Sebastián</option>
           <option value="Alberto">Alberto</option>
           <option value="Priscila">Priscila</option>
           <option value="Otro">Otro</option>
@@ -5335,8 +5334,6 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
         </div>
         <input type="file" id="inv-restore-file" accept=".json,application/json" style="display:none;" onchange="invHandleRestoreFile(this.files && this.files[0])">
         <input type="file" id="inv-rescate-precios-json" accept="application/json,.json" style="display:none;" onchange="invImportPreciosRescateJsonPick(event)">
-        <input type="file" id="seb-comp-tsv-file" accept=".txt,.tsv,.csv,text/plain,text/tab-separated-values" style="display:none;" onchange="sebHandleCompTsvFile(this.files && this.files[0])">
-        <input type="file" id="seb-fm-pack-file" multiple accept=".tab,.txt,.tsv,.csv,text/plain,text/tab-separated-values" style="display:none;" onchange="sebHandleFmPackFiles(this.files)">
         <div class="inv-filter-bar" id="inv-filter-bar">
           <div class="inv-filter-bar-title">Filtrar y ordenar — lista general</div>
           <div class="inv-filter-row">
@@ -5698,13 +5695,6 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
   <div id="propinas" class="tab-content">
     <div class="content">
       <div class="prop-wrap" id="prop-content"></div>
-    </div>
-  </div>
-
-  <!-- ======= TAB FINANZAS SEBAS ======= -->
-  <div id="sebas" class="tab-content">
-    <div class="content" id="sebas-content">
-      <!-- JS renders this entirely -->
     </div>
   </div>
 
@@ -7415,7 +7405,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.11.13.2';
+const APP_VERSION = '2026.12.08.2';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -7474,12 +7464,15 @@ function cerebrusRestoreLoginAfterVersionReload_() {
     sessionStorage.removeItem('cerebrus_reload_user');
     if (!u) u = localStorage.getItem('cerebrus_user') || '';
     if (!u || typeof selectUser !== 'function') return;
+    if (typeof cerebrusLoginUserAllowed_ === 'function' && !cerebrusLoginUserAllowed_(u)) {
+      try { localStorage.removeItem('cerebrus_user'); } catch (e2) {}
+      return;
+    }
     if (CEREBRUS_BODEGA_EN_SERVARE && String(u).toLowerCase() === 'bodega') {
       window.location.href = cerebrusBodegaAppUrl_();
       return;
     }
     const map = {
-      'Sebastián': ['Gerente General', '#2980b9', 'SE'],
       'Alberto': ['Administrador', '#27ae60', 'AL'],
       'Diego': ['Subgerente', '#e67e22', 'DP'],
       'Priscila': ['Socia', '#8e44ad', 'PR']
@@ -8108,7 +8101,7 @@ function closeNav() {
 }
 
 function sebasModuleAllowed() {
-  return currentUser === 'Diego' || currentUser === 'Sebastián';
+  return false;
 }
 
 function cerebrusUsuarioBodega() {
@@ -8139,9 +8132,8 @@ function showTab(tabId) {
     window.location.href = cerebrusBodegaAppUrl_();
     return;
   }
-  if (tabId === 'sebas' && !sebasModuleAllowed()) {
+  if (tabId === 'sebas') {
     tabId = 'resumen';
-    notify('🔐 Finanzas Sebas solo está disponible para Sebastián y Diego.');
   }
   if (!_cloudInitialLoadDone && tabId !== 'sac' && tabId !== 'resumen') {
     _userPickedTabBeforeCloud = true;
@@ -8152,13 +8144,13 @@ function showTab(tabId) {
   if (_prevTabId === 'sac' && tabId !== 'sac' && typeof sacToggleCargasFocus === 'function') {
     sacToggleCargasFocus(false);
   }
-  ['resumen','sac','semanas','venta','historial','creditos','facturas','inventario','propinas','sebas','informe','detalle'].forEach(t => {
+  ['resumen','sac','semanas','venta','historial','creditos','facturas','inventario','propinas','informe','detalle'].forEach(t => {
     const el = document.getElementById(t);
     if (el) el.classList.toggle('active', t===tabId);
     const nav = document.getElementById('nav-'+t);
     if (nav) nav.classList.toggle('active', t===tabId);
   });
-  const titles = {resumen:'Dashboard', sac:'⚡ Semana Actual', semanas:'Plan de Carga Semanal', venta:'Venta Semanal — Estimado vs Real', historial:'Historial de Meses', creditos:'Créditos Informales', facturas:'Facturas Proveedores', inventario:'Inventario y Pedido Semanal', propinas:'💵 Propinas', sebas:'🔐 Finanzas Personales Sebastián', informe:'Informe Diario Financiero', detalle:'Configuración'};
+  const titles = {resumen:'Dashboard', sac:'⚡ Semana Actual', semanas:'Plan de Carga Semanal', venta:'Venta Semanal — Estimado vs Real', historial:'Historial de Meses', creditos:'Créditos Informales', facturas:'Facturas Proveedores', inventario:'Inventario y Pedido Semanal', propinas:'💵 Propinas', informe:'Informe Diario Financiero', detalle:'Configuración'};
   set('tab-title', titles[tabId]||tabId);
   if (tabId==='sac')        sacRender();
   if (tabId==='semanas')    { renderWeeks(); calRenderWeekStrip(0); }
@@ -8176,7 +8168,6 @@ function showTab(tabId) {
     }
   }
   if (tabId==='propinas')   propRender();
-  if (tabId==='sebas')      sebRender();
   if (tabId==='informe') {
     try { closeStartupAlert(); } catch (e) {}
     infInit();
@@ -9541,7 +9532,7 @@ function openCredModal(credId) {
   const pu = document.getElementById('cred-modal-user');
   if (pu) {
     const by = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : 'Diego';
-    const allowed = ['Diego','Sebastián','Alberto','Priscila'];
+    const allowed = ['Diego','Alberto','Priscila'];
     pu.value = allowed.includes(by) ? by : 'Otro';
   }
   set('cred-modal-hint', 'Cuota estándar: ' + fmt(cuotaV) + '. Puedes cambiar el monto si el pago es distinto.');
@@ -14200,8 +14191,31 @@ const USER_COLORS = {'Sebastián':'#2980b9','Alberto':'#27ae60','Diego':'#e67e22
 function userColor(u)    { return USER_COLORS[u] || '#8e44ad'; }
 function userInitials(u) { return (u||'?').slice(0,2).toUpperCase(); }
 
+function cerebrusNormLoginName_(name) {
+  try {
+    return String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  } catch (e) {
+    return String(name || '').trim().toLowerCase();
+  }
+}
+function cerebrusLoginUserAllowed_(name) {
+  const n = cerebrusNormLoginName_(name);
+  return n === 'diego' || n === 'alberto' || n === 'priscila';
+}
+
 // ── PASO 1: elegir usuario ──
 function selectUser(name, role, color, initials) {
+  if (!cerebrusLoginUserAllowed_(name)) {
+    _pendingUser = '';
+    try { localStorage.removeItem('cerebrus_user'); } catch (e) {}
+    const step2 = document.getElementById('login-step2');
+    const step1 = document.getElementById('login-step1');
+    if (step2) step2.style.display = 'none';
+    if (step1) step1.style.display = 'block';
+    const err = document.getElementById('login-err');
+    if (err) err.textContent = '';
+    return;
+  }
   _pendingUser   = name;
   _loginAttempts = 0;
   document.getElementById('login-step1').style.display = 'none';
@@ -14229,6 +14243,10 @@ function backToUsers() {
 // La contraseña va en texto plano por HTTPS — el servidor la hashea con SHA-256
 async function submitPassword() {
   if (!_pendingUser) return;
+  if (!cerebrusLoginUserAllowed_(_pendingUser)) {
+    backToUsers();
+    return;
+  }
   if (_loginAttempts >= MAX_ATTEMPTS) return;
   const pass = (document.getElementById('login-pass-input').value || '').trim();
   if (!pass) { document.getElementById('login-err').textContent = 'Ingresa tu contraseña'; return; }
@@ -14300,12 +14318,7 @@ function _finishLogin() {
   document.getElementById('login-overlay').style.display = 'none';
   set('user-chip', '👤 ' + currentUser);
   try { localStorage.setItem('cerebrus_user', currentUser); } catch(e){}
-  // Finanzas Sebas: solo Diego y Sebastián
-  if (currentUser === 'Diego' || currentUser === 'Sebastián') {
-    document.body.classList.add('user-sebas-ok');
-  } else {
-    document.body.classList.remove('user-sebas-ok');
-  }
+  document.body.classList.remove('user-sebas-ok');
   // Bodega: solo ve Inventario
   if (cerebrusUsuarioBodega()) {
     document.body.classList.add('user-bodega');
@@ -23541,7 +23554,7 @@ function infReset() {
 
 // ============================================================
 //  FINANZAS PERSONALES SEBASTIÁN
-//  Solo accesible para Sebastián y Diego — Alberto bloqueado
+//  Solo accesible para Diego
 // ============================================================
 
 const SEB_BANCO_COLORS = {
@@ -23632,27 +23645,7 @@ let _sebCompSearch = '';
 let _sebCompSelId  = null;
 
 function sebRender() {
-  const el = document.getElementById('sebas-content'); if (!el) return;
-  if (!sebasModuleAllowed()) {
-    el.innerHTML = `<div class="seb-locked">
-      <div class="seb-locked-icon">🔒</div>
-      <div style="font-size:16px;font-weight:700;margin-bottom:8px;">Acceso restringido</div>
-      <div style="font-size:13px;color:#94a3b8;">Este módulo solo está disponible para Sebastián y Diego.</div>
-    </div>`;
-    return;
-  }
-  sebInit();
-  el.innerHTML = `
-    <div class="seb-subtab-bar">
-      <button class="seb-stab ${_sebSubtab==='resumen'?'active':''}"   onclick="sebSubTab('resumen')">📊 Resumen</button>
-      <button class="seb-stab ${_sebSubtab==='bancos'?'active':''}"    onclick="sebSubTab('bancos')">🏦 Cuentas</button>
-      <button class="seb-stab ${_sebSubtab==='tarjetas'?'active':''}"  onclick="sebSubTab('tarjetas')">💳 Tarjetas</button>
-      <button class="seb-stab ${_sebSubtab==='lineas'?'active':''}"    onclick="sebSubTab('lineas')">📈 Líneas Crédito</button>
-      <button class="seb-stab ${_sebSubtab==='compromisos'?'active':''}" onclick="sebSubTab('compromisos')">🔨 Compromisos</button>
-      <button class="seb-stab ${_sebSubtab==='gastos'?'active':''}"    onclick="sebSubTab('gastos')">📅 Gastos Fijos</button>
-    </div>
-    <div id="seb-panel"></div>`;
-  sebRenderPanel();
+  try { showTab('resumen'); } catch (e) {}
 }
 
 function sebSubTab(tab) {
@@ -24477,13 +24470,13 @@ function sebFmParseCompromisosExport(text) {
 }
 
 function sebPickFmPack() {
-  if (!sebasModuleAllowed()) { notify('🔐 Solo Sebastián y Diego'); return; }
+  if (!sebasModuleAllowed()) { notify('🔐 Solo Diego'); return; }
   const inp = document.getElementById('seb-fm-pack-file');
   if (inp) { inp.value = ''; inp.click(); }
 }
 
 async function sebHandleFmPackFiles(fileList) {
-  if (!sebasModuleAllowed()) { notify('🔐 Solo Sebastián y Diego'); return; }
+  if (!sebasModuleAllowed()) { notify('🔐 Solo Diego'); return; }
   const files = fileList ? Array.from(fileList) : [];
   if (!files.length) return;
   if (!confirm('¿Reemplazar datos de Finanzas Sebas con los archivos seleccionados?\n\nSolo se actualizan las secciones cuyo archivo reconoce el nombre (p. ej. «Export» → compromisos).\n\nCancelar = no hacer nada.')) return;
@@ -24534,7 +24527,7 @@ async function sebHandleFmPackFiles(fileList) {
 }
 
 function sebImportCompromisosFromText(text, mode) {
-  if (!sebasModuleAllowed()) { notify('🔐 Solo Sebastián y Diego'); return; }
+  if (!sebasModuleAllowed()) { notify('🔐 Solo Diego'); return; }
   const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length);
   if (lines.length < 2) { notify('⚠ El archivo debe tener una fila de títulos y al menos una fila de datos'); return; }
   const sep = sebDetectSep(lines[0]);
@@ -24602,7 +24595,7 @@ function sebImportCompromisosFromText(text, mode) {
 }
 
 function sebCompTsvPick(mode) {
-  if (!sebasModuleAllowed()) { notify('🔐 Solo Sebastián y Diego'); return; }
+  if (!sebasModuleAllowed()) { notify('🔐 Solo Diego'); return; }
   if (mode === 'replace' && !confirm('¿Reemplazar todos los compromisos por los del archivo?\n\nCancelar = no hacer nada.')) return;
   _sebCompTsvMode = mode;
   const inp = document.getElementById('seb-comp-tsv-file');
@@ -24763,6 +24756,9 @@ function sebDelGF(idx) {
 let _sebPagoCtx = null;
 
 function sebPagoAbrir(tipo, idxOrId) {
+  if (!sebasModuleAllowed()) return;
+  const overlay = document.getElementById('seb-pago-overlay');
+  if (!overlay) return;
   const sf   = sebInit();
   let titulo, sub, deuda, pagosHist = [];
 
@@ -25114,7 +25110,7 @@ function escTextareaVal(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 }
 function cerebrusBitacoraCanModify(m) {
-  return m && (m.by === currentUser || currentUser === 'Diego' || currentUser === 'Sebastián');
+  return m && (m.by === currentUser || currentUser === 'Diego');
 }
 
 function cerebrusEquipoEnsure() {
@@ -25183,8 +25179,8 @@ function cerebrusCalDeleteEvent(id) {
   const ix = state.cerebrusCalEventos.findIndex(function(e) { return e.id === id; });
   if (ix < 0) return;
   const ev = state.cerebrusCalEventos[ix];
-  if (ev.by !== currentUser && currentUser !== 'Diego' && currentUser !== 'Sebastián') {
-    notify('⚠ Solo puedes borrar tus propios eventos, o Diego/Sebastián pueden borrar cualquiera.');
+  if (ev.by !== currentUser && currentUser !== 'Diego') {
+    notify('⚠ Solo puedes borrar tus propios eventos, o Diego puede borrar cualquiera.');
     return;
   }
   state.cerebrusCalEventos.splice(ix, 1);
@@ -25237,7 +25233,7 @@ function cerebrusBitacoraDelete(id) {
   if (ix < 0) return;
   const m = state.cerebrusBitacora[ix];
   if (!cerebrusBitacoraCanModify(m)) {
-    notify('⚠ Solo puedes borrar tus mensajes (o Diego/Sebastián pueden borrar cualquiera).');
+    notify('⚠ Solo puedes borrar tus mensajes (o Diego puede borrar cualquiera).');
     return;
   }
   if (_bitacoraEditingId === id) _bitacoraEditingId = null;
@@ -25306,8 +25302,8 @@ function cerebrusBitacoraStripAttachments(id) {
   calModuloRender();
 }
 function cerebrusBitacoraBulkStripOlderThan() {
-  if (currentUser !== 'Diego' && currentUser !== 'Sebastián') {
-    notify('⚠ Solo Diego o Sebastián pueden ejecutar limpieza masiva por antigüedad.');
+  if (currentUser !== 'Diego') {
+    notify('⚠ Solo Diego puede ejecutar limpieza masiva por antigüedad.');
     return;
   }
   cerebrusEquipoEnsure();
@@ -25337,8 +25333,8 @@ function cerebrusBitacoraBulkStripOlderThan() {
   notify(msg);
 }
 function cerebrusBitacoraBulkDeleteOlderThan() {
-  if (currentUser !== 'Diego' && currentUser !== 'Sebastián') {
-    notify('⚠ Solo Diego o Sebastián pueden borrar mensajes masivamente por antigüedad.');
+  if (currentUser !== 'Diego') {
+    notify('⚠ Solo Diego puede borrar mensajes masivamente por antigüedad.');
     return;
   }
   cerebrusEquipoEnsure();
@@ -26306,23 +26302,9 @@ function refreshMobileDash() {
       <span class="mob-alert-txt">${a.txt}</span>
     </div>`).join('');
 
-  // Próximos pagos del mes
-  const diaHoy = hoy.getDate();
   const pagosEl = document.getElementById('mob-pagos');
   if (pagosEl) {
-    const pagos = [
-      ...(state.config?.map?.(s=>s.items||[]).flat()||[]),
-    ].filter(Boolean);
-    // Simple: just show gastos fijos de Sebas si acceso
-    const sfGF = (state.sebasFinanzas?.gastosFijos||[]).filter(g=>g.dia>=diaHoy).sort((a,b)=>a.dia-b.dia).slice(0,5);
-    pagosEl.innerHTML = sfGF.length ? sfGF.map(g=>`
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);">
-        <div>
-          <div style="font-size:11px;font-weight:600;color:white;">${esc(g.item)}</div>
-          <div style="font-size:9px;color:rgba(255,255,255,.4);">${esc(g.cat)} · día ${g.dia}</div>
-        </div>
-        <div style="font-size:12px;font-weight:800;color:${g.dia-diaHoy<=3?'#fb923c':'#94a3b8'}">${fmt(g.valor)}</div>
-      </div>`).join('') : `<div style="font-size:11px;color:rgba(255,255,255,.3);text-align:center;padding:12px;">Sin datos de gastos fijos</div>`;
+    pagosEl.innerHTML = `<div style="font-size:11px;color:rgba(255,255,255,.3);text-align:center;padding:12px;">Sin datos de gastos fijos</div>`;
   }
 }
 
@@ -26514,7 +26496,7 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.11.13.2"></script>
+<script src="js/sac.js?v=2026.12.08.2"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
@@ -28787,15 +28769,6 @@ function cerebrusCollectGastosReferencia() {
       });
     });
   });
-  (state.sebasFinanzas && state.sebasFinanzas.gastosFijos || []).forEach(function(g) {
-    if (!g || !String(g.item || '').trim()) return;
-    fijos.push({
-      nombre: String(g.item).trim(),
-      seccion: 'Finanzas Sebas · ' + (g.cat || ''),
-      fechaPago: g.dia ? ('Día ' + g.dia + ' del mes') : '',
-      montoRef: g.valor || 0
-    });
-  });
   const otrosMap = new Map();
   const sac = state.sacCargas || {};
   Object.keys(sac).forEach(function(periodKey) {
@@ -29023,59 +28996,6 @@ window.onload = function() {
     </div>
   </div>
 </div>
-<!-- ======= MODAL PAGO SEBAS ======= -->
-<div class="seb-pago-overlay" id="seb-pago-overlay" onclick="if(event.target===this)sebPagoClose()">
-  <div class="seb-pago-modal">
-    <div class="seb-pago-head">
-      <div>
-        <div style="font-size:14px;font-weight:800;" id="seb-pago-titulo">Registrar pago</div>
-        <div style="font-size:10px;color:#94a3b8;margin-top:2px;" id="seb-pago-sub"></div>
-      </div>
-      <button onclick="sebPagoClose()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#94a3b8;padding:4px 8px;">✕</button>
-    </div>
-    <div class="seb-pago-body">
-      <div class="seb-pago-deuda-bar">
-        <div class="seb-pago-kpi">
-          <label>Deuda actual</label>
-          <div class="val" id="seb-pago-deuda-actual" style="color:var(--danger);">$0</div>
-        </div>
-        <div class="seb-pago-kpi">
-          <label>Después del pago</label>
-          <div class="val" id="seb-pago-deuda-nueva" style="color:var(--success);">$0</div>
-        </div>
-      </div>
-      <div style="margin-bottom:12px;">
-        <label style="font-size:10px;font-weight:700;color:#94a3b8;display:block;margin-bottom:5px;">Monto a abonar ($)</label>
-        <input type="text" inputmode="numeric" id="seb-pago-monto"
-          placeholder="0"
-          oninput="sebPagoPreview(this.value)"
-          style="width:100%;border:2px solid var(--accent2);border-radius:8px;padding:10px 14px;font-size:18px;font-weight:800;font-family:inherit;color:var(--accent2);background:transparent;outline:none;">
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-        <div>
-          <label style="font-size:10px;font-weight:700;color:#94a3b8;display:block;margin-bottom:5px;">Fecha del pago</label>
-          <input type="date" id="seb-pago-fecha"
-            style="width:100%;border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-family:inherit;font-size:12px;color:var(--primary);background:transparent;">
-        </div>
-        <div>
-          <label style="font-size:10px;font-weight:700;color:#94a3b8;display:block;margin-bottom:5px;">Nota (opcional)</label>
-          <input type="text" id="seb-pago-nota" placeholder="Ej: pago mínimo, cuota, etc."
-            style="width:100%;border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-family:inherit;font-size:12px;color:var(--primary);background:transparent;">
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;margin-bottom:16px;">
-        <button onclick="sebPagoConfirmar()" class="fac-btn primary" style="flex:1;font-size:12px;background:var(--accent2);border-color:var(--accent2);">💳 Confirmar pago</button>
-        <button onclick="sebPagoClose()" class="fac-btn" style="font-size:12px;">Cancelar</button>
-      </div>
-      <!-- Historial de pagos -->
-      <div id="seb-pago-hist-wrap" style="display:none;">
-        <div style="font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-bottom:8px;">Historial de pagos</div>
-        <div id="seb-pago-hist"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- ======= IA SCANNER UNIVERSAL ======= -->
 <div class="ia-scan-overlay" id="ia-scan-overlay" onclick="if(event.target===this)iaCerrarScanner()">
   <div class="ia-scan-modal">
