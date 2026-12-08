@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.08.7">
+<meta name="cerebrus-version" content="2026.12.08.8">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.08.7';
+  var bootVer = '2026.12.08.8';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -1853,14 +1853,17 @@ body.dark-mode .inf-wa-inline .inf-wa-pre{background:#005c4b;color:#e9edef;}
   font-family:inherit;color:var(--primary);background:transparent;outline:none;
 }
 .sac-kpi-inp:focus{border-color:var(--accent);}
-.sac-kpi:has(#sac-balance){
+.sac-kpi:has(#sac-balance),
+.sac-cmd-balance{
   background:linear-gradient(145deg,#1d1d1f 0%,#2c2c2e 60%,#3a220f 140%);
   border-color:transparent;box-shadow:0 8px 22px rgba(249,115,22,.16);
 }
-.sac-kpi:has(#sac-balance) .sac-kpi-lbl{color:rgba(245,245,247,.72);}
-#sac-balance{color:#fff!important;font-size:23px;}
+.sac-kpi:has(#sac-balance) .sac-kpi-lbl,
+.sac-cmd-balance .sac-kpi-lbl{color:rgba(245,245,247,.72);}
+#sac-balance{color:#fff!important;}
 #sac-balance-sub{color:rgba(245,245,247,.55)!important;font-size:11px!important;}
-.sac-kpi:has(#sac-balance) .sac-help{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.28);}
+.sac-kpi:has(#sac-balance) .sac-help,
+.sac-cmd-balance .sac-help{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.28);}
 
 .sac-reserva-panel{background:var(--white);border-radius:16px;border:1px solid var(--sac-line);box-shadow:0 3px 12px rgba(15,23,42,.04);padding:8px 12px 10px;margin-bottom:10px;}
 .sac-reserva-fold > summary{cursor:pointer;list-style:none;user-select:none;}
@@ -2877,6 +2880,121 @@ body.dark-mode .fac-attention-title{color:#fecaca;}
   outline-offset:2px;
 }
 
+/* ---- SVG ICONS (nav + chrome) ---- */
+.ico{width:1em;height:1em;display:block;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;}
+.nav-item .ni{width:20px;height:20px;font-size:16px;}
+.nav-item .ni .ico{width:18px;height:18px;}
+.btn-ico{display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+.btn-ico .ico{width:14px;height:14px;}
+.fac-btn.btn-ico{display:inline-flex;align-items:center;gap:7px;}
+.sac-kpi-ico{display:inline-flex;width:14px;height:14px;margin-right:4px;vertical-align:-2px;opacity:.9;}
+.sac-kpi-ico .ico{width:14px;height:14px;}
+
+/* ---- TABLES AS CARDS (mobile) ---- */
+@media (max-width:700px){
+  .fac-table-wrap,.cred-table-wrap,.inv-table-wrap{overflow:visible!important;background:transparent!important;box-shadow:none!important;border:none!important;}
+  .fac-table,.cred-table,.inv-table{min-width:0!important;width:100%!important;table-layout:auto!important;}
+  .fac-table thead,.cred-table thead,.inv-table thead{display:none;}
+  .fac-table tbody,.cred-table tbody,.inv-table tbody,
+  .fac-table,.cred-table,.inv-table{display:block;width:100%;}
+  .fac-table tbody tr,.cred-table tbody tr,.inv-table tbody tr{
+    display:block;margin:0 0 12px;padding:12px 14px;border-radius:14px;
+    background:var(--white);border:1px solid rgba(15,23,42,.08);
+    box-shadow:0 4px 14px rgba(15,23,42,.05);
+  }
+  body.dark-mode .fac-table tbody tr,
+  body.dark-mode .cred-table tbody tr,
+  body.dark-mode .inv-table tbody tr{background:#1c1c1e;border-color:rgba(255,255,255,.1);}
+  .fac-table tbody td,.cred-table tbody td,.inv-table tbody td{
+    display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+    width:100%!important;max-width:none!important;min-width:0!important;
+    padding:6px 0!important;border:none!important;text-align:right!important;
+    white-space:normal!important;font-size:13px;line-height:1.35;
+  }
+  .fac-table tbody td::before,.cred-table tbody td::before,.inv-table tbody td::before{
+    content:attr(data-label);flex:0 0 42%;max-width:42%;text-align:left;
+    font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--text-faint);padding-top:2px;
+  }
+  .fac-table tbody td:first-child,.cred-table tbody td:first-child,.inv-table tbody td:first-child{
+    display:block;text-align:left!important;padding-bottom:8px!important;margin-bottom:4px;
+    border-bottom:1px solid rgba(15,23,42,.08)!important;font-weight:800;font-size:14px;
+  }
+  body.dark-mode .fac-table tbody td:first-child,
+  body.dark-mode .cred-table tbody td:first-child,
+  body.dark-mode .inv-table tbody td:first-child{border-bottom-color:rgba(255,255,255,.1)!important;}
+  .fac-table tbody td:first-child::before,
+  .cred-table tbody td:first-child::before,
+  .inv-table tbody td:first-child::before{display:none;}
+  .cred-table tbody td.cred-actions-cell,
+  .fac-table tbody td:last-child{
+    display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;padding-top:10px!important;
+    border-top:1px solid rgba(15,23,42,.06)!important;margin-top:4px;
+  }
+  .cred-table-scroll-hint{display:none!important;}
+  #creditos .cred-table th,#creditos .cred-table td{padding:6px 0!important;font-size:13px!important;}
+}
+
+/* ---- SAC COMMAND HEADER ---- */
+.sac-cmd{
+  margin:0 0 16px;padding:16px 18px 14px;border-radius:20px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(249,115,22,.14), transparent 55%),
+    linear-gradient(160deg,#fffaf5 0%,#ffffff 48%,#f8fafc 100%);
+  border:1px solid rgba(234,88,12,.18);
+  box-shadow:0 10px 28px rgba(15,23,42,.06);
+}
+.sac-cmd-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+.sac-cmd-kicker{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#c2410c;margin-bottom:4px;}
+.sac-cmd-title{font-size:clamp(18px,2.4vw,24px);font-weight:850;letter-spacing:-.03em;color:#9a3412;line-height:1.2;}
+.sac-cmd-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.sac-cmd-actions .fac-btn{min-height:40px;}
+.sac-cmd-actions .sac-close-btn{font-weight:800;background:linear-gradient(135deg,var(--accent),#fb923c);color:#fff;border:none;}
+.sac-cmd-hero{display:grid;grid-template-columns:minmax(220px,1.15fr) minmax(0,1.4fr);gap:12px;margin-bottom:12px;}
+.sac-cmd-balance{
+  background:linear-gradient(145deg,#1d1d1f 0%,#2c2c2e 60%,#3a220f 140%);
+  border:none;border-radius:18px;padding:16px 18px;box-shadow:0 10px 28px rgba(249,115,22,.18);
+  min-height:110px;display:flex;flex-direction:column;justify-content:center;
+}
+.sac-cmd-balance .sac-kpi-lbl{color:rgba(245,245,247,.72)!important;}
+.sac-cmd-balance .sac-help{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.28);}
+.sac-cmd-balance #sac-balance{color:#fff!important;font-size:clamp(26px,4vw,34px)!important;line-height:1.05;}
+.sac-cmd-balance #sac-balance-sub{color:rgba(245,245,247,.55)!important;font-size:11px!important;margin-top:6px;}
+.sac-cmd-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.sac-cmd-metrics .sac-kpi{min-height:110px;display:flex;flex-direction:column;justify-content:center;}
+.sac-cmd-liquidity{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.sac-cmd-liquidity .sac-kpi{background:rgba(255,255,255,.72);backdrop-filter:blur(8px);}
+.sac-cmd .sac-kpi{border-left-width:4px;border-left-style:solid;}
+.sac-kpi-tone-bank{border-left-color:#3b82f6;}
+.sac-kpi-tone-cash{border-left-color:var(--accent2);}
+.sac-kpi-tone-safe{border-left-color:#0ea5e9;}
+.sac-kpi-tone-ok{border-left-color:var(--success);}
+.sac-kpi-tone-warn{border-left-color:var(--danger);}
+.sac-kpi-tone-accent{border-left-color:var(--accent);}
+body.dark-mode .sac-cmd{
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(255,159,10,.16), transparent 55%),
+    linear-gradient(160deg,rgba(28,28,30,.98),rgba(20,20,22,.98));
+  border-color:rgba(255,159,10,.28);
+}
+body.dark-mode .sac-cmd-title{color:#ffedd5;}
+body.dark-mode .sac-cmd-kicker{color:#fdba74;}
+body.dark-mode .sac-cmd-liquidity .sac-kpi{background:rgba(28,28,30,.85);}
+@media (max-width:900px){
+  .sac-cmd-hero{grid-template-columns:1fr;}
+  .sac-cmd-metrics{grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media (max-width:600px){
+  .sac-cmd{padding:14px 12px 12px;border-radius:16px;}
+  .sac-cmd-metrics,.sac-cmd-liquidity{grid-template-columns:1fr 1fr;gap:8px;}
+  .sac-cmd-metrics .sac-kpi:last-child{grid-column:1 / -1;}
+  .sac-cmd-balance,#sac-balance{min-height:96px;}
+  .sac-cmd-metrics .sac-kpi{min-height:86px;}
+}
+@media (max-width:430px){
+  .sac-cmd-metrics,.sac-cmd-liquidity{grid-template-columns:1fr;}
+}
+
 /* ---- MOBILE RESPONSIVE ---- */
 .hamburger{display:flex;align-items:center;justify-content:center;background:none;border:none;cursor:pointer;padding:6px;border-radius:6px;color:var(--primary);font-size:20px;line-height:1;margin-right:8px;width:36px;height:36px;flex-shrink:0;}
 .nav-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:250;transition:opacity .3s ease;}
@@ -3255,8 +3373,8 @@ body.dark-mode textarea:focus{
   .btn, .fac-btn { padding: 7px 10px; font-size: 11px; }
   .btn-save { min-width: unset; }
   /* SAC mobile */
-  .sac-header { grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-  .sac-kpi { padding: 10px 10px; border-radius: 12px; min-height: 86px; }
+  .sac-cmd-liquidity.sac-header { grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 0; }
+  .sac-cmd .sac-kpi { padding: 10px 10px; border-radius: 12px; min-height: 86px; }
   .sac-kpi-lbl { font-size:var(--fs-xxs); letter-spacing: .05em; }
   .sac-kpi-val, .sac-kpi-inp { font-size: 16px; }
   .sac-toolbar { padding: 9px 10px; border-radius: 12px; }
@@ -3296,7 +3414,7 @@ body.dark-mode textarea:focus{
 /* iPhone compact mode */
 @media (max-width: 430px) {
   .sac-header { grid-template-columns: 1fr; }
-  .sac-kpi:nth-child(n+5) { display: none; } /* prioriza KPIs críticos en pantallas pequeñas */
+  /* KPIs críticos ahora viven en .sac-cmd; no ocultar por nth-child */
   .sac-toolbar-actions { grid-template-columns: 1fr; }
   .sac-v-row, .sac-v-head { grid-template-columns: minmax(0,1.1fr) minmax(5.75rem,1fr) 8px minmax(5.75rem,1fr); }
   .sac-carga-row { grid-template-columns: 24px 1fr auto; }
@@ -3709,26 +3827,26 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
     <p class="nav-brand-admin">Administrado por Diego Palacios Brockhaus</p>
   </div>
   <div class="nav-sep nav-sep-ops">Operación diaria</div>
-  <div class="nav-item active" id="nav-sac" onclick="showTab('sac')" role="button" tabindex="0" title="Semana Actual"><span class="ni">⚡</span><span class="nav-label">Semana Actual</span></div>
-  <div class="nav-item" id="nav-informe" onclick="showTab('informe')" role="button" tabindex="0" title="Informe Diario"><span class="ni">📋</span><span class="nav-label">Informe Diario</span></div>
-  <div class="nav-item" id="nav-propinas" onclick="showTab('propinas')" role="button" tabindex="0" title="Propinas"><span class="ni">💵</span><span class="nav-label">Propinas</span></div>
-  <div class="nav-item" id="nav-facturas" onclick="showTab('facturas')" role="button" tabindex="0" title="Facturas Proveedores"><span class="ni">🧾</span><span class="nav-label">Facturas Proveedores</span></div>
-  <div class="nav-item" id="nav-inventario" onclick="showTab('inventario')" role="button" tabindex="0" title="Inventario"><span class="ni">📦</span><span class="nav-label">Inventario</span></div>
-  <div class="nav-item" id="nav-creditos" onclick="showTab('creditos')" role="button" tabindex="0" title="Créditos Informales"><span class="ni">💳</span><span class="nav-label">Créditos Informales</span></div>
+  <div class="nav-item active" id="nav-sac" onclick="showTab('sac')" role="button" tabindex="0" title="Semana Actual"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><span class="nav-label">Semana Actual</span></div>
+  <div class="nav-item" id="nav-informe" onclick="showTab('informe')" role="button" tabindex="0" title="Informe Diario"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></span><span class="nav-label">Informe Diario</span></div>
+  <div class="nav-item" id="nav-propinas" onclick="showTab('propinas')" role="button" tabindex="0" title="Propinas"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span><span class="nav-label">Propinas</span></div>
+  <div class="nav-item" id="nav-facturas" onclick="showTab('facturas')" role="button" tabindex="0" title="Facturas Proveedores"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></span><span class="nav-label">Facturas Proveedores</span></div>
+  <div class="nav-item" id="nav-inventario" onclick="showTab('inventario')" role="button" tabindex="0" title="Inventario"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m16.5 9.4-9-5.19"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg></span><span class="nav-label">Inventario</span></div>
+  <div class="nav-item" id="nav-creditos" onclick="showTab('creditos')" role="button" tabindex="0" title="Créditos Informales"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span><span class="nav-label">Créditos Informales</span></div>
   <div class="nav-sep nav-sep-ana">Análisis</div>
-  <div class="nav-item" id="nav-semanas" onclick="showTab('semanas')" role="button" tabindex="0" title="Proyección Mensual"><span class="ni">📊</span><span class="nav-label">Proyección Mensual</span></div>
-  <div class="nav-item" id="nav-venta" onclick="showTab('sac')" style="display:none;" role="button" tabindex="0" title="Venta Semanal"><span class="ni">📈</span><span class="nav-label">Venta Semanal</span></div>
-  <div class="nav-item" id="nav-historial" onclick="showTab('historial')" role="button" tabindex="0" title="Historial Meses"><span class="ni">🗓</span><span class="nav-label">Historial Meses</span></div>
-  <div class="nav-item" id="nav-resumen" onclick="showTab('resumen')" role="button" tabindex="0" title="Dashboard"><span class="ni">📊</span><span class="nav-label">Dashboard</span></div>
+  <div class="nav-item" id="nav-semanas" onclick="showTab('semanas')" role="button" tabindex="0" title="Proyección Mensual"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span class="nav-label">Proyección Mensual</span></div>
+  <div class="nav-item" id="nav-venta" onclick="showTab('sac')" style="display:none;" role="button" tabindex="0" title="Venta Semanal"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span><span class="nav-label">Venta Semanal</span></div>
+  <div class="nav-item" id="nav-historial" onclick="showTab('historial')" role="button" tabindex="0" title="Historial Meses"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="nav-label">Historial Meses</span></div>
+  <div class="nav-item" id="nav-resumen" onclick="showTab('resumen')" role="button" tabindex="0" title="Dashboard"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg></span><span class="nav-label">Dashboard</span></div>
   <div class="nav-sep nav-sep-cfg">Configuración</div>
-  <div class="nav-item" id="nav-detalle" onclick="showTab('detalle')" role="button" tabindex="0" title="Configuración"><span class="ni">⚙️</span><span class="nav-label">Configuración</span></div>
-  <div class="nav-item nav-sec-ingresos" onclick="goto('sec-ingresos')" role="button" tabindex="0" title="Ingresos"><span class="ni">💰</span><span class="nav-label">Ingresos</span></div>
-  <div class="nav-item" onclick="goto('sec-mercaderia')" style="display:none;" role="button" tabindex="0" title="Mercadería"><span class="ni">🛒</span><span class="nav-label">Mercadería</span></div>
-  <div class="nav-item nav-sec-rrhh" onclick="goto('sec-rrhh')" role="button" tabindex="0" title="RRHH y Bonos"><span class="ni">👥</span><span class="nav-label">RRHH &amp; Bonos</span></div>
-  <div class="nav-item nav-sec-operacion" onclick="goto('sec-operacion')" role="button" tabindex="0" title="Operación"><span class="ni">⚡</span><span class="nav-label">Operación</span></div>
-  <div class="nav-item nav-sec-pasivos" onclick="goto('sec-pasivos')" role="button" tabindex="0" title="Pasivos"><span class="ni">🏦</span><span class="nav-label">Pasivos</span></div>
-  <div class="nav-item nav-sec-socias" onclick="goto('sec-socias')" role="button" tabindex="0" title="Socias"><span class="ni">🤝</span><span class="nav-label">Socias</span></div>
-  <div class="nav-item nav-sec-gestion" onclick="goto('sec-gestion')" role="button" tabindex="0" title="Gestión Sebas"><span class="ni">💼</span><span class="nav-label">Gestión Sebas</span></div>
+  <div class="nav-item" id="nav-detalle" onclick="showTab('detalle')" role="button" tabindex="0" title="Configuración"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="nav-label">Configuración</span></div>
+  <div class="nav-item nav-sec-ingresos" onclick="goto('sec-ingresos')" role="button" tabindex="0" title="Ingresos"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span><span class="nav-label">Ingresos</span></div>
+  <div class="nav-item" onclick="goto('sec-mercaderia')" style="display:none;" role="button" tabindex="0" title="Mercadería"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span><span class="nav-label">Mercadería</span></div>
+  <div class="nav-item nav-sec-rrhh" onclick="goto('sec-rrhh')" role="button" tabindex="0" title="RRHH y Bonos"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="nav-label">RRHH &amp; Bonos</span></div>
+  <div class="nav-item nav-sec-operacion" onclick="goto('sec-operacion')" role="button" tabindex="0" title="Operación"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><span class="nav-label">Operación</span></div>
+  <div class="nav-item nav-sec-pasivos" onclick="goto('sec-pasivos')" role="button" tabindex="0" title="Pasivos"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M9 8h1"/><path d="M9 12h1"/><path d="M9 16h1"/><path d="M14 8h1"/><path d="M14 12h1"/><path d="M14 16h1"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/></svg></span><span class="nav-label">Pasivos</span></div>
+  <div class="nav-item nav-sec-socias" onclick="goto('sec-socias')" role="button" tabindex="0" title="Socias"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.43.25L21 6"/><path d="m21 4-2.16 1.08"/><path d="m3 20 1.08-2.16"/><path d="m3 4 2.16 1.08"/><path d="M10 14a1 1 0 0 0-3 3"/></svg></span><span class="nav-label">Socias</span></div>
+  <div class="nav-item nav-sec-gestion" onclick="goto('sec-gestion')" role="button" tabindex="0" title="Gestión Sebas"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span><span class="nav-label">Gestión Sebas</span></div>
   <button type="button" class="nav-collapse-btn" id="nav-collapse-btn" onclick="toggleNavCollapse()" aria-label="Ocultar menú" title="Ocultar nombres del menú"><span class="nav-collapse-ico">‹</span><span class="nav-label">Ocultar menú</span></button>
 </nav>
 
@@ -4121,22 +4239,70 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
   <div id="sac" class="tab-content">
     <div class="content">
 
-      <div class="sac-period-bar" id="sac-periodo-fold">
-        <div class="sac-period-bar-main">
-          <div class="sac-period-bar-kicker">Período en edición</div>
-          <div class="sac-period-bar-title" id="sac-toolbar-desc">Cargando…</div>
+      <section class="sac-cmd" id="sac-periodo-fold" aria-label="Cabecera Semana Actual">
+        <div class="sac-cmd-top">
+          <div class="sac-cmd-period">
+            <div class="sac-cmd-kicker">Período en edición</div>
+            <div class="sac-cmd-title" id="sac-toolbar-desc">Cargando…</div>
+          </div>
+          <div class="sac-cmd-actions">
+            <button type="button" class="fac-btn btn-ico" onclick="sacAbrirElegirSemana()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg> Cambiar período</button>
+            <button type="button" class="fac-btn sac-close-btn btn-ico" onclick="sacCerrarSemanaClick()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> Cerrar semana</button>
+          </div>
         </div>
-        <div class="sac-period-bar-actions">
-          <button type="button" class="fac-btn" onclick="sacAbrirElegirSemana()">📆 Cambiar período</button>
-          <button type="button" class="fac-btn sac-close-btn" onclick="sacCerrarSemanaClick()">📋 Cerrar semana</button>
+
+        <div class="sac-cmd-hero">
+          <div class="sac-kpi sac-cmd-balance sac-kpi-tone-accent">
+            <div class="sac-kpi-lbl"><span class="sac-kpi-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> Balance estimado semana <span class="sac-help" title="Período actual: (Banco + Caja física SAC) + solo ventas ESTIMADAS de días que aún no tienen venta real (lo real ya está en banco/caja) + ingresos pendientes − por pagar egresos.">?</span></div>
+            <div class="sac-kpi-val" id="sac-balance">$0</div>
+            <div id="sac-balance-sub"></div>
+          </div>
+          <div class="sac-cmd-metrics">
+            <div class="sac-kpi sac-kpi-tone-ok">
+              <div class="sac-kpi-lbl"><span class="sac-kpi-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg></span> Total disponible <span class="sac-help" title="Cálculo automático: Banco − propinas pendientes + Caja + Caja Chica. Es la base para estimar si alcanza para cubrir cargas del período.">?</span></div>
+              <div class="sac-kpi-val" id="sac-total-disp" style="color:var(--success);">$0</div>
+            </div>
+            <div class="sac-kpi sac-kpi-tone-warn">
+              <div class="sac-kpi-lbl"><span class="sac-kpi-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></span> Cargas por pagar <span class="sac-help" title="Suma de cargas pendientes y parciales del período. Si marcas una carga como pagada, este total baja automáticamente.">?</span></div>
+              <div class="sac-kpi-val" id="sac-por-pagar" style="color:var(--danger);">$0</div>
+              <div style="font-size:10px;color:var(--success);margin-top:2px;" id="sac-pagado-lbl"></div>
+            </div>
+            <div class="sac-kpi sac-kpi-tone-ok">
+              <div class="sac-kpi-lbl"><span class="sac-kpi-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span> Venta real acumulada <span class="sac-help" title="Suma de ventas reales cargadas en el período (referencia). Ese dinero se asume ya reflejado en banco/caja; no se suma otra vez al balance.">?</span></div>
+              <div class="sac-kpi-val" id="sac-vreal-acum" style="color:var(--success);">$0</div>
+              <div style="font-size:10px;color:var(--text-faint);margin-top:2px;" id="sac-vreal-acum-sub">Ya ingresada a caja/banco</div>
+            </div>
+          </div>
         </div>
-      </div>
+
+        <div class="sac-cmd-liquidity sac-header" id="sac-header-grid">
+          <div class="sac-kpi sac-kpi-tone-bank">
+            <div class="sac-kpi-lbl"><span class="sac-kpi-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></span> Cuenta bancaria empresa <span class="sac-help" title="Saldo actual en cuenta bancaria de la empresa. Lo ingresas manualmente y se usa en: Total disponible = Banco − propinas pendientes + Caja + Caja Chica.">?</span></div>
+            <input class="sac-kpi-inp" id="sac-banco" type="text" inputmode="decimal" placeholder="$0 (usa - para negativo)"
+              onchange="sacSetBanco(this.value)" onblur="formatNumericInputValue(this)" style="color:#3b82f6;">
+            <div style="font-size:10px;color:var(--text-faint);margin-top:2px;" id="sac-banco-upd"></div>
+          </div>
+          <div class="sac-kpi sac-kpi-tone-cash">
+            <div class="sac-kpi-lbl"><span class="sac-kpi-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span> Efectivo en caja <span class="sac-help" title="Efectivo físico disponible hoy. Lo ingresas manualmente y se suma al banco para calcular el total disponible.">?</span></div>
+            <input class="sac-kpi-inp" id="sac-efectivo" type="text" inputmode="numeric" placeholder="$0"
+              onchange="sacSetEfectivo(this.value)" onblur="formatNumericInputValue(this)" style="color:var(--accent2);">
+          </div>
+          <div class="sac-kpi sac-kpi-tone-safe">
+            <div class="sac-kpi-lbl"><span class="sac-kpi-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span> Caja chica / caja fuerte <span class="sac-help" title="Dinero adicional disponible (p.ej. dólares convertidos o caja fuerte). Se suma al disponible y al balance de la semana.">?</span></div>
+            <input class="sac-kpi-inp" id="sac-caja-chica" type="text" inputmode="numeric" placeholder="$0"
+              onchange="sacSetCajaChica(this.value)" onblur="formatNumericInputValue(this)" style="color:#0ea5e9;">
+            <input class="sac-v-inp" id="sac-caja-chica-nota" type="text" placeholder="Nota opcional (ej: USD en caja fuerte)"
+              onchange="sacSetCajaChicaNota(this.value)" style="margin-top:6px;text-align:left;font-weight:600;">
+          </div>
+        </div>
+      </section>
+
       <details class="sac-period-tools sac-toolbar-fold">
         <summary>Más herramientas del período</summary>
         <div class="sac-toolbar-expanded" style="padding-top:4px;">
           <div class="sac-toolbar-actions">
-            <button type="button" class="fac-btn" onclick="exportGastosReferenciaWord()" title="Word con gastos fijos (config) y cargas de todas las semanas — columna para montos nuevos">📝 Word referencia</button>
-            <button type="button" class="fac-btn" onclick="exportSacHojaManoPrint()" title="Imprime lista categorizada con espacios para montos a mano">🖨 Hoja a mano</button>
+            <button type="button" class="fac-btn btn-ico" onclick="exportGastosReferenciaWord()" title="Word con gastos fijos (config) y cargas de todas las semanas — columna para montos nuevos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Word referencia</button>
+            <button type="button" class="fac-btn btn-ico" onclick="exportSacHojaManoPrint()" title="Imprime lista categorizada con espacios para montos a mano"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Hoja a mano</button>
           </div>
           <details id="sac-periodos-datos-wrap" class="sac-period-alt" style="display:none;margin:10px 0 0;">
             <summary>Otras semanas con datos</summary>
@@ -4144,47 +4310,6 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           </details>
         </div>
       </details>
-
-      <!-- Header KPIs -->
-      <div class="sac-header" id="sac-header-grid">
-        <div class="sac-kpi" style="border-left:4px solid #3b82f6;">
-          <div class="sac-kpi-lbl">🏦 Cuenta bancaria empresa <span class="sac-help" title="Saldo actual en cuenta bancaria de la empresa. Lo ingresas manualmente y se usa en: Total disponible = Banco − propinas pendientes + Caja + Caja Chica.">?</span></div>
-          <input class="sac-kpi-inp" id="sac-banco" type="text" inputmode="decimal" placeholder="$0 (usa - para negativo)"
-            onchange="sacSetBanco(this.value)" onblur="formatNumericInputValue(this)" style="color:#3b82f6;">
-          <div style="font-size:10px;color:var(--text-faint);margin-top:2px;" id="sac-banco-upd"></div>
-        </div>
-        <div class="sac-kpi" style="border-left:4px solid var(--accent2);">
-          <div class="sac-kpi-lbl">🗃 Efectivo en caja <span class="sac-help" title="Efectivo físico disponible hoy. Lo ingresas manualmente y se suma al banco para calcular el total disponible.">?</span></div>
-          <input class="sac-kpi-inp" id="sac-efectivo" type="text" inputmode="numeric" placeholder="$0"
-            onchange="sacSetEfectivo(this.value)" onblur="formatNumericInputValue(this)" style="color:var(--accent2);">
-        </div>
-        <div class="sac-kpi" style="border-left:4px solid #0ea5e9;">
-          <div class="sac-kpi-lbl">🔐 Caja chica / caja fuerte <span class="sac-help" title="Dinero adicional disponible (p.ej. dólares convertidos o caja fuerte). Se suma al disponible y al balance de la semana.">?</span></div>
-          <input class="sac-kpi-inp" id="sac-caja-chica" type="text" inputmode="numeric" placeholder="$0"
-            onchange="sacSetCajaChica(this.value)" onblur="formatNumericInputValue(this)" style="color:#0ea5e9;">
-          <input class="sac-v-inp" id="sac-caja-chica-nota" type="text" placeholder="Nota opcional (ej: USD en caja fuerte)"
-            onchange="sacSetCajaChicaNota(this.value)" style="margin-top:6px;text-align:left;font-weight:600;">
-        </div>
-        <div class="sac-kpi" style="border-left:4px solid var(--success);">
-          <div class="sac-kpi-lbl">💰 Total disponible <span class="sac-help" title="Cálculo automático: Banco − propinas pendientes + Caja + Caja Chica. Es la base para estimar si alcanza para cubrir cargas del período.">?</span></div>
-          <div class="sac-kpi-val" id="sac-total-disp" style="color:var(--success);">$0</div>
-        </div>
-        <div class="sac-kpi" style="border-left:4px solid var(--danger);">
-          <div class="sac-kpi-lbl">📤 Cargas por pagar <span class="sac-help" title="Suma de cargas pendientes y parciales del período. Si marcas una carga como pagada, este total baja automáticamente.">?</span></div>
-          <div class="sac-kpi-val" id="sac-por-pagar" style="color:var(--danger);">$0</div>
-          <div style="font-size:10px;color:var(--success);margin-top:2px;" id="sac-pagado-lbl"></div>
-        </div>
-        <div class="sac-kpi" style="border-left:4px solid var(--accent);">
-          <div class="sac-kpi-lbl">⚡ Balance estimado semana <span class="sac-help" title="Período actual: (Banco + Caja física SAC) + solo ventas ESTIMADAS de días que aún no tienen venta real (lo real ya está en banco/caja) + ingresos pendientes − por pagar egresos.">?</span></div>
-          <div class="sac-kpi-val" id="sac-balance" style="color:var(--accent);">$0</div>
-          <div style="font-size:10px;color:var(--text-faint);margin-top:2px;" id="sac-balance-sub"></div>
-        </div>
-        <div class="sac-kpi" style="border-left:4px solid var(--success);">
-          <div class="sac-kpi-lbl">📈 Venta real acumulada <span class="sac-help" title="Suma de ventas reales cargadas en el período (referencia). Ese dinero se asume ya reflejado en banco/caja; no se suma otra vez al balance.">?</span></div>
-          <div class="sac-kpi-val" id="sac-vreal-acum" style="color:var(--success);">$0</div>
-          <div style="font-size:10px;color:var(--text-faint);margin-top:2px;" id="sac-vreal-acum-sub">Ya ingresada a caja/banco</div>
-        </div>
-      </div>
 
       <div class="sac-main">
         <div class="sac-desk-split">
@@ -7770,7 +7895,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.08.7';
+const APP_VERSION = '2026.12.08.8';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -8487,6 +8612,30 @@ function cerebrusOnlinePeersForConcurrency_(others) {
   return others.filter(function(s) { return !cerebrusPeerIsBodega_(s.user); });
 }
 
+/** Etiqueta columnas → data-label para tablas tipo card en móvil. */
+function cerebrusLabelTableCards(root) {
+  const scope = root || document;
+  scope.querySelectorAll('.fac-table, .cred-table, .inv-table').forEach(function(table) {
+    const headers = Array.prototype.map.call(table.querySelectorAll('thead th'), function(th) {
+      return (th.getAttribute('data-card-label') || th.textContent || '').replace(/\s+/g, ' ').trim();
+    });
+    if (!headers.length) return;
+    table.querySelectorAll('tbody tr').forEach(function(tr) {
+      Array.prototype.forEach.call(tr.children, function(td, i) {
+        if (!td || td.nodeName !== 'TD') return;
+        if (headers[i]) td.setAttribute('data-label', headers[i]);
+        else td.removeAttribute('data-label');
+      });
+    });
+  });
+}
+function cerebrusScheduleTableCards(root) {
+  clearTimeout(window._cerebrusTableCardsT);
+  window._cerebrusTableCardsT = setTimeout(function() {
+    try { cerebrusLabelTableCards(root); } catch (e) {}
+  }, 40);
+}
+
 function showTab(tabId) {
   if (CEREBRUS_BODEGA_EN_SERVARE && tabId === 'inventario') {
     notify('📦 Inventario y bodega están en la app Servare (enlace en Configuración).');
@@ -8516,7 +8665,7 @@ function showTab(tabId) {
     const nav = document.getElementById('nav-'+t);
     if (nav) nav.classList.toggle('active', t===tabId);
   });
-  const titles = {resumen:'Dashboard', sac:'⚡ Semana Actual', semanas:'Plan de Carga Semanal', venta:'Venta Semanal — Estimado vs Real', historial:'Historial de Meses', creditos:'Créditos Informales', facturas:'Facturas Proveedores', inventario:'Inventario y Pedido Semanal', propinas:'💵 Propinas', informe:'Informe Diario Financiero', detalle:'Configuración'};
+  const titles = {resumen:'Dashboard', sac:'Semana Actual', semanas:'Plan de Carga Semanal', venta:'Venta Semanal — Estimado vs Real', historial:'Historial de Meses', creditos:'Créditos Informales', facturas:'Facturas Proveedores', inventario:'Inventario y Pedido Semanal', propinas:'Propinas', informe:'Informe Diario Financiero', detalle:'Configuración'};
   set('tab-title', titles[tabId]||tabId);
   if (tabId==='sac')        sacRender();
   if (tabId==='semanas')    { renderWeeks(); calRenderWeekStrip(0); }
@@ -8548,6 +8697,7 @@ function showTab(tabId) {
     if (typeof sacCalcBalance === 'function') sacCalcBalance(_w);
   }
   updateConcurrencyBadge();
+  cerebrusScheduleTableCards(document.getElementById(tabId) || document);
 }
 
 function goto(sectionId) {
@@ -9868,6 +10018,8 @@ function renderCreditos() {
       <td class="cred-actions-cell"><div class="cred-actions">${fichaBtn}${pagarBtn}${undoBtn}${histBtn}${delBtn}</div></td>
     </tr>${histRow}`;
   }).join('');
+
+  try { cerebrusScheduleTableCards(document.getElementById('creditos')); } catch (eCards) {}
 }
 
 function credToggleHist(credId) {
@@ -11209,6 +11361,8 @@ function facRender() {
   const det = document.getElementById('fac-detail');
   if (det) det.classList.remove('open');
   _facCurrentProv = null;
+
+  try { cerebrusScheduleTableCards(document.getElementById('facturas')); } catch (eCards) {}
 }
 
 // ============================================================
@@ -12221,6 +12375,8 @@ function facRenderDetail() {
       </td>
     </tr>`;
   }).join('');
+
+  try { cerebrusScheduleTableCards(document.getElementById('facturas')); } catch (eCards) {}
 }
 
 // ── MODAL EDITAR FACTURA ──
@@ -16581,6 +16737,8 @@ function invRender() {
       invRender();
     };
   }
+
+  try { cerebrusScheduleTableCards(document.getElementById('inventario')); } catch (eCards) {}
 }
 
 function invCheckKpis(opts) {
@@ -26862,7 +27020,7 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.08.7"></script>
+<script src="js/sac.js?v=2026.12.08.8"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
