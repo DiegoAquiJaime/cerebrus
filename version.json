@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.08.8",
-  "notes": "SVG en nav, tablas card en móvil, header SAC tipo comando."
+  "version": "2026.12.08.9",
+  "notes": "Archivo SAC+propinas: solo semana actual y pasada."
 }

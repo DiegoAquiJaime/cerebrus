@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.08.8">
+<meta name="cerebrus-version" content="2026.12.08.9">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.08.8';
+  var bootVer = '2026.12.08.9';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -6438,8 +6438,9 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           <button type="button" onclick="archPresetInv1Mes_()" class="fac-btn" style="font-size:10px;">📦 Inventario semanal &gt;1 mes</button>
           <button type="button" onclick="archPresetFac2Meses_()" class="fac-btn" style="font-size:10px;">🧾 Facturas pagadas &gt;2 meses</button>
           <button type="button" onclick="archPresetPed3Semanas_()" class="fac-btn" style="font-size:10px;">📦 Pedidos &gt;3 semanas</button>
-          <button type="button" onclick="archPresetSac1Mes_()" class="fac-btn" style="font-size:10px;">⚡ SAC &gt;4 semanas</button>
-          <button type="button" onclick="archPresetRecomendado_()" class="fac-btn" style="font-size:10px;background:#fff7ed;border-color:#fed7aa;color:#c2410c;">⚡ Recomendado (ambos)</button>
+          <button type="button" onclick="archPresetSac1Mes_()" class="fac-btn" style="font-size:10px;">⚡ SAC (actual+pasada)</button>
+          <button type="button" onclick="archPresetSacProp2Sem_()" class="fac-btn" style="font-size:10px;background:#fff7ed;border-color:#fed7aa;color:#c2410c;">⚡ SAC + propinas (2 sem)</button>
+          <button type="button" onclick="archPresetRecomendado_()" class="fac-btn" style="font-size:10px;">⚡ Recomendado invent./fact.</button>
         </div>
         <div id="arch-preset-hint" style="display:none;font-size:10px;color:#c2410c;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:6px 10px;margin-bottom:10px;"></div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
@@ -6456,11 +6457,11 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
             <span style="margin-left:auto;font-weight:700;color:var(--danger);" id="arch-inf-count">0</span>
           </label>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;padding:8px 12px;background:#f8fafc;border-radius:8px;border:1px solid var(--border);">
-            <input type="checkbox" id="arch-prop" checked> <span>💵 Propinas (más de <select id="arch-prop-weeks" style="border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:11px;font-family:inherit;"><option value="4" selected>4</option><option value="8">8</option><option value="12">12</option></select> semanas)</span>
+            <input type="checkbox" id="arch-prop" checked> <span>💵 Propinas (más de <select id="arch-prop-weeks" style="border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:11px;font-family:inherit;"><option value="2" selected>2</option><option value="4">4</option><option value="8">8</option><option value="12">12</option></select> semanas = deja actual + pasada)</span>
             <span style="margin-left:auto;font-weight:700;color:var(--danger);" id="arch-prop-count">0</span>
           </label>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;padding:8px 12px;background:#f8fafc;border-radius:8px;border:1px solid var(--border);">
-            <input type="checkbox" id="arch-sac"> <span>⚡ SAC: semanas terminadas hace más de 4 semanas (PDF + JSON). Los créditos no se archivan.</span>
+            <input type="checkbox" id="arch-sac"> <span>⚡ SAC: archivar todo excepto semana actual y pasada (PDF + JSON). Los créditos no se archivan.</span>
             <span style="margin-left:auto;font-weight:700;color:var(--danger);" id="arch-sac-count">0</span>
           </label>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;padding:8px 12px;background:#f8fafc;border-radius:8px;border:1px solid var(--border);">
@@ -7895,7 +7896,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.08.8';
+const APP_VERSION = '2026.12.08.9';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -21093,7 +21094,27 @@ function archPresetSac1Mes_() {
   set('arch-fsem', false);
   const n = archCountOldSacCargas();
   const sample = archSacLabelsForGroups_(archSacGroupsToArchive_(ARCH_SAC_ARCHIVE_DAYS)).slice(0, 3).join(', ');
-  archSetPresetHint_('Criterio: semanas SAC ya terminadas hace más de 4 semanas (28 días). Se genera PDF + JSON y se borran de la nube. Los créditos no se tocan.' + (sample ? ' Ej.: ' + sample + (n > 3 ? '…' : '') : ''));
+  archSetPresetHint_('Criterio: SAC deja solo semana actual + pasada. El resto se archiva con PDF + JSON. Los créditos no se tocan.' + (sample ? ' Ej.: ' + sample + (n > 3 ? '…' : '') : ''));
+  archUpdateCounts();
+  archCalcPreview();
+}
+
+function archPresetSacProp2Sem_() {
+  window._archFacMode = 'weeks';
+  window._archPedhistMode = 'keep';
+  const set = function(id, on) { const el = document.getElementById(id); if (el) el.checked = !!on; };
+  const setVal = function(id, v) { const el = document.getElementById(id); if (el) el.value = String(v); };
+  set('arch-sac', true);
+  set('arch-prop', true);
+  set('arch-fac', false);
+  set('arch-mov', false);
+  set('arch-inf', false);
+  set('arch-pedhist', false);
+  set('arch-fsem', false);
+  setVal('arch-prop-weeks', 2);
+  const nS = archCountOldSacCargas();
+  const nP = archCountOldPropinas(2);
+  archSetPresetHint_('Criterio liviano: SAC + propinas dejan solo semana actual y pasada (~' + nS + ' períodos SAC, ~' + nP + ' propinas).');
   archUpdateCounts();
   archCalcPreview();
 }
@@ -21179,7 +21200,7 @@ function archCountOldSacCargas() {
   return archSacGroupsToArchive_(ARCH_SAC_ARCHIVE_DAYS).length;
 }
 
-var ARCH_SAC_ARCHIVE_DAYS = 28;
+var ARCH_SAC_ARCHIVE_DAYS = 0; // 0 = archivar todo lo no protegido (solo semana actual + pasada)
 
 function sacKeyPeriodBoundsYMD(key) {
   if (!key) return null;
@@ -21547,7 +21568,7 @@ function archRenderStats() {
 function archUpdateCounts() {
   const movWeeks = parseInt(document.getElementById('arch-mov-weeks')?.value||'8');
   const infWeeks = parseInt(document.getElementById('arch-inf-weeks')?.value||'4');
-  const propWeeks = parseInt(document.getElementById('arch-prop-weeks')?.value||'4');
+  const propWeeks = parseInt(document.getElementById('arch-prop-weeks')?.value||'2');
   const facFilter = archGetFacFilter_();
   const pedFilter = archGetPedFilter_();
 
@@ -21676,7 +21697,7 @@ async function archExecute() {
 
   if (!totalPlan) { notify('✓ Nada que archivar'); return; }
   const pedWarn = pedN ? '\n\nPedido: se descargará un JSON con las semanas eliminadas antes de borrarlas.' : '';
-  const sacWarn = sacN ? '\n\nSAC: se descargará JSON y se abrirá un PDF con ' + sacN + ' semana(s) de más de 4 semanas antes de borrarlas de la nube. Los créditos no se archivan.' : '';
+  const sacWarn = sacN ? '\n\nSAC: se descargará JSON y se abrirá un PDF con ' + sacN + ' semana(s) antiguas (deja actual + pasada) antes de borrarlas de la nube. Los créditos no se archivan.' : '';
   const propWarn = propN ? '\n\nPropinas: se descarga JSON de las que tienen más de ' + propWeeks + ' semanas.' : '';
   const infWarn = infN ? '\n\nInformes: se descarga JSON de los que tienen más de ' + infWeeks + ' semanas.' : '';
   if (!confirm(`¿Archivar ${totalPlan} registros/semanas?\n\nEsto es irreversible salvo el JSON de respaldo.${pedWarn}${sacWarn}${propWarn}${infWarn}\n\n¿Continuar?`)) return;
@@ -27020,7 +27041,7 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.08.8"></script>
+<script src="js/sac.js?v=2026.12.08.9"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
