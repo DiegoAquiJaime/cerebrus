@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.08.6",
-  "notes": "Topbar liviana, período SAC visible, headers, nav agrupada, atención Facturas; sync undo en Más."
+  "version": "2026.12.08.7",
+  "notes": "Hoja cargas SAC a mano imprimible (histórica + montos en blanco)."
 }

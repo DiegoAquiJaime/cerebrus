@@ -1,0 +1,116 @@
+{
+  "updated": "2026-12-08",
+  "fuente": "Historial SAC en backups locales (ago–nov 2026) + lista previa lista-cargas-mano.py",
+  "nota": "Nombres canónicos para rellenar montos a mano y luego cargar en Semana Actual. Sin pagos parciales.",
+  "secciones": [
+    {
+      "cat": "RRHH / Personal",
+      "items": [
+        "1ª Quincena (Día 15)",
+        "2ª Quincena (Día 30)",
+        "Turnos y Dobles",
+        "Bono Locomoción",
+        "Bono Basura",
+        "Bono Comedor",
+        "Bono Marcelo",
+        "Bono Chef",
+        "Lavado Jiménez",
+        "Javier Audiovisual",
+        "Prevencionista",
+        "Mesada Elo",
+        "Colegio Elo",
+        "Adelanto Sueldo",
+        "Caja Los Andes",
+        "Caja Los Andes Paula",
+        "Banmédica Sebas",
+        "Marcia Isapre"
+      ]
+    },
+    {
+      "cat": "Servicios y operación",
+      "items": [
+        "Abastible",
+        "Gas Comedor",
+        "Chilquinta (Luz / Abono)",
+        "ESVAL",
+        "Entel",
+        "Movistar",
+        "Celular Restorán Plan",
+        "Contadora",
+        "Abogada",
+        "Desis",
+        "Mantención",
+        "Maestros Mantención",
+        "SCD (Derecho de autor)",
+        "Bodegaje",
+        "Toner",
+        "Etanol",
+        "Google Workspace",
+        "Cerebrus",
+        "Seguro HDI Restorán",
+        "Arriendo Lavavajillas"
+      ]
+    },
+    {
+      "cat": "Proveedores",
+      "items": [
+        "Facturas",
+        "Facturas atrasadas",
+        "Pacto Proveedores",
+        "Supermercado",
+        "Ariztía",
+        "Brotes",
+        "Flores Comestibles",
+        "Masas",
+        "Coca-Cola",
+        "TOTEAT",
+        "Congrio / pescados",
+        "Río Sur",
+        "Intertrade"
+      ]
+    },
+    {
+      "cat": "Créditos",
+      "items": [
+        "Crédito Informal Alberto",
+        "Crédito Informal Matías/Pancho",
+        "Crédito Informal Sebastián",
+        "Crédito Matías a Priscila",
+        "Cuota Matías",
+        "Crédito Fogape",
+        "Tarjetas y Créditos",
+        "TC Sebas",
+        "Crédito Santander",
+        "Crédito Edwards",
+        "Crédito Itaú",
+        "Intereses línea de crédito",
+        "FORUM",
+        "Autos Sebas",
+        "Pié / cuota convenio",
+        "Smartycar"
+      ]
+    },
+    {
+      "cat": "Retiros",
+      "items": [
+        "Retiro Personal Sebastián",
+        "Sra. Paty – Retiro Personal",
+        "Priscila – Retiro Personal",
+        "Priscila – Gastos Comunes",
+        "Contribuciones Sra. Paty"
+      ]
+    },
+    {
+      "cat": "Impuestos / otros",
+      "items": [
+        "Imposiciones",
+        "PPM / IVA",
+        "TGR Concesión Marítima",
+        "OTROS",
+        "OTROS",
+        "OTROS",
+        "OTROS"
+      ]
+    }
+  ]
+}

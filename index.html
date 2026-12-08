@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.08.6">
+<meta name="cerebrus-version" content="2026.12.08.7">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.08.6';
+  var bootVer = '2026.12.08.7';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -3849,6 +3849,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           <div class="export-menu-item" onclick="exportHTML()" role="button" tabindex="0"><span class="emi">🌐</span> Archivo HTML <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">portátil</span></div>
           <div class="export-menu-item" onclick="exportJSON()" role="button" tabindex="0"><span class="emi">🧩</span> Respaldo JSON <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">estado completo</span></div>
           <div class="export-menu-item" onclick="exportGastosReferenciaWord()" role="button" tabindex="0"><span class="emi">📝</span> Word · gastos referencia <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">fijos + cargas SAC</span></div>
+          <div class="export-menu-item" onclick="exportSacHojaManoPrint()" role="button" tabindex="0"><span class="emi">🖨</span> Hoja cargas a mano <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">imprimir semana</span></div>
           <div class="export-menu-item" onclick="importJSON()" role="button" tabindex="0"><span class="emi">📥</span> Importar JSON <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">restaurar estado</span></div>
           <hr class="export-sep-line">
           <div class="export-menu-item" onclick="exportExcel()" role="button" tabindex="0"><span class="emi">📊</span> Excel (.xlsx)</div>
@@ -4135,6 +4136,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
         <div class="sac-toolbar-expanded" style="padding-top:4px;">
           <div class="sac-toolbar-actions">
             <button type="button" class="fac-btn" onclick="exportGastosReferenciaWord()" title="Word con gastos fijos (config) y cargas de todas las semanas — columna para montos nuevos">📝 Word referencia</button>
+            <button type="button" class="fac-btn" onclick="exportSacHojaManoPrint()" title="Imprime lista categorizada con espacios para montos a mano">🖨 Hoja a mano</button>
           </div>
           <details id="sac-periodos-datos-wrap" class="sac-period-alt" style="display:none;margin:10px 0 0;">
             <summary>Otras semanas con datos</summary>
@@ -7768,7 +7770,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.08.6';
+const APP_VERSION = '2026.12.08.7';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -26860,7 +26862,7 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.08.6"></script>
+<script src="js/sac.js?v=2026.12.08.7"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
@@ -29108,6 +29110,123 @@ function exportHTML() {
   document.body.removeChild(a);
   URL.revokeObjectURL(a.href);
   notify('✓ Archivo HTML descargado');
+}
+
+/** Plantilla maestra (historial SAC) para hoja a mano / digitalización posterior. */
+const CEREBRUS_SAC_HOJA_MANO = {
+  updated: '2026-12-08',
+  secciones: [
+    { cat: 'RRHH / Personal', items: ['1ª Quincena (Día 15)','2ª Quincena (Día 30)','Turnos y Dobles','Bono Locomoción','Bono Basura','Bono Comedor','Bono Marcelo','Bono Chef','Lavado Jiménez','Javier Audiovisual','Prevencionista','Mesada Elo','Colegio Elo','Adelanto Sueldo','Caja Los Andes','Caja Los Andes Paula','Banmédica Sebas','Marcia Isapre'] },
+    { cat: 'Servicios y operación', items: ['Abastible','Gas Comedor','Chilquinta (Luz / Abono)','ESVAL','Entel','Movistar','Celular Restorán Plan','Contadora','Abogada','Desis','Mantención','Maestros Mantención','SCD (Derecho de autor)','Bodegaje','Toner','Etanol','Google Workspace','Cerebrus','Seguro HDI Restorán','Arriendo Lavavajillas'] },
+    { cat: 'Proveedores', items: ['Facturas','Facturas atrasadas','Pacto Proveedores','Supermercado','Ariztía','Brotes','Flores Comestibles','Masas','Coca-Cola','TOTEAT','Congrio / pescados','Río Sur','Intertrade'] },
+    { cat: 'Créditos', items: ['Crédito Informal Alberto','Crédito Informal Matías/Pancho','Crédito Informal Sebastián','Crédito Matías a Priscila','Cuota Matías','Crédito Fogape','Tarjetas y Créditos','TC Sebas','Crédito Santander','Crédito Edwards','Crédito Itaú','Intereses línea de crédito','FORUM','Autos Sebas','Pié / cuota convenio','Smartycar'] },
+    { cat: 'Retiros', items: ['Retiro Personal Sebastián','Sra. Paty – Retiro Personal','Priscila – Retiro Personal','Priscila – Gastos Comunes','Contribuciones Sra. Paty'] },
+    { cat: 'Impuestos / otros', items: ['Imposiciones','PPM / IVA','TGR Concesión Marítima','OTROS','OTROS','OTROS','OTROS'] }
+  ]
+};
+
+function cerebrusSacHojaManoGuessCat_(nombre) {
+  const low = String(nombre || '').toLowerCase();
+  if (/quincena|turno|dobles|javier|prevencion|mesada|colegio|adelanto|banmedica|isapre|caja los andes/.test(low)) return 'RRHH / Personal';
+  if (/bono |bono\b|basura/.test(low) && !/chilquinta|abono chil/.test(low)) return 'RRHH / Personal';
+  if (/retiro|gastos comunes|contribuciones/.test(low)) return 'Retiros';
+  if (/cr[eé]dito|fogape|cuota mat|forum|intereses|tc sebas|tarjeta|santander|edwards|ita[uú]|smartycar|autos sebas|convenio|pie |pi[eé]/.test(low)) return 'Créditos';
+  if (/factura|pacto|supermercado|arizt|brotes|flores|masas|coca|toteat|congrio|r[ií]o sur|intertrade|proveedor/.test(low)) return 'Proveedores';
+  if (/abastible|gas |chilquinta|esval|entel|movistar|celular|contadora|abogada|desis|mantenci|bodeg|toner|etanol|google|cerebrus|seguro|scd|lavavajillas|luz/.test(low)) return 'Servicios y operación';
+  if (/imposicion|ppm|iva|tgr|concesi[oó]n/.test(low)) return 'Impuestos / otros';
+  return 'Impuestos / otros';
+}
+
+function cerebrusBuildSacHojaManoSections_(includeLive) {
+  const sections = CEREBRUS_SAC_HOJA_MANO.secciones.map(function(s) {
+    return { cat: s.cat, items: s.items.slice() };
+  });
+  const seen = new Set();
+  sections.forEach(function(s) {
+    s.items.forEach(function(n) { seen.add(String(n).trim().toLowerCase()); });
+  });
+  if (includeLive && state && state.sacCargas) {
+    Object.keys(state.sacCargas).forEach(function(pk) {
+      const arr = state.sacCargas[pk];
+      if (!Array.isArray(arr)) return;
+      arr.forEach(function(c) {
+        if (!c || c._esPago) return;
+        const nom = String(c.nombre || '').trim();
+        if (!nom || nom.charAt(0) === '✓') return;
+        if (/pago parcial|pago saldo/i.test(nom)) return;
+        const key = nom.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        const cat = cerebrusSacHojaManoGuessCat_(nom);
+        let sec = sections.find(function(s) { return s.cat === cat; });
+        if (!sec) {
+          sec = { cat: 'Impuestos / otros', items: [] };
+          sections.push(sec);
+        }
+        // insert before trailing OTROS blanks
+        let ix = sec.items.length;
+        while (ix > 0 && sec.items[ix - 1] === 'OTROS') ix--;
+        sec.items.splice(ix, 0, nom);
+      });
+    });
+  }
+  return sections;
+}
+
+function exportSacHojaManoPrint() {
+  try { document.getElementById('exportList').classList.remove('open'); } catch (e) {}
+  const sections = cerebrusBuildSacHojaManoSections_(true);
+  const periodLbl = (typeof sacPeriodLabel === 'function') ? sacPeriodLabel() : '';
+  const ts = new Date().toLocaleString('es-CL');
+  let n = 0;
+  const bodyHtml = sections.map(function(sec) {
+    const rows = sec.items.map(function(nombre) {
+      n += 1;
+      const isOtros = nombre === 'OTROS';
+      return '<tr>' +
+        '<td class="num">' + n + '</td>' +
+        '<td class="name">' + (isOtros ? '<strong>OTROS</strong> <span class="blank-line"></span>' : esc(nombre)) + '</td>' +
+        '<td class="amt">$ <span class="amt-line"></span></td>' +
+        '</tr>';
+    }).join('');
+    return '<h2>' + esc(sec.cat) + '</h2><table><thead><tr><th style="width:36px;">#</th><th>Concepto</th><th style="width:160px;">Monto</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }).join('');
+  const html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Hoja cargas SAC a mano</title>' +
+    '<style>' +
+    '@page{size:Letter;margin:14mm 12mm;}' +
+    'body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:12px;}' +
+    'h1{font-size:18px;margin:0 0 4px;}' +
+    '.meta{font-size:11px;color:#444;margin:0 0 10px;line-height:1.4;}' +
+    '.week{display:flex;justify-content:space-between;gap:12px;margin:10px 0 14px;font-size:12px;}' +
+    '.week span{border-bottom:1px solid #333;min-width:140px;display:inline-block;}' +
+    'h2{font-size:12px;margin:16px 0 6px;padding:4px 0;border-bottom:2px solid #c2410c;color:#9a3412;text-transform:uppercase;letter-spacing:.04em;}' +
+    'table{width:100%;border-collapse:collapse;margin-bottom:4px;}' +
+    'th,td{border:1px solid #bbb;padding:7px 8px;vertical-align:middle;}' +
+    'th{background:#f3f4f6;font-size:10px;text-transform:uppercase;letter-spacing:.04em;text-align:left;}' +
+    'td.num{width:36px;text-align:center;font-weight:700;color:#555;}' +
+    'td.amt{white-space:nowrap;font-weight:700;}' +
+    '.amt-line{display:inline-block;border-bottom:1px solid #222;min-width:110px;height:14px;vertical-align:baseline;}' +
+    '.blank-line{display:inline-block;border-bottom:1px solid #666;min-width:55%;height:14px;margin-left:8px;vertical-align:baseline;}' +
+    'tr:nth-child(even) td{background:#fafafa;}' +
+    '@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact;}}' +
+    '</style></head><body>' +
+    '<h1>AQUÍ JAIME · Lista de cargas SAC (a mano)</h1>' +
+    '<p class="meta">Plantilla desde historial de pagos recurrentes · ' + esc(ts) +
+    (periodLbl ? '<br>Período actual en app: <strong>' + esc(periodLbl) + '</strong>' : '') +
+    '<br>Anotar montos en papel y después cargar en Semana Actual.</p>' +
+    '<div class="week"><div>Semana: <span></span> al <span></span></div><div>Quién llena: <span style="min-width:180px;"></span></div></div>' +
+    bodyHtml +
+    '<script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script>' +
+    '</body></html>';
+  const w = window.open('', '_blank');
+  if (!w) {
+    notify('⚠ Permití ventanas emergentes para imprimir la hoja');
+    return;
+  }
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
+  notify('🖨 Hoja a mano lista · ' + n + ' líneas');
 }
 
 function cerebrusCollectGastosReferencia() {
