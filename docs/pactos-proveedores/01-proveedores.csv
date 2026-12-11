@@ -1,0 +1,36 @@
+id,razon_social,alias,rut,rut_verificado,notas
+PRV-KHA,Khater Sharif,Khater,77.273.175-2,False,RUT según SEMANA Excel. Conflicto documentado vs 77.754.733-K (RUT SEVEN). Confirmar beneficiario.
+PRV-VIN,La Vinoteca SpA,Vinoteca,78.766.490-3,True,RUT verificado en Lisa y Excel.
+PRV-EBI,Ebisu Congelados de Juan Fernández SpA,Ebisu,77.222.754-K,True,
+PRV-MAZ,Distribuidora Mar Azul Ltda.,Mar Azul,76.157.309-8,True,
+PRV-COS,Logística Costera SpA,Costera,77.988.186-5,True,
+PRV-VEI,Veit,Veit,11.476.883-9,False,RUT del Excel; no aparece en informe Lisa adjunto.
+PRV-REC,Recuperos S.A.,Recuperos,96.643.410-4,False,RUT del Excel; no aparece en Lisa adjunto. Pacto saldado 30/11.
+PRV-ICB,Importadora y Alimentos ICB Food Service SpA,ICB,77.965.620-9,True,
+PRV-GAL,José Gallina,Gallina,,False,RUT no documentado en fuentes adjuntas.
+PRV-MPS,Marpesca SpA,Marpesca,78.099.098-8,True,
+PRV-SEV,SEVEN SpA,SEVEN,77.754.733-K,True,Pan. No confundir RUT con Khater.
+PRV-VAL,Valea Internacional,Valea,,False,RUT no documentado en fuentes adjuntas.
+PRV-ASE,Distribuidora de Artículos de Aseo,Aseo,,False,RUT no documentado en fuentes adjuntas.
+PRV-HIE,Hielo Escalona,Escalona,,False,RUT no documentado en fuentes adjuntas.
+PRV-OJE,Luis Ojeda,Ojeda,,False,Propuesta cheques; RUT no documentado.
+PRV-TOS,Toso,Toso,,False,Abono sin fecha fija ni importe verificado.
+PRV-LISA-767253508,AGROLMUE S.A.,AGROLMUE,76.725.350-8,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-71234231,BERNARDO ADOLFO CACERES OYANEDER,BERNARDO,7.123.423-1,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-64372521,CARLOS ANTONIO SEBASTIAN SAAVEDRA BAEZA,CARLOS,6.437.252-1,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-779275078,COHESA SPA,COHESA,77.927.507-8,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-995545608,COMERCIAL CCU S.A.,COMERCIAL,99.554.560-8,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-770546494,COMERCIAL LOGISTIC SERVICE SPA ·,COMERCIAL,77.054.649-4,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-768468516,COMERCIAL PATAGONIA FRUIT SPA ·,COMERCIAL,76.846.851-6,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-76073909K,COMERCIALIZADORA DE ALIMENTOS GUSTAVO NATERO CARRILLO E.I.R.L.,COMERCIALIZADORA,76.073.909-K,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-778703289,COMERCIALIZADORA DE PESCADOS Y MARISCOS LUIS AGUSTIN OJEDA CARTE E.I.R,COMERCIALIZADORA,77.870.328-9,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-772237715,DSC SPA,DSC,77.223.771-5,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-766565794,ECOHOGAR CHILE PABLO JORQUERA AYALA E.I.R.L.,ECOHOGAR,76.656.579-4,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-782734148,ELABORACION DE HIELO CARLOS ALEXANDER ESCALONA HUENTEO E.I.R.L.,ELABORACION,78.273.414-8,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-766914322,FÁBRICA DE HELADOS FRUTTATO SPA ·,FÁBRICA,76.691.432-2,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-781077577,Gourmar Spa,Gourmar,78.107.757-7,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-781853445,LA CHACRA SPA,LA,78.185.344-5,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-775226897,Portal Market Spa,Portal,77.522.689-7,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-760477265,PREMIUM BRANDS,PREMIUM,76.047.726-5,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-764610709,RAUL ALBERTO LEANDRO VEIT LORCA E I R L,RAUL,76.461.070-9,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-760672696,RAUL PALMA HATIK Y COMPANIA LIMITADA,RAUL,76.067.269-6,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.

@@ -1,0 +1,12 @@
+tema,detalle,respaldo_que_resuelve
+ICB folios abiertos,5632711 ($276.023) y 5642655 ($260.136) suman $536.159; no están en el PDF Lisa adjunto. Sin fecha autorizada.,Export Lisa filtrado ICB + autorización de Diego para programar.
+SEVEN aplicación 1er abono,El $200.000 del lote 30/11–06/12 está confirmado por Diego; falta verificar aplicación al pacto vs facturas corrientes Lisa (saldo Lisa ~$1.023.362).,Comprobante bancario + conciliación de folios SEVEN en Lisa.
+Vinoteca folio 711495,Folio 711495 por $335.854 va fuera del pacto V2 hasta aclararlo. No está en el parseo Lisa.,PDF/factura 711495 + decisión de Diego si se incorpora o es corriente.
+Vinoteca cuota 2,Confirmada en lote 30/11–06/12 por $215.430; saldo/folios aún por conciliar.,Detalle de aplicación a folios del pacto.
+Veit deuda posterior,Existe deuda nueva además del calendario de 32 cuotas (REVISION Excel). No consolidada.,Informe histórico Veit / pacto firmado de la deuda posterior.
+Costera plan diciembre,Conciliar plan dic vs pacto antiguo antes de consolidar saldos. Lisa muestra saldo corriente ~$1.149.755.,Calendario firmado Costera + cruce Lisa.
+Khater RUT,Excel SEMANA 77.273.175-2 vs otra fuente 77.754.733-K (RUT SEVEN). No está en Lisa.,Cartola/transferencia con RUT beneficiario + ficha proveedor.
+Toso,Abono sin fecha fija ni importe verificado.,Mensaje/autorización de Diego con monto y medio.
+Comprobantes bancarios,Ningún pago del corte trae comprobante adjunto; solo confirmación Diego.,Cartolas/comprobantes de transferencia por cada lote.
+Export Lisa completo,"Se importó el PDF «Informe de facturas · Lisa Pay» (39 págs, ~630 facturas parseadas). No es una exportación completa/API de Lisa; nombres multilínea pueden quedar truncados.",Export CSV/Excel nativo de Lisa o API.
+RUTs faltantes,"Gallina, Valea, Aseo, Escalona, Ojeda, Toso sin RUT documentado.",Ficha tributaria / factura / cartola.

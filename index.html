@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.08.9">
+<meta name="cerebrus-version" content="2026.12.11.3">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.08.9';
+  var bootVer = '2026.12.11.3';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -418,6 +418,7 @@ body[data-tab="sac"] .topbar h2#tab-title{border-left-color:#ea580c;background:r
 body[data-tab="informe"] .topbar h2#tab-title{border-left-color:#2563eb;background:rgba(37,99,235,.1);color:#1e40af;}
 body[data-tab="propinas"] .topbar h2#tab-title{border-left-color:#16a34a;background:rgba(22,163,74,.1);color:#166534;}
 body[data-tab="facturas"] .topbar h2#tab-title{border-left-color:#dc2626;background:rgba(220,38,38,.08);color:#991b1b;}
+body[data-tab="pactos"] .topbar h2#tab-title{border-left-color:#0f766e;background:rgba(15,118,110,.12);color:#115e59;}
 body[data-tab="inventario"] .topbar h2#tab-title{border-left-color:#0891b2;background:rgba(8,145,178,.1);color:#155e75;}
 body[data-tab="creditos"] .topbar h2#tab-title{border-left-color:#7c3aed;background:rgba(124,58,237,.1);color:#5b21b6;}
 body[data-tab="detalle"] .topbar h2#tab-title{border-left-color:#475569;background:rgba(71,85,105,.1);color:#1e293b;}
@@ -430,7 +431,7 @@ body.dark-mode .topbar h2#tab-title{color:var(--text-strong)!important;backgroun
 #nav-sac.active{background:linear-gradient(135deg,rgba(234,88,12,.18),rgba(234,88,12,.05));color:#c2410c;box-shadow:inset 0 0 0 1px rgba(234,88,12,.28);}
 #nav-informe.active{background:linear-gradient(135deg,rgba(37,99,235,.16),rgba(37,99,235,.04));color:#1d4ed8;box-shadow:inset 0 0 0 1px rgba(37,99,235,.28);}
 #nav-propinas.active{background:linear-gradient(135deg,rgba(22,163,74,.16),rgba(22,163,74,.04));color:#15803d;box-shadow:inset 0 0 0 1px rgba(22,163,74,.28);}
-#nav-facturas.active{background:linear-gradient(135deg,rgba(220,38,38,.14),rgba(220,38,38,.04));color:#b91c1c;box-shadow:inset 0 0 0 1px rgba(220,38,38,.28);}
+#nav-pactos.active{background:linear-gradient(135deg,rgba(15,118,110,.18),rgba(15,118,110,.05));color:#0f766e;box-shadow:inset 0 0 0 1px rgba(15,118,110,.3);}
 #nav-inventario.active{background:linear-gradient(135deg,rgba(8,145,178,.16),rgba(8,145,178,.04));color:#0e7490;box-shadow:inset 0 0 0 1px rgba(8,145,178,.28);}
 #nav-creditos.active{background:linear-gradient(135deg,rgba(124,58,237,.16),rgba(124,58,237,.04));color:#6d28d9;box-shadow:inset 0 0 0 1px rgba(124,58,237,.28);}
 #nav-detalle.active{background:linear-gradient(135deg,rgba(71,85,105,.16),rgba(71,85,105,.04));color:#334155;box-shadow:inset 0 0 0 1px rgba(71,85,105,.28);}
@@ -1561,7 +1562,7 @@ body.user-bodega #nav-semanas,
 body.user-bodega #nav-venta,
 body.user-bodega #nav-historial,
 body.user-bodega #nav-creditos,
-body.user-bodega #nav-facturas,
+body.user-bodega #nav-pactos,
 body.user-bodega #nav-informe,
 body.user-bodega #nav-propinas,
 body.user-bodega #nav-detalle,
@@ -2846,7 +2847,27 @@ body.dark-mode .sac-period-bar-title{color:#ffedd5;}
 .mod-page-head .pi-page-kicker{margin-bottom:4px;}
 .mod-page-head .pi-page-title{margin:0 0 4px;}
 #creditos .mod-page-head .pi-page-kicker{color:#7c3aed;}
-#facturas .mod-page-head .pi-page-kicker{color:#dc2626;}
+#pactos .mod-page-head .pi-page-kicker{color:#0f766e;}
+#pactos .pcx-tab-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+#pactos .pcx-tab{border:1px solid var(--border);background:var(--white);border-radius:8px;padding:8px 12px;font-size:11px;font-weight:600;color:var(--text-muted);cursor:pointer;font-family:inherit;}
+#pactos .pcx-tab.active{background:linear-gradient(135deg,rgba(15,118,110,.14),rgba(15,118,110,.04));border-color:rgba(15,118,110,.35);color:#0f766e;}
+#pactos .pcx-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px;}
+#pactos .pcx-kpi{background:var(--white);border-radius:var(--radius-sm);padding:12px 14px;border-left:4px solid #0f766e;box-shadow:var(--shadow);}
+#pactos .pcx-kpi-label{font-size:10px;font-weight:700;color:var(--text-faint);text-transform:uppercase;}
+#pactos .pcx-kpi-val{font-size:18px;font-weight:800;color:#115e59;margin-top:4px;}
+#pactos .pcx-sec{margin-bottom:18px;background:var(--white);border-radius:var(--radius-sm);box-shadow:var(--shadow);padding:12px 14px;}
+#pactos .pcx-sec-title{font-size:12px;font-weight:800;color:#115e59;margin-bottom:8px;}
+#pactos .pcx-note{font-size:10px;color:#64748b;line-height:1.45;margin-bottom:8px;}
+#pactos .pcx-table{width:100%;border-collapse:collapse;font-size:11px;}
+#pactos .pcx-table th,#pactos .pcx-table td{padding:7px 6px;border-bottom:1px solid var(--border);text-align:left;}
+#pactos .pcx-table th{font-size:10px;color:var(--text-faint);background:#f8fafc;}
+#pactos .pcx-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;}
+#pactos .pcx-toolbar select,#pactos .pcx-toolbar button{font-size:11px;font-family:inherit;padding:6px 10px;border-radius:6px;border:1px solid var(--border);}
+#pactos .pcx-btn-primary{background:#0f766e;color:#fff;border-color:#0f766e;cursor:pointer;font-weight:600;}
+#pactos .pcx-table tr.pcx-row-click{cursor:pointer;}
+#pactos .pcx-table tr.pcx-row-click:hover{background:rgba(15,118,110,.06);}
+#pactos .pcx-link-btn{background:none;border:1px solid rgba(15,118,110,.35);color:#0f766e;border-radius:6px;padding:3px 8px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;}
+
 #detalle .mod-page-head .pi-page-kicker{color:#475569;}
 #semanas .mod-page-head .pi-page-kicker,#historial .mod-page-head .pi-page-kicker,#resumen .mod-page-head .pi-page-kicker{color:#5e5ce6;}
 
@@ -3830,7 +3851,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
   <div class="nav-item active" id="nav-sac" onclick="showTab('sac')" role="button" tabindex="0" title="Semana Actual"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><span class="nav-label">Semana Actual</span></div>
   <div class="nav-item" id="nav-informe" onclick="showTab('informe')" role="button" tabindex="0" title="Informe Diario"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></span><span class="nav-label">Informe Diario</span></div>
   <div class="nav-item" id="nav-propinas" onclick="showTab('propinas')" role="button" tabindex="0" title="Propinas"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span><span class="nav-label">Propinas</span></div>
-  <div class="nav-item" id="nav-facturas" onclick="showTab('facturas')" role="button" tabindex="0" title="Facturas Proveedores"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></span><span class="nav-label">Facturas Proveedores</span></div>
+  <div class="nav-item" id="nav-pactos" onclick="showTab('pactos')" role="button" tabindex="0" title="Pactos y cuentas por pagar"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span><span class="nav-label">Facturas / Pactos</span></div>
   <div class="nav-item" id="nav-inventario" onclick="showTab('inventario')" role="button" tabindex="0" title="Inventario"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m16.5 9.4-9-5.19"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg></span><span class="nav-label">Inventario</span></div>
   <div class="nav-item" id="nav-creditos" onclick="showTab('creditos')" role="button" tabindex="0" title="Créditos Informales"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span><span class="nav-label">Créditos Informales</span></div>
   <div class="nav-sep nav-sep-ana">Análisis</div>
@@ -5026,680 +5047,150 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
     </div>
   </div>
 
-  <!-- ======= TAB FACTURAS PROVEEDORES ======= -->
-  <div id="facturas" class="tab-content">
+  <!-- ======= TAB PACTOS / CxP (reemplaza pFac por completo) ======= -->
+  <div id="pactos" class="tab-content">
     <div class="content">
       <div class="mod-page-head pi-page-head">
-        <div class="pi-page-kicker">Cerebrus · Proveedores</div>
-        <h2 class="pi-page-title">Facturas</h2>
-        <p class="pi-page-sub">Pagos, vencimientos y documentos por proveedor.</p>
+        <div class="pi-page-kicker">Cerebrus · Cuentas por pagar</div>
+        <h2 class="pi-page-title">Facturas / Pactos con proveedores</h2>
+        <p class="pi-page-sub">Módulo oficial de pactos, Lisa y pagos. El antiguo OCR Facturas/Proveedores (pFac) fue retirado. No ejecuta pagos ni modifica Lisa.</p>
       </div>
 
-      <div class="fac-attention" id="fac-attention">
-        <div class="fac-attention-head">
-          <div class="fac-attention-title">Centro de atención</div>
-          <div class="fac-attention-note">NC, revisar papel, vencimientos, RUT y duplicados</div>
-        </div>
-        <div class="fac-attention-body">
-          <!-- Panel NC / documentos pendientes -->
-          <div id="fac-nc-panel" style="display:none;"></div>
-          <!-- Tareas: revisar documento físico (escaneo ilegible) -->
-          <div id="fac-revisar-panel" style="display:none;"></div>
-
-          <!-- Alerta vencimientos próximos -->
-          <div id="fac-venc-banner" style="display:none;margin-bottom:10px;">
-            <button onclick="document.getElementById('fac-venc-detail').style.display=document.getElementById('fac-venc-detail').style.display==='none'?'block':'none'"
-              style="background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:6px 14px;font-size:11px;font-weight:700;color:#991b1b;cursor:pointer;font-family:inherit;">
-              🔔 <span id="fac-venc-count">0</span> factura(s) por vencer — ver detalle ▾
-            </button>
-            <button class="fac-btn" style="margin-left:6px;padding:4px 8px;font-size:10px;" onclick="facDismissWarning('venc')">Ocultar</button>
-            <div id="fac-venc-detail" style="display:none;margin-top:8px;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:10px 14px;">
-              <div id="fac-venc-list"></div>
-            </div>
-          </div>
-
-          <!-- Alerta conflictos RUT -->
-          <div id="fac-rut-banner" style="display:none;margin-bottom:12px;"></div>
-
-          <!-- Alerta duplicados -->
-          <div id="fac-dup-banner" style="display:none;margin-bottom:8px;padding:12px 16px;background:#fef2f2;border:1px solid #fecaca;border-radius:var(--radius-sm);font-size:12px;color:#991b1b;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <strong>⚠ Posibles facturas duplicadas detectadas</strong>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button class="fac-btn" style="font-size:10px;padding:3px 8px;" onclick="facCheckAllDuplicates()">Revisar de nuevo</button>
-                <button class="fac-btn" style="font-size:10px;padding:3px 8px;" onclick="facDupSelectAll(true)">Seleccionar todo</button>
-                <button class="fac-btn success" style="font-size:10px;padding:3px 8px;" onclick="facDupApplySelected()">Aprobar unificación</button>
-                <button class="fac-btn" style="font-size:10px;padding:3px 8px;" onclick="facDismissWarning('dup')">Ocultar</button>
-              </div>
-            </div>
-            <div id="fac-dup-list" style="margin-top:8px;display:flex;flex-direction:column;gap:4px;"></div>
-          </div>
-        </div>
+      <div class="pcx-kpi-grid">
+        <div class="pcx-kpi"><div class="pcx-kpi-label">Corte datos</div><div class="pcx-kpi-val" id="pcx-kpi-corte" style="font-size:14px;">—</div></div>
+        <div class="pcx-kpi" style="border-left-color:#059669;"><div class="pcx-kpi-label">Semana confirmada Diego</div><div class="pcx-kpi-val" id="pcx-kpi-conf">—</div></div>
+        <div class="pcx-kpi" style="border-left-color:#d97706;"><div class="pcx-kpi-label">Proyección 07–13 dic (foto)</div><div class="pcx-kpi-val" id="pcx-kpi-proy">—</div></div>
+        <div class="pcx-kpi" style="border-left-color:#dc2626;"><div class="pcx-kpi-label">Lisa corrientes abiertas</div><div class="pcx-kpi-val" id="pcx-kpi-fac-saldo">—</div><div class="pcx-kpi-label" id="pcx-kpi-fac-abiertas">0 folios</div></div>
+        <div class="pcx-kpi"><div class="pcx-kpi-label">Pactos vigentes</div><div class="pcx-kpi-val" id="pcx-kpi-pactos">—</div></div>
+        <div class="pcx-kpi" style="border-left-color:#2563eb;"><div class="pcx-kpi-label">Folios Lisa</div><div class="pcx-kpi-val" id="pcx-kpi-lisa-n">—</div></div>
       </div>
 
-      <!-- KPIs -->
-      <div class="fac-kpi-grid">
-        <div class="fac-kpi" style="border-left:4px solid var(--danger);">
-          <div class="fac-kpi-label">💰 Total por pagar</div>
-          <div class="fac-kpi-val" id="fac-total-activo" style="color:var(--danger);">$0</div>
-          <div style="font-size:10px;color:var(--text-faint);margin-top:2px;" id="fac-count-activo">0 facturas activas</div>
+      <div class="pcx-toolbar">
+        <div class="pcx-tab-bar" style="margin:0;">
+          <button type="button" class="pcx-tab active" data-pcx-view="semana" onclick="pactosCxpSetView('semana')">📅 Semana</button>
+          <button type="button" class="pcx-tab" data-pcx-view="facturas" onclick="pactosCxpSetView('facturas')">📄 Facturas Lisa</button>
+          <button type="button" class="pcx-tab" data-pcx-view="por_prov" onclick="pactosCxpSetView('por_prov')">🤝 Pactos por proveedor</button>
+          <button type="button" class="pcx-tab" data-pcx-view="proveedores" onclick="pactosCxpSetView('proveedores')">🏢 Proveedores</button>
+          <button type="button" class="pcx-tab" data-pcx-view="pactos" onclick="pactosCxpSetView('pactos')">📋 Todos los pactos</button>
+          <button type="button" class="pcx-tab" data-pcx-view="pagos" onclick="pactosCxpSetView('pagos')">💳 Pagos</button>
+          <button type="button" class="pcx-tab" data-pcx-view="faltantes" onclick="pactosCxpSetView('faltantes')">❓ Faltantes</button>
         </div>
-        <div class="fac-kpi" style="border-left:4px solid var(--accent);">
-          <div class="fac-kpi-label">⏳ Pago parcial</div>
-          <div class="fac-kpi-val" id="fac-total-parcial" style="color:var(--accent);">$0</div>
-          <div style="font-size:10px;color:var(--text-faint);margin-top:2px;" id="fac-count-parcial">0 facturas</div>
+        <button type="button" class="pcx-btn-primary" onclick="pactosCxpPdfOpen()">📑 Informe PDF</button>
+        <button type="button" onclick="pactosCxpTrySeedFromFile(true)" title="Reemplaza datos locales con la semilla del repo">↻ Importar semilla / reemplazar</button>
+        <button type="button" id="pcx-btn-cloud" onclick="pactosCxpSaveToCloud()" title="Guarda pactosCxp en pMisc vía el guardado nube de Cerebrus">☁ Guardar en nube</button>
+      </div>
+
+      <div class="pcx-panel" data-pcx-panel="semana">
+        <div class="pcx-sec">
+          <div class="pcx-sec-title">Confirmados por Diego · 30/11–06/12 · Total <span id="pcx-total-conf">—</span></div>
+          <p class="pcx-note" id="pcx-note-conf"></p>
+          <table class="pcx-table"><thead><tr><th>Proveedor</th><th>Detalle</th><th>Monto</th><th>Estado</th></tr></thead><tbody id="pcx-tbody-conf"></tbody></table>
         </div>
-        <div class="fac-kpi" style="border-left:4px solid var(--success);">
-          <div class="fac-kpi-label">✓ Total pagado</div>
-          <div class="fac-kpi-val" id="fac-total-inactivo" style="color:var(--success);">$0</div>
-          <div style="font-size:10px;color:var(--text-faint);margin-top:2px;" id="fac-count-inactivo">0 pagadas</div>
+        <div class="pcx-sec">
+          <div class="pcx-sec-title">Programados NO pagados · 07–13/12 · Foto <span id="pcx-total-proy">—</span></div>
+          <p class="pcx-note" id="pcx-note-proy"></p>
+          <table class="pcx-table"><thead><tr><th>Proveedor</th><th>Detalle</th><th>Monto</th><th>Fecha</th></tr></thead><tbody id="pcx-tbody-proy"></tbody></table>
         </div>
-        <div class="fac-kpi" style="border-left:4px solid var(--primary);">
-          <div class="fac-kpi-label">🏢 Proveedores</div>
-          <div class="fac-kpi-val" id="fac-count-provs" style="color:var(--primary);">0</div>
-          <div style="font-size:10px;color:var(--text-faint);margin-top:2px;" id="fac-count-all">0 facturas totales</div>
+        <div class="pcx-sec">
+          <div class="pcx-sec-title">Fuera de esos totales (no mezclar)</div>
+          <table class="pcx-table"><thead><tr><th>Ítem</th><th colspan="2">Detalle</th><th>Categoría</th></tr></thead><tbody id="pcx-tbody-fuera"></tbody></table>
         </div>
       </div>
 
-      <!-- #13: FACTURAS A PAGAR EN SEMANA -->
-      <div class="fac-semana-panel" id="fac-semana-panel">
-        <div class="fac-semana-head">
-          <div>
-            <div class="fac-semana-head-title">📋 Facturas a pagar esta semana</div>
-            <div style="font-size:10px;color:var(--text-faint);margin-top:2px;" id="fac-sem-count">0 facturas seleccionadas</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div class="fac-semana-total" id="fac-sem-total">$0</div>
-            <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">
-              <div style="font-size:10px;color:var(--success);font-weight:700;" id="fac-sem-pagado-lbl"></div>
-              <div style="font-size:10px;color:var(--danger);font-weight:700;" id="fac-sem-pendiente-lbl"></div>
-            </div>
-          </div>
-        </div>
-        <div class="fac-sem-hoy-bar" id="fac-sem-hoy-wrap" style="display:none;">
-          <div style="font-size:10px;font-weight:800;color:var(--accent2);margin-bottom:6px;">💵 Pago de hoy (arma el lote hasta tu disponible)</div>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-            <label style="font-size:10px;font-weight:700;color:#64748b;white-space:nowrap;">Disponible hoy</label>
-            <input type="text" id="fac-sem-hoy-meta" inputmode="numeric" placeholder="Ej: 3900000" title="Monto que puedes transferir hoy; se compara con la suma de las facturas marcadas"
-              oninput="facSemHoyMetaInput(this)">
-            <span id="fac-sem-hoy-sumline" style="font-size:11px;font-weight:600;"></span>
-          </div>
-          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <button type="button" class="fac-btn" style="font-size:10px;" onclick="facSemHoyLimpiarMarcas()">↺ Quitar marcas</button>
-            <button type="button" class="fac-btn primary" style="font-size:10px;" onclick="facSemPagarMarcadasHoy()">✓ Pagar las marcadas hoy</button>
-            <button type="button" class="fac-btn" style="font-size:10px;" onclick="facSemVistaImprimirMarcadas()">🖨 Informe (marcas)</button>
-            <button type="button" class="fac-btn" style="font-size:10px;" onclick="facSemDescargarCsvMarcadas()">⬇ CSV (marcas)</button>
-            <span style="font-size:10px;color:var(--text-faint);">Marca pendientes para planificar. Luego de pagar, usa abajo «pagadas aquí» o el historial verde.</span>
-          </div>
-        </div>
-        <div id="fac-sem-lista"></div>
-        <div id="fac-sem-pagadas-actions" style="display:none;padding:8px 14px;border-top:1px solid var(--border);background:rgba(16,185,129,.06);">
-          <div style="font-size:10px;font-weight:800;color:#047857;margin-bottom:6px;">✅ Ya pagadas (siguen en esta lista)</div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-            <button type="button" class="fac-btn" style="font-size:10px;" onclick="facSemVistaImprimirPagadasLista()">🖨 Informe (pagadas aquí)</button>
-            <button type="button" class="fac-btn" style="font-size:10px;" onclick="facSemDescargarCsvPagadasLista()">⬇ CSV (pagadas aquí)</button>
-            <span style="font-size:10px;color:#64748b;">Todas las que aparecen como pagadas en la tabla — aunque ya no tengan checkbox.</span>
-          </div>
-        </div>
-        <div id="fac-sem-informes-wrap" style="display:none;border-top:1px solid var(--border);">
-          <div style="padding:10px 14px;background:rgba(16,185,129,.06);">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-              <span style="font-size:10px;font-weight:800;color:#047857;">📑 Pagos registrados (informe)</span>
-              <button type="button" class="fac-btn" style="font-size:10px;padding:2px 8px;" onclick="facSemLimpiarHistorialInformes()">🗑 Borrar historial</button>
-            </div>
-            <p style="font-size:10px;color:#64748b;margin:0 0 8px;">Cada pago (una, parcial o lote) guarda una copia aquí. Si pagaste y no imprimiste antes, usa también «Informe (pagadas aquí)» arriba.</p>
-            <div id="fac-sem-informes-list" style="max-height:220px;overflow-y:auto;font-size:10px;"></div>
-          </div>
-        </div>
-        <div style="padding:8px 14px;border-top:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="fac-btn" onclick="facSemLimpiar()" style="font-size:10px;">🗑 Limpiar lista</button>
-        </div>
-      </div>
-
-      <!-- Toolbar dashboard -->
-      <div class="fac-toolbar" id="fac-toolbar-dashboard">
-        <input class="fac-search" id="fac-search-prov" placeholder="🔍 Buscar proveedor…" oninput="facRenderDashboard()">
-        <button class="ai-import-btn" onclick="openAiImport()">
-          <span class="ai-spark">✦</span> Importar desde PDF con IA
-        </button>
-        <button class="fac-btn" onclick="toggleNuevoProveedor()">+ Proveedor</button>
-        <div class="fac-menu" id="fac-rut-menu-wrap">
-          <button class="fac-btn" onclick="facToggleRutMenu()" title="Herramientas de RUT: auditar o normalizar/unificar">🪪 RUT ▾</button>
-          <div class="fac-menu-list" id="fac-rut-menu">
-            <div class="fac-menu-item" onclick="facRutMenuAction('audit')">🔎 Auditar RUT duplicados <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">solo revisar</span></div>
-            <div class="fac-menu-item" onclick="facRutMenuAction('normalize')">🧩 Normalizar y unificar <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">modifica datos</span></div>
-          </div>
-        </div>
-        <button class="fac-btn" onclick="facMergeTwoProvidersPrompt()" title="Elige base y uno o dos proveedores a fusionar (clic en la lista)">🔀 Unificar proveedores</button>
-        <button class="fac-btn" id="fac-dash-activas" onclick="facDashFilter('activas')">Con deuda</button>
-        <button class="fac-btn" id="fac-dash-todas" onclick="facDashFilter('todas')">Todas</button>
-        <button class="fac-btn primary" type="button" onclick="facInformePdfOpen()" title="Filtrar proveedores, fechas y facturas; luego imprimir / PDF">📑 Informe PDF</button>
-      </div>
-      <div id="fac-rut-audit-box" style="display:none;margin:-6px 0 12px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:#f8fafc;font-size:11px;color:#475569;"></div>
-
-      <!-- Nuevo proveedor form -->
-      <div class="fac-nuevo-prov-form" id="fac-nuevo-prov-form">
-        <h3 style="font-size:13px;font-weight:700;color:var(--success);margin-bottom:12px;">➕ Agregar nuevo proveedor</h3>
-        <p style="font-size:11px;color:#64748b;margin:0 0 10px 0;">Nombre (obligatorio). RUT opcional; puedes editarlo después en la ficha del proveedor.</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;margin-bottom:10px;">
-          <div>
-            <label style="font-size:10px;font-weight:700;color:var(--text-faint);text-transform:uppercase;display:block;margin-bottom:4px;">Razón social / nombre</label>
-            <input type="text" id="fac-np-nombre" placeholder="Ej: FRUTATTO SPA" style="width:100%;border:1px solid var(--border);border-radius:5px;padding:7px 10px;font-family:inherit;font-size:12px;color:var(--primary);background:transparent;">
-          </div>
-          <div>
-            <label style="font-size:10px;font-weight:700;color:var(--text-faint);text-transform:uppercase;display:block;margin-bottom:4px;">RUT (opcional)</label>
-            <input type="text" id="fac-np-rut" placeholder="12.345.678-9" autocomplete="off" style="width:100%;border:1px solid var(--border);border-radius:5px;padding:7px 10px;font-family:inherit;font-size:12px;color:var(--primary);background:transparent;">
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="fac-btn success" onclick="facAddProveedor()">Agregar y abrir ficha</button>
-          <button class="fac-btn" onclick="toggleNuevoProveedor()">Cancelar</button>
-        </div>
-      </div>
-
-      <!-- Dashboard lista de proveedores -->
-      <div id="fac-dashboard"></div>
-
-      <!-- ======= DETALLE PROVEEDOR ======= -->
-      <div class="fac-detail" id="fac-detail">
-        <div class="fac-detail-header">
-          <button class="fac-back-btn" onclick="facBack()">← Volver</button>
-          <div>
-            <div class="fac-detail-title" id="fac-detail-name"></div>
-            <div id="fac-detail-rut-wrap" style="margin-top:4px;"></div>
-          </div>
-          <div style="margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:13px;font-weight:700;color:var(--danger);" id="fac-detail-total"></span>
-            <button class="fac-btn primary" onclick="toggleNuevaFactura()">+ Agregar factura</button>
-            <button class="fac-btn" onclick="ncAgregarManual()" title="Registrar Nota de Crédito, Débito, Guía u otro documento" style="border-color:#ef4444;color:#ef4444;">+ NC / Otro doc</button>
-            <button class="fac-btn danger" onclick="facDeleteProveedor()" title="Eliminar proveedor y todas sus facturas">🗑 Eliminar proveedor</button>
-          </div>
-        </div>
-        <!-- RUT conflict alert -->
-        <div id="fac-rut-conflict" style="display:none;"></div>
-
-        <!-- Toolbar detalle con filtros -->
-        <div class="fac-toolbar">
-          <input class="fac-search" id="fac-search-fac" placeholder="🔍 N° factura o comentario…" oninput="facRenderDetail()">
-          <span style="font-size:11px;color:var(--text-faint);">Desde:</span>
-          <input type="date" class="fac-date-inp" id="fac-date-desde" onchange="facRenderDetail()">
-          <span style="font-size:11px;color:var(--text-faint);">Hasta:</span>
-          <input type="date" class="fac-date-inp" id="fac-date-hasta" onchange="facRenderDetail()">
-          <span style="font-size:11px;color:var(--text-faint);">Monto:</span>
-          <input type="text" inputmode="numeric" class="fac-date-inp" id="fac-monto-min" placeholder="Mín $" style="min-width:6.5rem;max-width:11rem;width:100%;box-sizing:border-box;" oninput="facRenderDetail()">
-          <span style="font-size:11px;color:var(--text-faint);">—</span>
-          <input type="text" inputmode="numeric" class="fac-date-inp" id="fac-monto-max" placeholder="Máx $" style="min-width:6.5rem;max-width:11rem;width:100%;box-sizing:border-box;" oninput="facRenderDetail()">
-          <select class="fac-date-inp" id="fac-filter-estado" onchange="facRenderDetail()">
-            <option value="">Todos los estados</option>
-            <option value="activa">Activas</option>
-            <option value="parcial">Parciales</option>
-            <option value="inactiva">Inactivas</option>
+      <div class="pcx-panel" data-pcx-panel="facturas" style="display:none;">
+        <div class="pcx-toolbar">
+          <select id="pcx-fac-filtro" onchange="pactosCxpRenderFacturas()">
+            <option value="todas">Todas (Lisa)</option>
+            <option value="no_pagadas">No pagadas / con saldo</option>
+            <option value="vencidas">Vencidas</option>
+            <option value="pagadas">Pagadas</option>
+            <option value="parciales">Parciales</option>
+            <option value="corriente">Corrientes (sin pactadas)</option>
+            <option value="pactada">Solo pactadas</option>
           </select>
-          <button class="fac-btn" onclick="facClearFilters()">✕ Limpiar</button>
+          <select id="pcx-fac-proveedor" onchange="pactosCxpRenderFacturas()"><option value="">Todos los proveedores</option></select>
+          <input type="search" id="pcx-fac-q" placeholder="Buscar folio / RUT / proveedor…" oninput="pactosCxpRenderFacturas()" style="min-width:180px;">
         </div>
-
-        <!-- Nueva factura form -->
-        <div class="fac-nueva-form" id="fac-nueva-form">
-          <h3 style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:12px;">➕ Nueva factura</h3>
-          <div class="fac-nueva-grid">
-            <div><label>N° Factura</label><input type="text" id="fn-nro" placeholder="Ej: 12345" oninput="facCheckDuplicate(this.value)"></div>
-            <div><label>RUT Proveedor</label><input type="text" id="fn-rut" placeholder="12.345.678-9" oninput="facRutLookup(this.value)"></div>
-            <div><label>Fecha emisión</label><input type="date" id="fn-emision"></div>
-            <div><label>Monto</label><input type="text" inputmode="numeric" id="fn-monto" placeholder="0"></div>
-            <div><label>Vencimiento</label><input type="date" id="fn-vence"></div>
-            <div><label>Estado</label>
-              <select id="fn-estado">
-                <option value="activa">Activa (pendiente)</option>
-                <option value="parcial">Pago parcial</option>
-                <option value="inactiva">Inactiva (pagada)</option>
-              </select>
-            </div>
-            <div><label>Comentario</label><input type="text" id="fn-comment" placeholder="Opcional"></div>
-          </div>
-          <div id="fn-dup-alert" style="display:none;margin-bottom:10px;padding:8px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;font-size:11px;color:#991b1b;"></div>
-          <div id="fn-rut-match" style="display:none;margin-bottom:10px;padding:8px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;font-size:11px;color:#1e40af;"></div>
-          <div style="display:flex;gap:8px;">
-            <button class="fac-btn primary" onclick="facSaveNuevaFactura()">💾 Guardar factura</button>
-            <button class="fac-btn" onclick="toggleNuevaFactura()">Cancelar</button>
-          </div>
-        </div>
-
-        <!-- Tabla facturas -->
-        <div class="fac-table-wrap">
-          <table class="fac-table">
-            <thead><tr>
-              <th>N° Factura</th>
-              <th style="text-align:left;">RUT</th>
-              <th style="text-align:left;">Emisión</th>
-              <th>Monto</th>
-              <th style="text-align:left;">Vencimiento</th>
-              <th style="text-align:left;">Estado</th>
-              <th style="text-align:left;">Comentario</th>
-              <th></th>
-            </tr></thead>
-            <tbody id="fac-tbody"></tbody>
-          </table>
-        </div>
-        <div style="font-size:11px;color:var(--text-faint);text-align:center;" id="fac-detail-count"></div>
+        <table class="pcx-table"><thead><tr><th>Proveedor</th><th>Tipo</th><th>Folio</th><th>RUT</th><th>Emisión</th><th>Venc.</th><th>Estado Lisa</th><th>Importe</th><th>Saldo</th><th>Clasif.</th></tr></thead><tbody id="pcx-tbody-facturas"></tbody></table>
+        <p class="pcx-note" id="pcx-fac-foot"></p>
       </div>
 
-    </div>
-  </div>
-
-  <!-- Modal confirmar ingreso -->
-  <div class="ing-modal-overlay" id="ingModal" onclick="closeIngModal(event)">
-    <div class="ing-modal">
-      <div class="ing-modal-head">
-        <h3>💰 Confirmar ingreso recibido</h3>
-        <p id="ing-modal-nombre"></p>
+      <div class="pcx-panel" data-pcx-panel="por_prov" style="display:none;">
+        <div id="pcx-por-prov-list">
+          <p class="pcx-note">Elige un proveedor para ver sus pactos, cuotas, pagos y facturas Lisa vinculadas.</p>
+          <table class="pcx-table"><thead><tr><th>Proveedor</th><th>RUT</th><th>Pactos</th><th>Cuotas</th><th>Pagos</th><th>Lisa c/ saldo</th><th></th></tr></thead><tbody id="pcx-tbody-por-prov"></tbody></table>
+        </div>
+        <div id="pcx-por-prov-detail" style="display:none;">
+          <div class="pcx-toolbar">
+            <button type="button" onclick="pactosCxpCloseProvDetail()">← Volver al listado</button>
+            <div id="pcx-prov-detail-head" style="font-weight:800;color:#115e59;font-size:14px;"></div>
+          </div>
+          <div class="pcx-sec">
+            <div class="pcx-sec-title">Pactos</div>
+            <table class="pcx-table"><thead><tr><th>ID</th><th>Estado</th><th>Saldo</th><th>Condiciones</th></tr></thead><tbody id="pcx-det-pactos"></tbody></table>
+          </div>
+          <div class="pcx-sec">
+            <div class="pcx-sec-title">Cuotas</div>
+            <table class="pcx-table"><thead><tr><th>Pacto</th><th>#</th><th>Fecha</th><th>Monto</th><th>Estado</th></tr></thead><tbody id="pcx-det-cuotas"></tbody></table>
+          </div>
+          <div class="pcx-sec">
+            <div class="pcx-sec-title">Facturas Lisa</div>
+            <table class="pcx-table"><thead><tr><th>Tipo</th><th>Folio</th><th>Emisión</th><th>Venc.</th><th>Estado Lisa</th><th>Importe</th><th>Saldo</th><th>Clasif.</th></tr></thead><tbody id="pcx-det-facs"></tbody></table>
+          </div>
+          <div class="pcx-sec">
+            <div class="pcx-sec-title">Pagos aplicados</div>
+            <table class="pcx-table"><thead><tr><th>ID</th><th>Conf. Diego</th><th>F. bancaria</th><th>Monto</th><th>Evidencia</th><th>Aplicaciones</th></tr></thead><tbody id="pcx-det-pagos"></tbody></table>
+          </div>
+        </div>
       </div>
-      <div class="ing-modal-body">
-        <div class="ing-lbl">Monto esperado</div>
-        <div class="ing-monto-esperado" id="ing-monto-esperado">$0</div>
 
-        <div class="ing-lbl" style="margin-top:14px;">¿El monto recibido fue…?</div>
-        <div class="ing-radio-group">
-          <div class="ing-radio-btn" id="ing-btn-igual" onclick="ingSelMonto('igual')">
-            <div class="ing-radio-icon">✅</div>
-            <div class="ing-radio-label">El mismo</div>
-          </div>
-          <div class="ing-radio-btn" id="ing-btn-mas" onclick="ingSelMonto('mas')">
-            <div class="ing-radio-icon">📈</div>
-            <div class="ing-radio-label">Más</div>
-          </div>
-          <div class="ing-radio-btn" id="ing-btn-menos" onclick="ingSelMonto('menos')">
-            <div class="ing-radio-icon">📉</div>
-            <div class="ing-radio-label">Menos</div>
-          </div>
-        </div>
-
-        <!-- Campo monto real (aparece si no es igual) -->
-        <div class="ing-real-row" id="ing-real-row">
-          <div class="ing-lbl">Monto real recibido</div>
-          <input type="text" inputmode="numeric" id="ing-monto-real" placeholder="$0"
-            oninput="ingUpdateSaldo()" onblur="ingUpdateSaldo()">
-          <div style="font-size:11px;color:var(--text-faint);margin-top:4px;" id="ing-diff-label"></div>
-        </div>
-
-        <!-- Opción saldo (aparece si es menos) -->
-        <div class="ing-saldo-row" id="ing-saldo-row">
-          <div style="font-size:12px;font-weight:700;color:var(--warning);">⚠ Ingreso incompleto</div>
-          <div style="font-size:11px;color:var(--text-faint);margin-top:4px;">
-            Falta <strong id="ing-saldo-falta"></strong> por recibir. ¿Qué hacemos con el saldo?
-          </div>
-          <div class="ing-saldo-opts">
-            <div class="ing-saldo-btn" id="ing-saldo-pendiente" onclick="ingSelSaldo('pendiente')">
-              📌 Dejar saldo pendiente<br>
-              <span style="font-size:10px;font-weight:400;color:var(--text-faint);">Queda como ingreso esperado separado</span>
-            </div>
-            <div class="ing-saldo-btn" id="ing-saldo-definitivo" onclick="ingSelSaldo('definitivo')">
-              ✅ Es definitivo<br>
-              <span style="font-size:10px;font-weight:400;color:var(--text-faint);">Ajustar el monto y cerrar</span>
-            </div>
-          </div>
-        </div>
-
+      <div class="pcx-panel" data-pcx-panel="proveedores" style="display:none;">
+        <table class="pcx-table"><thead><tr><th>Alias</th><th>Razón social</th><th>RUT</th><th>Verif.</th><th>Notas</th><th></th></tr></thead><tbody id="pcx-tbody-prov"></tbody></table>
       </div>
-      <div class="ing-modal-footer">
-        <button class="fac-btn" onclick="closeIngModalBtn()">Cancelar</button>
-        <button class="fac-btn" id="ing-confirmar-btn" onclick="ingConfirmar()"
-          style="background:var(--success);color:white;border-color:var(--success);">✓ Confirmar ingreso</button>
+
+      <div class="pcx-panel" data-pcx-panel="pactos" style="display:none;">
+        <table class="pcx-table"><thead><tr><th>Proveedor</th><th>Pacto</th><th>Estado</th><th>Saldo</th><th>Cuotas</th><th>Condiciones</th></tr></thead><tbody id="pcx-tbody-pactos"></tbody></table>
+      </div>
+
+      <div class="pcx-panel" data-pcx-panel="pagos" style="display:none;">
+        <table class="pcx-table"><thead><tr><th>ID</th><th>Proveedor</th><th>Conf. Diego</th><th>F. bancaria</th><th>Monto</th><th>Evidencia</th><th>Fuente</th></tr></thead><tbody id="pcx-tbody-pagos"></tbody></table>
+        <p class="pcx-note" id="pcx-pagos-foot"></p>
+      </div>
+
+      <div class="pcx-panel" data-pcx-panel="faltantes" style="display:none;">
+        <table class="pcx-table"><thead><tr><th>Tema</th><th>Detalle</th><th>Respaldo que resuelve</th></tr></thead><tbody id="pcx-tbody-faltantes"></tbody></table>
       </div>
     </div>
   </div>
 
-  <!-- AI Inventario Import Modal -->
-  <div class="ai-modal-overlay" id="aiInvModal" onclick="closeAiInvModal(event)">
-    <div class="ai-modal" style="width:560px;">
-      <div class="ai-modal-head" style="background:linear-gradient(135deg,#10b981,#059669);">
-        <div>
-          <h3>✦ Importar ficha de inventario con IA</h3>
-          <p>Sube un PDF o una foto de la ficha: Google hace OCR y Claude estructura el inventario</p>
-        </div>
+  <div class="cred-modal-overlay" id="pcxPdfModal" onclick="pactosCxpPdfCloseBg(event)">
+    <div class="cred-modal" style="max-width:480px;">
+      <div class="cred-modal-head">
+        <h3>Informe PDF — Pactos / CxP</h3>
+        <button onclick="pactosCxpPdfClose()" style="background:none;border:none;cursor:pointer;font-size:18px;">✕</button>
       </div>
-      <div class="ai-modal-body">
-        <div class="ai-key-row">
-          <input type="password" id="ai-inv-api-key" placeholder="sk-ant-… (API Key de Anthropic)" autocomplete="off" oninput="iaSyncKey(this.value)">
-          <button class="fac-btn" onclick="aiInvSaveKey()" style="white-space:nowrap;">💾 Guardar clave</button>
-        </div>
-        <!-- Modo: solo stock o stock + productos nuevos -->
-        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
-          <label style="font-size:11px;font-weight:700;color:var(--text-faint);">Modo:</label>
-          <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;">
-            <input type="radio" name="inv-mode" id="inv-mode-stock" value="stock" checked>
-            Actualizar stock existente
-          </label>
-          <label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;">
-            <input type="radio" name="inv-mode" id="inv-mode-full" value="full">
-            Stock + agregar productos nuevos
-          </label>
-        </div>
-        <label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:12px;padding:10px 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;cursor:pointer;max-width:100%;box-sizing:border-box;">
-          <input type="checkbox" id="ai-inv-cantidad-en-cajas" style="margin-top:2px;flex-shrink:0;">
-          <span style="font-size:11px;color:#166534;line-height:1.45;">
-            <strong>Cantidades en cajas / embalaje</strong> (ficha o factura lista en cajas). Al aplicar, en cada <strong>producto que ya exista</strong> y tenga configurado “piezas por caja” en Editar, el stock se guardará como <strong>unidades de cocina</strong> (cantidad leída × ese número). Si el producto no tiene factor, se deja el número tal cual.
-          </span>
+      <div class="cred-modal-body" style="display:flex;flex-direction:column;gap:10px;">
+        <label style="font-size:11px;font-weight:700;">Tipo de informe
+          <select id="pcx-pdf-kind" style="display:block;width:100%;margin-top:4px;padding:8px;">
+            <option value="semana">Vista semanal (confirmados vs proyección)</option>
+            <option value="facturas">Facturas Lisa por estado / proveedor</option>
+            <option value="proveedor">Ficha proveedor (pactos + Lisa + pagos)</option>
+          </select>
         </label>
-        <div class="ai-drop-zone" id="ai-inv-drop-zone"
-          onclick="document.getElementById('ai-inv-file').click()"
-          ondragover="event.preventDefault();this.classList.add('drag-over')"
-          ondragleave="this.classList.remove('drag-over')"
-          ondrop="handleAiInvDrop(event)">
-          <input type="file" id="ai-inv-file" accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.bmp,.tif,.tiff,.heic,.heif,image/*" onchange="handleAiInvFile(this.files[0])">
-          <div class="ai-drop-icon">📋</div>
-          <div class="ai-drop-title">Arrastra la ficha aquí o haz clic</div>
-          <div class="ai-drop-sub">PDF o imagen (JPG, PNG, WebP, GIF, HEIC, TIFF…) · Foto clara o escaneo</div>
-        </div>
-        <div class="ai-progress" id="ai-inv-progress">
-          <div class="ai-progress-bar-wrap"><div class="ai-progress-bar" id="ai-inv-prog-bar"></div></div>
-          <div class="ai-progress-msg" id="ai-inv-prog-msg">Enviando a Claude…</div>
-        </div>
-        <!-- Preview tabla -->
-        <div id="ai-inv-preview" style="display:none;margin-top:14px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-            <span style="font-size:12px;font-weight:700;" id="ai-inv-count"></span>
-            <span style="font-size:10px;color:var(--text-faint);">Edita antes de importar</span>
-          </div>
-          <div style="max-height:260px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
-            <table style="width:100%;border-collapse:collapse;font-size:11px;">
-              <thead><tr style="background:#f0fdf4;">
-                <th style="padding:7px 10px;text-align:left;color:#10b981;font-size:10px;text-transform:uppercase;">Producto</th>
-                <th style="padding:7px 10px;text-align:right;color:#10b981;font-size:10px;text-transform:uppercase;">Stock</th>
-                <th style="padding:7px 10px;text-align:left;color:#10b981;font-size:10px;text-transform:uppercase;">Unidad</th>
-                <th style="padding:7px 10px;text-align:right;color:#10b981;font-size:10px;text-transform:uppercase;">Precio</th>
-                <th style="padding:7px 10px;text-align:left;color:#10b981;font-size:10px;text-transform:uppercase;">Cat.</th>
-                <th style="padding:7px 10px;text-align:left;color:#10b981;font-size:10px;text-transform:uppercase;">Estado</th>
-                <th style="padding:7px 10px;"></th>
-              </tr></thead>
-              <tbody id="ai-inv-tbody"></tbody>
-            </table>
-          </div>
-          <div id="ai-inv-alerts" style="margin-top:10px;"></div>
-        </div>
-        <div class="ai-api-note">Cantidades como 0,3 kg o 1.234,5 se interpretan al importar. Puedes editarlas con coma o punto. Los productos existentes actualizan stock; los nuevos solo en modo completo. Si te equivocaste de escala, en <strong>Editar producto</strong> podés usar “Corregir conteo: el stock actual son cajas” o volver a importar con la casilla de cajas bien marcada.</div>
-      </div>
-      <div class="ai-modal-footer">
-        <button class="fac-btn" onclick="closeAiInvModalBtn()">Cancelar</button>
-        <button class="fac-btn" id="ai-inv-confirm" onclick="aiInvConfirm()"
-          style="display:none;background:linear-gradient(135deg,#10b981,#059669);color:white;border:none;">✦ Actualizar inventario</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Importar inventario desde facturas guardadas -->
-  <div class="ai-modal-overlay" id="invFacImportModal" onclick="if(event.target===this)closeInvImportFromFacsModal()">
-    <div class="ai-modal" style="width:min(720px,96vw);max-height:90vh;display:flex;flex-direction:column;">
-      <div class="ai-modal-head" style="background:linear-gradient(135deg,#0d9488,#059669);">
-        <div>
-          <h3 style="margin:0;">🔗 Importar desde facturas</h3>
-          <p style="margin:4px 0 0;font-size:12px;opacity:.95;">Elige facturas <strong>ya guardadas</strong>. Esto actualiza <strong>precios por proveedor</strong> y empareja productos; <strong>no cambia el stock físico</strong> ni el pedido semanal (eso ocurre al importar PDFs con IA en <strong>Facturas</strong>, opción “Agregar al pedido”).</p>
-        </div>
-      </div>
-      <div class="ai-modal-body" style="overflow:auto;flex:1;">
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:11px;">
-          <label style="color:#64748b;font-weight:600;">Proveedor</label>
-          <select id="inv-fac-filt-prov" class="inv-filter-select" style="min-width:140px;" onchange="invFacImportRenderList()">
-            <option value="">Todos</option>
-          </select>
-          <label style="color:#64748b;font-weight:600;">Estado</label>
-          <select id="inv-fac-filt-estado" class="inv-filter-select" onchange="invFacImportRenderList()">
+        <label style="font-size:11px;font-weight:700;">Proveedor (ficha / filtro)
+          <select id="pcx-pdf-proveedor" style="display:block;width:100%;margin-top:4px;padding:8px;"><option value="">—</option></select>
+        </label>
+        <label style="font-size:11px;font-weight:700;">Estado facturas (informe facturas)
+          <select id="pcx-pdf-estado" style="display:block;width:100%;margin-top:4px;padding:8px;">
+            <option value="no_pagadas">No pagadas / con saldo</option>
+            <option value="pagadas">Pagadas</option>
+            <option value="parciales">Parciales</option>
+            <option value="corriente">Corrientes</option>
+            <option value="pactadas">Pactadas</option>
             <option value="todas">Todas</option>
-            <option value="activa">Activas</option>
-            <option value="parcial">Parcial</option>
-            <option value="inactiva">Pagadas (inactiva)</option>
           </select>
-          <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
-            <input type="checkbox" id="inv-fac-filt-solo-lineas" checked onchange="invFacImportRenderList()">
-            <span>Solo facturas con líneas guardadas</span>
-          </label>
-        </div>
-        <input type="text" id="inv-fac-filt-q" class="inv-search" placeholder="🔍 Buscar por N°, proveedor o comentario…" style="width:100%;margin-bottom:10px;" oninput="invFacImportRenderList()">
-        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;font-size:11px;">
-          <button type="button" class="fac-btn" style="font-size:10px;padding:4px 10px;" onclick="invFacImportSelectAll(true)">Seleccionar todas (visibles)</button>
-          <button type="button" class="fac-btn" style="font-size:10px;padding:4px 10px;" onclick="invFacImportSelectAll(false)">Ninguna</button>
-        </div>
-        <div style="max-height:min(360px,50vh);overflow:auto;border:1px solid var(--border);border-radius:8px;">
-          <table class="inv-table" style="font-size:11px;margin:0;">
-            <thead><tr>
-              <th style="width:36px;"></th>
-              <th>Proveedor</th>
-              <th>N°</th>
-              <th>Emisión</th>
-              <th style="text-align:right;">Monto</th>
-              <th style="text-align:center;">Líneas</th>
-              <th>Estado</th>
-            </tr></thead>
-            <tbody id="inv-fac-import-tbody"></tbody>
-          </table>
-        </div>
-        <p id="inv-fac-import-hint" style="font-size:10px;color:var(--text-faint);margin-top:10px;"></p>
-      </div>
-      <div class="ai-modal-footer">
-        <button type="button" class="fac-btn" onclick="closeInvImportFromFacsModal()">Cancelar</button>
-        <button type="button" class="fac-btn primary" onclick="invFacImportApply()" style="background:linear-gradient(135deg,#10b981,#059669);color:white;border:none;">✓ Importar productos y precios</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- AI Import Modal -->
-  <div class="ai-modal-overlay" id="aiModal" onclick="closeAiModal(event)">
-    <div class="ai-modal" style="width:600px;">
-      <div class="ai-modal-head">
-        <div>
-          <h3>✦ Importar facturas con IA</h3>
-          <p>Solo datos comerciales para pagar: proveedor, RUT, N°, fechas y monto total (sin líneas de productos)</p>
-        </div>
-      </div>
-      <div class="ai-modal-body">
-        <!-- API Key -->
-        <div class="ai-key-row">
-          <input type="password" id="ai-api-key" placeholder="sk-ant-… (API Key de Anthropic)" autocomplete="off" oninput="iaSyncKey(this.value)">
-          <button class="fac-btn" onclick="aiSaveKey()" style="white-space:nowrap;">💾 Guardar clave</button>
-        </div>
-        <!-- Drop zone -->
-        <div class="ai-drop-zone" id="ai-drop-zone" onclick="document.getElementById('ai-file-input').click()" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleAiDrop(event)">
-          <input type="file" id="ai-file-input" accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.csv" onchange="handleAiFile(this.files[0])">
-          <div class="ai-drop-icon">📄</div>
-          <div class="ai-drop-title">Arrastra el PDF aquí o haz clic</div>
-          <div class="ai-drop-sub">PDF · JPG · PNG · Solo cabecera tributaria (monto a pagar, no detalle de ítems)</div>
-        </div>
-        <!-- Progress -->
-        <div class="ai-progress" id="ai-progress">
-          <div class="ai-progress-bar-wrap"><div class="ai-progress-bar" id="ai-prog-bar"></div></div>
-          <div class="ai-progress-msg" id="ai-prog-msg">Enviando a Claude…</div>
-        </div>
-        <!-- Alertas de revisión -->
-        <div id="ai-alerts-wrap" style="display:none;margin-top:12px;"></div>
-        <!-- Preview agrupado por proveedor -->
-        <div id="ai-preview-wrap" style="display:none;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px;flex-wrap:wrap;gap:6px;">
-            <span style="font-size:12px;font-weight:700;" id="ai-preview-count"></span>
-            <span style="font-size:10px;color:var(--text-faint);">Edita proveedor, datos o elimina filas antes de importar</span>
-          </div>
-          <div id="ai-groups-container" style="max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;"></div>
-          <!-- Inventario automático -->
-          <div id="ai-inv-import-wrap" style="display:none;"></div>
-        </div>
-        <div class="ai-api-note" style="margin-top:10px;">Se importan como <strong>Activas</strong> (solo cabecera). Revisa filas amarillas/rojas antes de confirmar. Los productos los cargas tú después si hace falta.</div>
-      </div>
-      <div class="ai-modal-footer">
-        <button class="fac-btn" onclick="closeAiModalBtn()">Cancelar</button>
-        <button class="fac-btn primary" id="ai-import-confirm" onclick="aiConfirmImport()" style="display:none;background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none;">✦ Importar todo</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal editar factura -->
-  <div class="fac-modal-overlay" id="facModal" onclick="closeFacModal(event)">
-    <div class="fac-modal">
-      <div class="fac-modal-head">
-        <h3 id="fac-modal-title">Editar factura</h3>
-        <button onclick="closeFacModalBtn()" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--text-faint);">✕</button>
-      </div>
-      <div class="fac-modal-body" style="max-height:min(78vh,520px);overflow-y:auto;">
-        <div class="fac-modal-row">
-          <label>N° Factura</label>
-          <input type="text" id="fac-modal-nro" placeholder="Ej: 12345" autocomplete="off">
-        </div>
-        <div class="fac-modal-row">
-          <label>RUT proveedor</label>
-          <input type="text" id="fac-modal-rut" placeholder="12.345.678-9" autocomplete="off">
-        </div>
-        <div class="fac-modal-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div>
-            <label>Emisión</label>
-            <input type="text" id="fac-modal-emision" placeholder="DD-MM-AAAA" autocomplete="off">
-          </div>
-          <div>
-            <label>Vencimiento</label>
-            <input type="text" id="fac-modal-vence" placeholder="DD-MM-AAAA" autocomplete="off">
-          </div>
-        </div>
-        <div class="fac-modal-row">
-          <label>Monto</label>
-          <input type="text" inputmode="numeric" id="fac-modal-monto" placeholder="">
-        </div>
-        <div class="fac-modal-row">
-          <label>Estado</label>
-          <div class="fac-estado-grid">
-            <button class="fac-estado-btn activa" id="fac-est-activa" onclick="facSelEstado('activa')">🔴 Activa</button>
-            <button class="fac-estado-btn parcial" id="fac-est-parcial" onclick="facSelEstado('parcial')">🟡 Parcial</button>
-            <button class="fac-estado-btn inactiva" id="fac-est-inactiva" onclick="facSelEstado('inactiva')">✅ Pagada</button>
-          </div>
-        </div>
-        <div class="fac-modal-row">
-          <label>Comentario / Nota</label>
-          <textarea id="fac-modal-comment" rows="2" placeholder="Ej: Abono $200.000 el 15/03, saldo pendiente…"></textarea>
-        </div>
-      </div>
-      <div class="fac-modal-footer">
-        <button class="fac-btn" onclick="closeFacModalBtn()">Cancelar</button>
-        <button class="fac-btn primary" onclick="facSaveModal()">✓ Guardar cambios</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal unificar proveedores (selección por clic) -->
-  <div class="fac-modal-overlay" id="facMergeModal" onclick="facMergeModalBackdrop(event)">
-    <div class="fac-modal" style="max-width:460px;" onclick="event.stopPropagation()">
-      <div class="fac-modal-head">
-        <h3>🔀 Unificar proveedores</h3>
-        <button type="button" onclick="facMergeModalClose()" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--text-faint);">✕</button>
-      </div>
-      <div class="fac-modal-body" style="max-height:min(85vh,560px);overflow-y:auto;">
-        <p id="fac-merge-instr" style="font-size:11px;color:#64748b;margin:0 0 8px;line-height:1.45;"></p>
-        <div class="fac-modal-row" style="margin-bottom:8px;">
-          <input type="search" id="fac-merge-filter" placeholder="🔍 Filtrar por nombre…" autocomplete="off" oninput="facMergeModalRenderList()">
-        </div>
-        <div id="fac-merge-list" class="fac-merge-list" onclick="facMergeModalListClick(event)"></div>
-        <p id="fac-merge-summary" style="font-size:10px;color:#64748b;margin:10px 0 0;line-height:1.4;"></p>
-      </div>
-      <div class="fac-modal-footer">
-        <button type="button" class="fac-btn" onclick="facMergeModalReset()">↺ Reiniciar</button>
-        <button type="button" class="fac-btn" onclick="facMergeModalClose()">Cancelar</button>
-        <button type="button" class="fac-btn primary" id="fac-merge-btn-go" onclick="facMergeModalConfirm()" disabled>Unificar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Informe PDF facturas — filtros amplios -->
-  <div class="fac-modal-overlay" id="facInformePdfModal" onclick="facInformePdfCloseBg(event)">
-    <div class="fac-modal" style="width:940px;max-width:98vw;" onclick="event.stopPropagation()">
-      <div class="fac-modal-head">
-        <h3>📑 Informe PDF — Facturas proveedores</h3>
-        <button type="button" onclick="facInformePdfClose()" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--text-faint);">✕</button>
-      </div>
-      <div class="fac-modal-body" style="max-height:88vh;overflow:auto;padding:14px 16px;">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px;">
-          <div class="fac-modal-row" style="margin:0;">
-            <label>Proveedor</label>
-            <select id="fac-pdf-prov" onchange="facInformePdfRenderList()">
-              <option value="">Todos los proveedores</option>
-            </select>
-          </div>
-          <div class="fac-modal-row" style="margin:0;">
-            <label>Estado factura</label>
-            <select id="fac-pdf-estado" onchange="facInformePdfRenderList()">
-              <option value="">Todos</option>
-              <option value="activa">Activas</option>
-              <option value="parcial">Parciales</option>
-              <option value="inactiva">Pagadas (inactiva)</option>
-            </select>
-          </div>
-          <div class="fac-modal-row" style="margin:0;">
-            <label>Orden en informe</label>
-            <select id="fac-pdf-sort" onchange="facInformePdfRenderList()">
-              <option value="emi_desc">Emisión · más reciente primero</option>
-              <option value="emi_asc">Emisión · más antigua primero</option>
-              <option value="monto_desc">Monto mayor primero</option>
-              <option value="monto_asc">Monto menor primero</option>
-              <option value="nro">N° factura (texto)</option>
-              <option value="prov">Proveedor A→Z</option>
-            </select>
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px;align-items:end;">
-          <div class="fac-modal-row" style="margin:0;">
-            <label>Emisión desde</label>
-            <input type="date" id="fac-pdf-emi-desde" class="fac-date-inp" style="width:100%;" onchange="facInformePdfRenderList()">
-          </div>
-          <div class="fac-modal-row" style="margin:0;">
-            <label>Emisión hasta</label>
-            <input type="date" id="fac-pdf-emi-hasta" class="fac-date-inp" style="width:100%;" onchange="facInformePdfRenderList()">
-          </div>
-          <div class="fac-modal-row" style="margin:0;">
-            <label>Vencimiento desde</label>
-            <input type="date" id="fac-pdf-ven-desde" class="fac-date-inp" style="width:100%;" onchange="facInformePdfRenderList()">
-          </div>
-          <div class="fac-modal-row" style="margin:0;">
-            <label>Vencimiento hasta</label>
-            <input type="date" id="fac-pdf-ven-hasta" class="fac-date-inp" style="width:100%;" onchange="facInformePdfRenderList()">
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:10px;align-items:end;">
-          <div class="fac-modal-row" style="margin:0;">
-            <label>Buscar (N° factura o comentario)</label>
-            <input type="text" id="fac-pdf-q" placeholder="Ej: 30195, abono…" oninput="facInformePdfRenderList()" style="width:100%;border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-family:inherit;font-size:12px;">
-          </div>
-          <div class="fac-modal-row" style="margin:0;">
-            <label>Monto mín.</label>
-            <input type="text" inputmode="numeric" id="fac-pdf-mmin" placeholder="$" oninput="facInformePdfRenderList()" style="width:100%;border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-size:12px;">
-          </div>
-          <div class="fac-modal-row" style="margin:0;">
-            <label>Monto máx.</label>
-            <input type="text" inputmode="numeric" id="fac-pdf-mmax" placeholder="$" oninput="facInformePdfRenderList()" style="width:100%;border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-size:12px;">
-          </div>
-        </div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:11px;margin-bottom:10px;cursor:pointer;">
-          <input type="checkbox" id="fac-pdf-solo-venc" onchange="facInformePdfRenderList()">
-          Solo facturas <strong>activas vencidas</strong> (vencimiento &lt; hoy)
         </label>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center;">
-          <button type="button" class="fac-btn" onclick="facInformePdfSelectAll(true)">Marcar filtradas</button>
-          <button type="button" class="fac-btn" onclick="facInformePdfSelectAll(false)">Desmarcar</button>
-          <span style="font-size:10px;color:#64748b;">Solo las marcadas entran al PDF. Agrupado por proveedor con totales.</span>
-        </div>
-        <div style="max-height:38vh;overflow:auto;border:1px solid var(--border);border-radius:8px;">
-          <table class="fac-table" style="min-width:720px;">
-            <thead><tr>
-              <th style="width:38px;text-align:center;"><input type="checkbox" id="fac-pdf-master" title="Marcar / desmarcar visibles" onclick="facInformePdfToggleMaster(this)"></th>
-              <th>Proveedor</th>
-              <th>N°</th>
-              <th>RUT</th>
-              <th>Emisión</th>
-              <th>Vence</th>
-              <th style="text-align:right;">Monto</th>
-              <th>Estado</th>
-            </tr></thead>
-            <tbody id="fac-pdf-tbody"></tbody>
-          </table>
-        </div>
-        <p id="fac-pdf-summary" style="font-size:10px;color:#64748b;margin:8px 0 0;line-height:1.4;"></p>
-      </div>
-      <div class="fac-modal-footer">
-        <button type="button" class="fac-btn" onclick="facInformePdfResetFilters()">↺ Limpiar filtros</button>
-        <button type="button" class="fac-btn" onclick="facInformePdfClose()">Cerrar</button>
-        <button type="button" class="fac-btn primary" onclick="facInformePdfGenerate()" style="background:#334155;border-color:#334155;color:#fff;">🖨 Generar PDF (imprimir)</button>
+        <button type="button" class="cred-modal-ok" style="background:#0f766e;" onclick="pactosCxpPdfGenerate()">🖨 Generar PDF (imprimir)</button>
       </div>
     </div>
   </div>
@@ -6436,18 +5927,13 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
         <div style="font-size:10px;font-weight:700;color:var(--text-faint);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">Archivar datos antiguos</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <button type="button" onclick="archPresetInv1Mes_()" class="fac-btn" style="font-size:10px;">📦 Inventario semanal &gt;1 mes</button>
-          <button type="button" onclick="archPresetFac2Meses_()" class="fac-btn" style="font-size:10px;">🧾 Facturas pagadas &gt;2 meses</button>
           <button type="button" onclick="archPresetPed3Semanas_()" class="fac-btn" style="font-size:10px;">📦 Pedidos &gt;3 semanas</button>
           <button type="button" onclick="archPresetSac1Mes_()" class="fac-btn" style="font-size:10px;">⚡ SAC (actual+pasada)</button>
           <button type="button" onclick="archPresetSacProp2Sem_()" class="fac-btn" style="font-size:10px;background:#fff7ed;border-color:#fed7aa;color:#c2410c;">⚡ SAC + propinas (2 sem)</button>
-          <button type="button" onclick="archPresetRecomendado_()" class="fac-btn" style="font-size:10px;">⚡ Recomendado invent./fact.</button>
+          <button type="button" onclick="archPresetRecomendado_()" class="fac-btn" style="font-size:10px;">⚡ Recomendado inventario</button>
         </div>
         <div id="arch-preset-hint" style="display:none;font-size:10px;color:#c2410c;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:6px 10px;margin-bottom:10px;"></div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
-          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;padding:8px 12px;background:#f8fafc;border-radius:8px;border:1px solid var(--border);">
-            <input type="checkbox" id="arch-fac" checked> <span>🧾 Facturas pagadas (más de <select id="arch-fac-weeks" style="border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:11px;font-family:inherit;"><option value="4">4</option><option value="8" selected>8</option><option value="12">12</option><option value="24">24</option></select> semanas)</span>
-            <span style="margin-left:auto;font-weight:700;color:var(--danger);" id="arch-fac-count">0</span>
-          </label>
           <label class="cerebrus-inv-only" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;padding:8px 12px;background:#f8fafc;border-radius:8px;border:1px solid var(--border);">
             <input type="checkbox" id="arch-mov" checked> <span>🔄 Movimientos de inventario (más de <select id="arch-mov-weeks" style="border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:11px;font-family:inherit;"><option value="4">4</option><option value="8" selected>8</option><option value="12">12</option></select> semanas)</span>
             <span style="margin-left:auto;font-weight:700;color:var(--danger);" id="arch-mov-count">0</span>
@@ -6463,10 +5949,6 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;padding:8px 12px;background:#f8fafc;border-radius:8px;border:1px solid var(--border);">
             <input type="checkbox" id="arch-sac"> <span>⚡ SAC: archivar todo excepto semana actual y pasada (PDF + JSON). Los créditos no se archivan.</span>
             <span style="margin-left:auto;font-weight:700;color:var(--danger);" id="arch-sac-count">0</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;padding:8px 12px;background:#f8fafc;border-radius:8px;border:1px solid var(--border);">
-            <input type="checkbox" id="arch-fsem"> <span>📋 Facturas a pagar en semana (ya pagadas)</span>
-            <span style="margin-left:auto;font-weight:700;color:var(--danger);" id="arch-fsem-count">0</span>
           </label>
           <label class="cerebrus-inv-only" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;padding:8px 12px;background:#fff7ed;border-radius:8px;border:1px solid #fed7aa;">
             <input type="checkbox" id="arch-pedhist"> <span>📦 Pedidos semanales cerrados (conservar últimas <select id="arch-pedhist-keep" style="border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:11px;font-family:inherit;"><option value="4">4</option><option value="6">6</option><option value="8" selected>8</option><option value="12">12</option></select> semanas en la app)</span>
@@ -6501,7 +5983,6 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
             <label style="font-size:10px;color:#64748b;display:flex;align-items:center;gap:6px;">Partición
               <select id="supa-part-pick" style="border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:11px;font-family:inherit;">
                 <option value="pMisc" selected>pMisc (varios)</option>
-                <option value="pFac">pFac (facturas)</option>
                 <option value="pInv">pInv (inventario)</option>
                 <option value="pSem">pSem (semana/SAC)</option>
                 <option value="main">main (núcleo)</option>
@@ -7896,7 +7377,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.08.9';
+const APP_VERSION = '2026.12.11.3';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -8650,6 +8131,10 @@ function showTab(tabId) {
   if (tabId === 'sebas') {
     tabId = 'resumen';
   }
+  // pFac retirado: cualquier deep-link a facturas abre Pactos/CxP
+  if (tabId === 'facturas') {
+    tabId = (document.getElementById('pactos') || document.getElementById('nav-pactos')) ? 'pactos' : 'sac';
+  }
   if (!_cloudInitialLoadDone && tabId !== 'sac' && tabId !== 'resumen') {
     _userPickedTabBeforeCloud = true;
   }
@@ -8660,20 +8145,23 @@ function showTab(tabId) {
   if (_prevTabId === 'sac' && tabId !== 'sac' && typeof sacToggleCargasFocus === 'function') {
     sacToggleCargasFocus(false);
   }
-  ['resumen','sac','semanas','venta','historial','creditos','facturas','inventario','propinas','informe','detalle'].forEach(t => {
+  ['resumen','sac','semanas','venta','historial','creditos','pactos','inventario','propinas','informe','detalle'].forEach(t => {
     const el = document.getElementById(t);
     if (el) el.classList.toggle('active', t===tabId);
     const nav = document.getElementById('nav-'+t);
     if (nav) nav.classList.toggle('active', t===tabId);
   });
-  const titles = {resumen:'Dashboard', sac:'Semana Actual', semanas:'Plan de Carga Semanal', venta:'Venta Semanal — Estimado vs Real', historial:'Historial de Meses', creditos:'Créditos Informales', facturas:'Facturas Proveedores', inventario:'Inventario y Pedido Semanal', propinas:'Propinas', informe:'Informe Diario Financiero', detalle:'Configuración'};
+  const titles = {resumen:'Dashboard', sac:'Semana Actual', semanas:'Plan de Carga Semanal', venta:'Venta Semanal — Estimado vs Real', historial:'Historial de Meses', creditos:'Créditos Informales', pactos:'Facturas / Pactos', inventario:'Inventario y Pedido Semanal', propinas:'Propinas', informe:'Informe Diario Financiero', detalle:'Configuración'};
   set('tab-title', titles[tabId]||tabId);
   if (tabId==='sac')        sacRender();
   if (tabId==='semanas')    { renderWeeks(); calRenderWeekStrip(0); }
   if (tabId==='historial')  renderHistorial();
   if (tabId==='venta')      { vsUpdateWeekButtons(); vsRender(); }
   if (tabId==='creditos')   renderCreditos();
-  if (tabId==='facturas')   facRender();
+  if (tabId==='pactos') {
+    if (typeof pactosCxpFillProvSelect === 'function') pactosCxpFillProvSelect();
+    if (typeof pactosCxpRender === 'function') pactosCxpRender();
+  }
   if (tabId==='inventario') {
     if (cerebrusUsuarioBodega()) {
       invRenderCatTabs();
@@ -11047,17 +10535,18 @@ let _facMergeOthers = [];
 let _facMergeProvsList = [];
 
 function facInit() {
-  if (!state.facturas) state.facturas = makeDefaultFacturas();
-  ensureProvRuts();
-  facMigrateJuanArdilesRut();
-  facAutoLearnRuts();
-  facSpreadProvRutToInvoices();
-  facUnifyProvidersByRut();
+  // pFac retirado: no recrear state.facturas ni abrir UI OCR.
+  if (state.facturas) {
+    try { delete state.facturas; } catch (e) {}
+  }
+  return false;
 }
 
 // ── CALCULAR KPIs ──
 function facCalcKpis() {
   facInit();
+  // pFac retirado: sin state.facturas ni DOM fac-*.
+  if (!state.facturas) return;
   let totalActivo = 0, countActivo = 0, totalParcial = 0, countParcial = 0;
   let totalInact  = 0, countInact  = 0, countAll = 0;
   Object.values(state.facturas).forEach(facs => {
@@ -11347,23 +10836,9 @@ function ncAgregarManual() {
 }
 
 function facRender() {
+  // pFac UI eliminada: no renderizar ni recrear datos del módulo OCR.
   facInit();
-  ensureProvRuts();
-  facAutoLearnRuts();
-  facCalcKpis();
-  facRefreshWarnings();
-  facRenderNcPanel();
-  facRenderRevisarPanel();
-  facRenderDashboard();
-  facSemRender(); // #13 render facturas a pagar en semana
-  // Show dashboard, hide detail
-  document.getElementById('fac-dashboard').style.display = '';
-  document.getElementById('fac-toolbar-dashboard').style.display = '';
-  const det = document.getElementById('fac-detail');
-  if (det) det.classList.remove('open');
-  _facCurrentProv = null;
-
-  try { cerebrusScheduleTableCards(document.getElementById('facturas')); } catch (eCards) {}
+  return;
 }
 
 // ============================================================
@@ -11737,6 +11212,8 @@ function facEnviarASemana(prov, facId) {
 }
 
 function facSemRender() {
+  // UI de facSemana retirada junto con pFac — claves pSem pueden quedar sin pintar.
+  return;
   facSemInit();
   const lista = document.getElementById('fac-sem-lista');
   const items = state.facSemana || [];
@@ -11995,6 +11472,12 @@ function facRenderDashboard() {
 
 // ── ABRIR DETALLE PROVEEDOR ──
 function facOpenProv(prov) {
+  // pFac retirado → Pactos / CxP
+  if (typeof notify === 'function') notify('Módulo Facturas OCR retirado. Abriendo Pactos / CxP…');
+  if (typeof showTab === 'function') showTab('pactos');
+  if (typeof pactosCxpOpenProvByAlias === 'function') pactosCxpOpenProvByAlias(prov);
+  return;
+  // eslint-disable-next-line no-unreachable
   facInit();
   _facCurrentProv = prov;
   document.getElementById('fac-dashboard').style.display = 'none';
@@ -13318,13 +12801,11 @@ function facAuditRutDuplicates() {
 }
 
 function facAuditOpenProv(encProv) {
-  const prov = decodeURIComponent(String(encProv || ''));
-  if (!prov) return;
-  showTab('facturas');
-  facOpenProv(prov);
+  notify('Módulo Facturas (pFac) retirado. Usa Pactos / CxP para proveedores.');
+  if (typeof showTab === 'function') showTab('pactos');
   try {
-    const anchor = document.getElementById('fac-detail-title');
-    if (anchor && anchor.scrollIntoView) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var name = decodeURIComponent(encProv || '');
+    if (name && typeof pactosCxpOpenProvByAlias === 'function') pactosCxpOpenProvByAlias(name);
   } catch (e) {}
 }
 
@@ -14516,7 +13997,7 @@ function aiConfirmImport() {
   _aiParsedRows.filter(function(r) { return r._keep && r.confianza === 'ilegible'; }).forEach(function(r) {
     if (revisarPapelAddTask_(r, resolveProvName)) revisarPapelNuevo++;
   });
-  if (revisarPapelNuevo) notify('📋 ' + revisarPapelNuevo + ' tarea(s) «revisar papel» — panel ámbar en Facturas Proveedores');
+  if (revisarPapelNuevo) notify('📋 ' + revisarPapelNuevo + ' tarea(s) «revisar papel» (módulo OCR retirado; revisa Pactos / CxP si aplica)');
 
   let dupSkip = 0;
   facturas.forEach(r => {
@@ -14642,6 +14123,13 @@ function cerebrusStripInvFromState_(st) {
   if (!CEREBRUS_BODEGA_EN_SERVARE || !st) return;
   cerebrusInvKeys_().forEach(function(k) { delete st[k]; });
 }
+
+/** pFac retirado: no persistir ni reinyectar state.facturas en nube/local. */
+function cerebrusStripFacFromState_(st) {
+  if (!st) return;
+  try { delete st.facturas; } catch (e) {}
+}
+
 
 function cerebrusInvKeys_() {
   return ['inventario', 'preciosProveedor', 'semanaActiva', 'semanasHistorial', 'catInventario', 'unidadesInventario', 'movimientos', 'movimientosAudit', 'movimientosArchivo', 'invFamilias', 'invBodegaN3Applied', 'inventorySnapshotId', 'inventorySnapshotDate', 'inventorySnapshotSource'];
@@ -15654,10 +15142,12 @@ function _postLoadSetup() {
     return;
   }
   if (CEREBRUS_BODEGA_EN_SERVARE) cerebrusStripInvFromState_(state);
+  cerebrusStripFacFromState_(state);
   try { document.body.classList.add('cerebrus-sin-inventario'); } catch (e) {}
+  if (typeof pactosCxpPostLoad === 'function') pactosCxpPostLoad();
   if (!state.creditos)    state.creditos    = makeDefaultCreditos();
   if (!_pldBodega) applyOfficialCreditosCloudSyncIfNeeded();
-  if (!state.facturas)    state.facturas    = makeDefaultFacturas();
+  // pFac retirado: no recrear state.facturas
   if (!state.inventario)       state.inventario       = [];
   if (!state.movimientos)      state.movimientos      = [];
   if (!state.preciosProveedor) state.preciosProveedor = {}; // {prodId: [{prov,precio}]}
@@ -15781,7 +15271,6 @@ function _postLoadSetup() {
         checkCreditAlerts();
       }
       if (typeof sacCalcBalance === 'function') sacCalcBalance();
-      if (typeof facSemRender === 'function') facSemRender();
     }
     if (!_pldBodega) iaLoadSavedKey();
     if (typeof cerebrusTtsUpdateButton === 'function') cerebrusTtsUpdateButton();
@@ -15803,53 +15292,10 @@ function _postLoadSetup() {
 // ============================================================
 
 function facCheckVencimientos() {
-  if (!state.facturas) return;
-  const today = new Date(); today.setHours(0,0,0,0);
-  const items = [];
-
-  function parseDate(str) {
-    if (!str) return null;
-    const [d,m,y] = str.split('-');
-    return new Date(parseInt(y), parseInt(m)-1, parseInt(d));
-  }
-
-  Object.entries(state.facturas).forEach(([pn, facs]) => {
-    facs.forEach(f => {
-      if (f.estado === 'inactiva' || !f.vence) return;
-      const vd   = parseDate(f.vence);
-      if (!vd) return;
-      const diff = Math.round((vd - today) / 86400000);
-      if (diff <= 7) items.push({ pn, nro: f.nro, vence: f.vence, monto: f.monto, diff });
-    });
-  });
-
-  items.sort((a,b) => a.diff - b.diff);
+  // Banner del módulo OCR retirado — vencimientos Lisa viven en Pactos / CxP.
   const banner = document.getElementById('fac-venc-banner');
-  const list   = document.getElementById('fac-venc-list');
-  if (!banner || !list) return;
-  if (!items.length) { banner.style.display='none'; return; }
-
-  list.innerHTML = items.map(i => {
-    const color = i.diff <= 1 ? 'var(--danger)' : 'var(--warning)';
-    const when  = i.diff < 0  ? `Vencida hace ${Math.abs(i.diff)} día${Math.abs(i.diff)!==1?'s':''}` :
-                  i.diff === 0 ? '🔴 Vence HOY' :
-                  i.diff === 1 ? '🔴 Vence mañana' :
-                                 `🟡 Vence en ${i.diff} días (${i.vence})`;
-    return `<div class="fac-venc-item">
-      <div>
-        <span style="font-weight:700;color:${color};">${esc(i.pn)}</span>
-        <span style="color:var(--text-faint);font-size:10px;margin-left:6px;">N° ${esc(i.nro)}</span>
-      </div>
-      <div style="display:flex;gap:12px;align-items:center;">
-        <span style="color:${color};font-weight:600;">${when}</span>
-        <span style="font-weight:800;">${fmt(i.monto)}</span>
-        <button onclick="facOpenProv('${esc(i.pn)}')" class="fac-btn" style="padding:3px 8px;font-size:10px;">Ver</button>
-      </div>
-    </div>`;
-  }).join('');
-  banner.style.display = 'block';
-  const countEl = document.getElementById('fac-venc-count');
-  if (countEl) countEl.textContent = items.length;
+  if (banner) banner.style.display = 'none';
+  return;
 }
 
 // ============================================================
@@ -16699,12 +16145,9 @@ function invRender() {
   invRenderCatTabs();
   invRenderTable();
   if (_invPedidoPanelVisible_()) invRenderPedido();
-  facCheckVencimientos();
   const sel = document.getElementById('inv-f-prov');
-  if (sel && state.facturas) {
-    const provs = Object.keys(state.facturas).sort();
-    sel.innerHTML = '<option value="">— sin vincular —</option>' +
-      provs.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('');
+  if (sel) {
+    // pFac retirado: no poblar desde state.facturas
   }
   const dl = document.getElementById('inv-cats-list');
   if (dl) dl.innerHTML = invGetCategories().map(c=>`<option value="${esc(c)}">`).join('');
@@ -20802,7 +20245,7 @@ var ARCH_CLOUD_CHUNK_BYTES = 42000;
 var ARCH_CLOUD_PART_LABELS = {
   main: 'Núcleo (main)',
   pInv: 'Inventario',
-  pFac: 'Facturas',
+  // pFac retirado
   pSem: 'Semana / SAC',
   pMisc: 'Varios'
 };
@@ -21049,17 +20492,13 @@ function archPresetFac2Meses_() {
 function archPresetRecomendado_() {
   window._archPedhistMode = 'days';
   window._archPedhistDays = 30;
-  window._archFacMode = 'days';
-  window._archFacDays = 60;
   const set = function(id, on) { const el = document.getElementById(id); if (el) el.checked = !!on; };
   set('arch-pedhist', true);
-  set('arch-fac', true);
   set('arch-mov', false);
   set('arch-inf', false);
   set('arch-prop', false);
   set('arch-sac', false);
-  set('arch-fsem', false);
-  archSetPresetHint_('Criterio recomendado: inventario semanal >1 mes + facturas pagadas >2 meses.');
+  archSetPresetHint_('Criterio recomendado: inventario / pedidos semanales antiguos (pFac OCR ya no se archiva).');
   archUpdateCounts();
   archCalcPreview();
 }
@@ -21484,8 +20923,9 @@ function archRenderStats() {
   // KPIs
   const kpiWrap = document.getElementById('arch-kpis');
   if (kpiWrap) {
-    const totalFacs = Object.values(state.facturas||{}).reduce((s,arr)=>s+arr.length, 0);
-    const facPagadas = Object.values(state.facturas||{}).reduce((s,arr)=>s+arr.filter(f=>f.estado==='inactiva').length, 0);
+    const pcx = state.pactosCxp || {};
+    const lisaN = (pcx.facturas || []).length;
+    const pactosN = (pcx.pactos || []).length;
     const movCount = (state.movimientos||[]).length;
     const infCount = (state.informesDiarios||[]).length;
 
@@ -21495,10 +20935,10 @@ function archRenderStats() {
         <div style="font-size:16px;font-weight:800;color:${pct>80?'var(--danger)':pct>60?'var(--warning)':'var(--success)'};">${(cloudTotal/1024).toFixed(1)} KB</div>
         <div style="font-size:10px;color:var(--text-faint);">Max ${maxLabel}: ${(maxPart/1024).toFixed(1)} KB (${pct}% celda)</div>
       </div>
-      <div style="background:#f8fafc;border-radius:8px;padding:10px 12px;border-left:3px solid #6366f1;">
-        <div style="font-size:10px;color:var(--text-faint);font-weight:700;">FACTURAS</div>
-        <div style="font-size:16px;font-weight:800;">${totalFacs}</div>
-        <div style="font-size:10px;color:var(--success);">${facPagadas} pagadas</div>
+      <div style="background:#f8fafc;border-radius:8px;padding:10px 12px;border-left:3px solid #0f766e;">
+        <div style="font-size:10px;color:var(--text-faint);font-weight:700;">PACTOS / LISA</div>
+        <div style="font-size:16px;font-weight:800;">${lisaN}</div>
+        <div style="font-size:10px;color:#0f766e;">${pactosN} pactos · pMisc</div>
       </div>
       <div style="background:#f8fafc;border-radius:8px;padding:10px 12px;border-left:3px solid #10b981;">
         <div style="font-size:10px;color:var(--text-faint);font-weight:700;">MOVIMIENTOS</div>
@@ -22994,6 +22434,8 @@ function invFacImportOneLine_(it, provNombre, facCtx) {
 }
 
 function openInvImportFromFacsModal() {
+  notify('⚠ El módulo Facturas OCR (pFac) fue retirado. Usa «Facturas / Pactos» (Lisa) para cuentas por pagar; la importación a inventario desde OCR ya no está disponible.');
+  return;
   invInit();
   facInit();
   if (!state.facturas || !Object.keys(state.facturas).length) {
@@ -26829,12 +26271,13 @@ function refreshMobileDash() {
 
   // Alertas
   const alertas = [];
-  // Facturas vencidas
-  if (typeof facCheckVencimientos === 'function') facCheckVencimientos();
-  const facAlerts = (state.facturas||[]).filter(f=>f.estado!=='inactiva'&&f.vence&&(() => {
-    const [d,m,y]=f.vence.split('-'); const v=new Date(+y,+m-1,+d); return(v-hoy)/864e5<=7;
-  })());
-  if (facAlerts.length) alertas.push({tipo:'danger',icon:'🧾',txt:`${facAlerts.length} factura${facAlerts.length>1?'s':''} vencen esta semana`});
+  // pFac retirado: no alertar con state.facturas OCR
+  try {
+    const lisaVenc = ((state.pactosCxp && state.pactosCxp.facturas) || []).filter(function(f) {
+      return f && (f.estado_lisa === 'Vencida' || f.estado === 'vencida') && (f.saldo || 0) > 0;
+    });
+    if (lisaVenc.length) alertas.push({tipo:'danger',icon:'🧾',txt: lisaVenc.length + ' Lisa vencida(s) con saldo — ver Facturas / Pactos'});
+  } catch (eLisa) {}
   if (propPend>0) alertas.push({tipo:'warn',icon:'💵',txt:`Propinas pendientes: ${fmt(propPend)} a descontar del banco`});
   const credAlerts = (state.creditos||[]).filter(c=>c.saldo>0&&c.cuotasPendientes<=3);
   if (credAlerts.length) alertas.push({tipo:'warn',icon:'💳',txt:`${credAlerts.length} crédito${credAlerts.length>1?'s':''} con 3 o menos cuotas`});
@@ -27041,7 +26484,8 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.08.9"></script>
+<script src="js/sac.js?v=2026.12.11.3"></script>
+<script src="js/pactos-cxp.js?v=2026.12.11.3"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
@@ -27405,15 +26849,15 @@ function splitStateForCloudParts(st, opts) {
   opts = opts || {};
   const PART_DEF = [
     { id: 'pInv', keys: ['inventario', 'preciosProveedor', 'semanaActiva', 'semanasHistorial', 'catInventario', 'unidadesInventario', 'movimientos', 'movimientosAudit', 'movimientosArchivo', 'invFamilias', 'invBodegaN3Applied', 'inventorySnapshotId', 'inventorySnapshotDate', 'inventorySnapshotSource'] },
-    { id: 'pFac', keys: ['facturas'] },
     { id: 'pSem', keys: ['sacCargas', 'sacBorrados', 'sacIngresos', 'sacCierresHistorial', 'sacPeriodoTrabajo', 'sacSemanaTrabajo', 'sacFinanciamientoRegistro', 'sacEfectivo', 'sacCajaChica', 'sacCajaChicaNota', 'sacReservaSaldo', 'sacReservaMovs', 'sacMerc', 'pagosSemanales', 'vsData', 'vsExtraData', 'facSemana', 'facSemHoySel', 'facSemHoyMeta', 'facSemHistorialPagos', 'mercaderiaSemanasSimple'] },
-    { id: 'pMisc', keys: ['propinas', 'informesDiarios', 'sebasFinanzas', 'creditos'] }
+    { id: 'pMisc', keys: ['propinas', 'informesDiarios', 'sebasFinanzas', 'creditos', 'pactosCxp'] }
   ];
   // Seguridad: por defecto todas las particiones; includePartIds filtra (admin siempre
   // fuerza hermanos vía saveToCloud — Apps Script borra las omitidas del payload).
   const allowedParts = null;
   const includeParts = opts.includePartIds instanceof Set ? opts.includePartIds : null;
   const stripped = JSON.parse(JSON.stringify(st));
+  cerebrusStripFacFromState_(stripped);
   const parts = {};
   const allPartitionKeys = new Set();
   PART_DEF.forEach(function(def) { (def.keys || []).forEach(function(k) { allPartitionKeys.add(k); }); });
@@ -27463,7 +26907,7 @@ async function enforceBodegaIsolationOnSave_(stateToSave) {
       'sacCargas','sacBorrados','sacIngresos','sacCierresHistorial','sacPeriodoTrabajo','sacSemanaTrabajo','sacFinanciamientoRegistro',
       'sacEfectivo','sacCajaChica','sacCajaChicaNota','sacReservaSaldo','sacReservaMovs','sacMerc',
       'pagosSemanales','vsData','vsExtraData','facSemana','facSemHoySel','facSemHoyMeta','facSemHistorialPagos',
-      'mercaderiaSemanasSimple','facturas','propinas','informesDiarios','sebasFinanzas','creditos',
+      'mercaderiaSemanasSimple','propinas','informesDiarios','sebasFinanzas','creditos','pactosCxp',
       'cajaEmpresa','revisarPapel','provDocumentos','calMultOverrides'
     ];
     keepRemoteKeys.forEach(function(k) {
@@ -27518,9 +26962,8 @@ async function enforceInventarioFreshFromRemoteOnSave_(stateToSave) {
 function cerebrusPartitionDefs_() {
   return [
     { id: 'pInv', keys: cerebrusInvKeys_() },
-    { id: 'pFac', keys: ['facturas'] },
     { id: 'pSem', keys: ['sacCargas', 'sacBorrados', 'sacIngresos', 'sacCierresHistorial', 'sacPeriodoTrabajo', 'sacSemanaTrabajo', 'sacFinanciamientoRegistro', 'sacEfectivo', 'sacCajaChica', 'sacCajaChicaNota', 'sacReservaSaldo', 'sacReservaMovs', 'sacMerc', 'pagosSemanales', 'vsData', 'vsExtraData', 'facSemana', 'facSemHoySel', 'facSemHoyMeta', 'facSemHistorialPagos', 'mercaderiaSemanasSimple'] },
-    { id: 'pMisc', keys: ['propinas', 'informesDiarios', 'sebasFinanzas', 'creditos'] }
+    { id: 'pMisc', keys: ['propinas', 'informesDiarios', 'sebasFinanzas', 'creditos', 'pactosCxp'] }
   ];
 }
 
@@ -27587,11 +27030,11 @@ async function enforceUntouchedPartitionsFromRemote_(stateToSave, localChangedKe
 
 /** Particiones no-inventario que un admin SIEMPRE debe reenviar (Apps Script borra las omitidas). */
 function cerebrusAdminSiblingPartIds_() {
-  return new Set(['pFac', 'pSem', 'pMisc']);
+  return new Set(['pSem', 'pMisc']);
 }
 
 /**
- * Garantiza que parts tenga pFac/pSem/pMisc serializados desde st (o base),
+ * Garantiza que parts tenga pSem/pMisc serializados desde st (o base),
  * para que un save parcial no deje hermanos fuera del payload.
  */
 function cerebrusEnsureAdminSiblingParts_(parts, st) {
@@ -27735,7 +27178,7 @@ async function saveToCloud(description, silent) {
         : cerebrusPartitionIdsFromKeys_(localChangedKeys);
 
       // CRITICAL: saveParted en Apps Script BORRA particiones omitidas del payload.
-      // Admin siempre reenvía pFac+pSem+pMisc+main (locales tocados + remotos intactos).
+      // Admin siempre reenvía pSem+pMisc+main (locales tocados + remotos intactos). pFac retirado.
       // pInv solo si se tocó inventario (aislamiento Bodega).
       var uploadPartIds = null;
       if (!cerebrusUsuarioBodega()) {

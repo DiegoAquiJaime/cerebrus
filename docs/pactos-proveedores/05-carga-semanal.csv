@@ -1,0 +1,29 @@
+periodo,categoria,proveedor,detalle,monto,fecha,estado,nota
+30/11/2026–06/12/2026,confirmado_diego,Veit,Cuota 20,580000,,confirmado,Diego confirmó el lote íntegro. Sin Mar Azul ni ICB. Confirmación ≠ comprobante bancario.
+30/11/2026–06/12/2026,confirmado_diego,José Gallina,Abono semanal,500000,,confirmado,Diego confirmó el lote íntegro. Sin Mar Azul ni ICB. Confirmación ≠ comprobante bancario.
+30/11/2026–06/12/2026,confirmado_diego,Khater Sharif,Cuota semanal,500000,,confirmado,Diego confirmó el lote íntegro. Sin Mar Azul ni ICB. Confirmación ≠ comprobante bancario.
+30/11/2026–06/12/2026,confirmado_diego,Marpesca,Cuota 2 de 24,400000,,confirmado,Diego confirmó el lote íntegro. Sin Mar Azul ni ICB. Confirmación ≠ comprobante bancario.
+30/11/2026–06/12/2026,confirmado_diego,Ebisu,Cuota 1 nuevo pacto,300000,,confirmado,Diego confirmó el lote íntegro. Sin Mar Azul ni ICB. Confirmación ≠ comprobante bancario.
+30/11/2026–06/12/2026,confirmado_diego,Vinoteca,Cuota 2 · folios por conciliar,215430,,confirmado_por_conciliar,Diego confirmó el lote íntegro. Sin Mar Azul ni ICB. Confirmación ≠ comprobante bancario.
+30/11/2026–06/12/2026,confirmado_diego,Logística Costera,Abono,200000,,confirmado,Diego confirmó el lote íntegro. Sin Mar Azul ni ICB. Confirmación ≠ comprobante bancario.
+30/11/2026–06/12/2026,confirmado_diego,Valea Internacional,Cuota 1,200000,,confirmado,Diego confirmó el lote íntegro. Sin Mar Azul ni ICB. Confirmación ≠ comprobante bancario.
+30/11/2026–06/12/2026,confirmado_diego,SEVEN SpA,Abono 1,200000,,confirmado_por_aplicar,Diego confirmó el lote íntegro. Sin Mar Azul ni ICB. Confirmación ≠ comprobante bancario.
+30/11/2026–06/12/2026,confirmado_diego,Dist. Artículos de Aseo,Cuota 1 de 2,187239,,confirmado,Diego confirmó el lote íntegro. Sin Mar Azul ni ICB. Confirmación ≠ comprobante bancario.
+30/11/2026–06/12/2026,confirmado_diego,Hielo Escalona,Cuota 1,150000,,confirmado,Diego confirmó el lote íntegro. Sin Mar Azul ni ICB. Confirmación ≠ comprobante bancario.
+07/12/2026–13/12/2026,programado_no_confirmado,Veit,Cuota semanal · 11/12,580000,11/12/2026,programado,Foto del informe documental. NO confirmada como pagada. No es saldo vigente de Lisa.
+07/12/2026–13/12/2026,programado_no_confirmado,José Gallina,Abono semanal,500000,,programado,Foto del informe documental. NO confirmada como pagada. No es saldo vigente de Lisa.
+07/12/2026–13/12/2026,programado_no_confirmado,Khater Sharif,Cuota semanal,500000,,programado,Foto del informe documental. NO confirmada como pagada. No es saldo vigente de Lisa.
+07/12/2026–13/12/2026,programado_no_confirmado,Mar Azul,Primera cuota pacto dic · 11/12,400000,11/12/2026,programado,Foto del informe documental. NO confirmada como pagada. No es saldo vigente de Lisa.
+07/12/2026–13/12/2026,programado_no_confirmado,Marpesca,Cuota semanal,400000,,programado,Foto del informe documental. NO confirmada como pagada. No es saldo vigente de Lisa.
+07/12/2026–13/12/2026,programado_no_confirmado,Ebisu,Abono semanal,300000,,programado,Foto del informe documental. NO confirmada como pagada. No es saldo vigente de Lisa.
+07/12/2026–13/12/2026,programado_no_confirmado,Vinoteca,Cuota semanal · 11/12,215430,11/12/2026,programado,Foto del informe documental. NO confirmada como pagada. No es saldo vigente de Lisa.
+07/12/2026–13/12/2026,programado_no_confirmado,Logística Costera,Cuota semanal · 11/12,200000,,programado,Foto del informe documental. NO confirmada como pagada. No es saldo vigente de Lisa.
+07/12/2026–13/12/2026,programado_no_confirmado,Valea Internacional,Cuota semanal,200000,,programado,Foto del informe documental. NO confirmada como pagada. No es saldo vigente de Lisa.
+07/12/2026–13/12/2026,programado_no_confirmado,SEVEN SpA,Abono referencial (sin día fijo),200000,,programado,Foto del informe documental. NO confirmada como pagada. No es saldo vigente de Lisa.
+07/12/2026–13/12/2026,programado_no_confirmado,Dist. Artículos de Aseo,2ª cuota si se acredita la 1ª,187239,,programado,Foto del informe documental. NO confirmada como pagada. No es saldo vigente de Lisa.
+07/12/2026–13/12/2026,programado_no_confirmado,Hielo Escalona,Cuota semanal,150000,,programado,Foto del informe documental. NO confirmada como pagada. No es saldo vigente de Lisa.
+fuera,sin_fecha,ICB,Saldo ref $536.159 folios 5632711+5642655,,,sin_fecha,
+fuera,sin_fecha,Toso,Abono sin fecha ni importe,,,sin_fecha,
+fuera,saldado,Recuperos,Saldado 30/11 — no reprogramar,,,saldado,
+fuera,programado_fuera,Luis Ojeda,Cheque 1 $1.714.354 fecha 24/12 (fuera de semana),,,programado_fuera,
+fuera,historico,Mar Azul histórico $300k,No cargar ni descontar del pacto dic sin conciliación,,,historico,
