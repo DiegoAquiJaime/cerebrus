@@ -39,6 +39,12 @@ function pactosCxpEnsureState() {
   if (!d.semana_confirmada_30nov_06dic) d.semana_confirmada_30nov_06dic = null;
   if (!d.semana_proyeccion_07_13dic) d.semana_proyeccion_07_13dic = null;
   if (!Array.isArray(d.fuera_de_semana)) d.fuera_de_semana = [];
+  (d.pactos || []).forEach(function(p) {
+    if (!p || typeof p !== 'object') return;
+    if (p.activo === undefined || p.activo === null) p.activo = true;
+    else p.activo = !!p.activo;
+    if (p.nombre == null) p.nombre = '';
+  });
   if (!_pcxFacSortLoaded) pactosCxpLoadFacSortPrefs();
 }
 
@@ -294,6 +300,72 @@ function pactosCxpShiftWeek(delta) {
 
 function pactosCxpRutKey(rut) {
   return String(rut || '').replace(/[^0-9kK]/g, '').toUpperCase();
+}
+
+/** Formatea RUT chileno (12.345.678-9). Si ya viene con puntos/guión, lo normaliza. */
+function pactosCxpFmtRut(rut) {
+  var key = pactosCxpRutKey(rut);
+  if (!key) return '';
+  var body = key.slice(0, -1);
+  var dv = key.slice(-1);
+  if (!body) return key;
+  var withDots = body.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return withDots + '-' + dv;
+}
+
+/** Mejor nombre completo: razón social, si no alias / fallback factura. */
+function pactosCxpProvFullName(p, fallback) {
+  if (!p) return fallback || '—';
+  var razon = String(p.razon_social || '').trim();
+  var alias = String(p.alias || '').trim();
+  if (razon) return razon;
+  if (alias) return alias;
+  return fallback || p.id || '—';
+}
+
+/** Texto plano: «Razón Social · RUT 12.345.678-9» (+ alias si difiere). */
+function pactosCxpProvLabel(p, fallback) {
+  var name = pactosCxpProvFullName(p, fallback);
+  if (!p) return name;
+  var rut = pactosCxpFmtRut(p.rut);
+  var alias = String(p.alias || '').trim();
+  var razon = String(p.razon_social || '').trim();
+  var parts = [name];
+  if (rut) parts.push('RUT ' + rut);
+  if (alias && razon && alias.toLowerCase() !== razon.toLowerCase()) {
+    parts.push('(' + alias + ')');
+  }
+  return parts.join(' · ');
+}
+
+/**
+ * Cabecera HTML proveedor (2 líneas en tablet): nombre completo + RUT;
+ * alias secundario si es distinto de la razón social.
+ */
+function pactosCxpProvHeaderHtml(p, fallback) {
+  var name = pactosCxpProvFullName(p, fallback);
+  var rut = p ? pactosCxpFmtRut(p.rut) : '';
+  var alias = p ? String(p.alias || '').trim() : '';
+  var razon = p ? String(p.razon_social || '').trim() : '';
+  var showAlias = !!(alias && razon && alias.toLowerCase() !== razon.toLowerCase());
+  return '<div class="pcx-prov-name-wrap">' +
+    '<div class="pcx-prov-block-name">' + esc(name) + '</div>' +
+    '<div class="pcx-prov-block-meta">' +
+    (rut ? ('RUT ' + esc(rut)) : '') +
+    (showAlias ? ((rut ? ' · ' : '') + 'Alias: ' + esc(alias)) : '') +
+    '</div></div>';
+}
+
+function pactosCxpIsPactoActivo(pacto) {
+  if (!pacto) return false;
+  return pacto.activo !== false;
+}
+
+function pactosCxpPactoNombre(pacto) {
+  if (!pacto) return '—';
+  var n = String(pacto.nombre || '').trim();
+  if (n) return n;
+  return pacto.id || 'Pacto';
 }
 
 function pactosCxpDocClave(rut, tipo, folio) {
@@ -989,8 +1061,8 @@ function pactosCxpRenderPagar() {
   });
 
   var provIds = Object.keys(byProv).sort(function(a, b) {
-    var na = (pm[a] && pm[a].alias) || byProv[a].facs[0].proveedor || a;
-    var nb = (pm[b] && pm[b].alias) || byProv[b].facs[0].proveedor || b;
+    var na = pactosCxpProvFullName(pm[a], (byProv[a].facs[0] && byProv[a].facs[0].proveedor) || a);
+    var nb = pactosCxpProvFullName(pm[b], (byProv[b].facs[0] && byProv[b].facs[0].proveedor) || b);
     return String(na).localeCompare(String(nb), 'es');
   });
 
@@ -1005,7 +1077,7 @@ function pactosCxpRenderPagar() {
       main.innerHTML = provIds.map(function(pid) {
         var group = byProv[pid];
         var p = pm[pid];
-        var nom = (p && p.alias) || (group.facs[0] && group.facs[0].proveedor) || pid;
+        var fallbackNom = (group.facs[0] && group.facs[0].proveedor) || pid;
         var sortMode = pactosCxpResolveFacSort(pid);
         var facs = pactosCxpSortFacs(group.facs, sortMode);
         var ov = _pcxFacSortByProv[pid] || '';
@@ -1022,9 +1094,8 @@ function pactosCxpRenderPagar() {
         }).join('');
         return '<section class="pcx-prov-block">' +
           '<div class="pcx-prov-block-head">' +
-          '<div><div class="pcx-prov-block-name">' + esc(nom) + '</div>' +
-          '<div class="pcx-prov-block-meta">' + facs.length + ' pendientes · ' + fmt(group.saldo) +
-          (p && p.rut ? ' · RUT ' + esc(p.rut) : '') + '</div></div>' +
+          '<div>' + pactosCxpProvHeaderHtml(p, fallbackNom) +
+          '<div class="pcx-prov-block-meta" style="margin-top:2px;">' + facs.length + ' pendientes · ' + fmt(group.saldo) + '</div></div>' +
           '<div class="pcx-prov-block-actions">' +
           '<select class="pcx-prov-sort" title="Orden de este proveedor" onchange="pactosCxpSetProvFacSort(\'' + esc(pid) + '\', this.value)">' +
           '<option value="default"' + (!ov ? ' selected' : '') + '>Orden global</option>' +
@@ -1054,9 +1125,9 @@ function pactosCxpRenderPagar() {
   if (subEl) {
     var parts = Object.keys(byProvCart).map(function(k) {
       var p = pm[k];
-      return esc((p && p.alias) || k) + ': ' + fmt(byProvCart[k]);
+      return esc(pactosCxpProvFullName(p, k)) + ': ' + fmt(byProvCart[k]);
     });
-    subEl.textContent = parts.length ? ('Por proveedor · ' + parts.join(' · ')) : '';
+    subEl.innerHTML = parts.length ? ('Por proveedor · ' + parts.join(' · ')) : '';
   }
   var linesEl = document.getElementById('pcx-cart-lines');
   if (linesEl) {
@@ -1065,9 +1136,11 @@ function pactosCxpRenderPagar() {
     } else {
       linesEl.innerHTML = cart.map(function(L) {
         var p = pm[L.proveedor_id];
-        var nom = (p && p.alias) || L.proveedor_id || '—';
+        var rut = p ? pactosCxpFmtRut(p.rut) : '';
         return '<div class="pcx-cart-line">' +
-          '<div><strong>' + esc(nom) + '</strong><span style="font-size:11px;color:#64748b;">' + esc(L.concepto || L.origen || '') + '</span></div>' +
+          '<div><strong class="pcx-cart-prov-name">' + esc(pactosCxpProvFullName(p, L.proveedor_id || '—')) + '</strong>' +
+          (rut ? '<span class="pcx-cart-prov-rut">RUT ' + esc(rut) + '</span>' : '') +
+          '<span style="font-size:11px;color:#64748b;display:block;">' + esc(L.concepto || L.origen || '') + '</span></div>' +
           '<div style="display:flex;align-items:center;gap:6px;">' +
           '<span class="pcx-cart-amt">' + fmt(L.monto_planificado) + '</span>' +
           '<button type="button" class="pcx-tap warn" style="min-height:36px;padding:6px 10px;" onclick="pactosCxpConfirmLine(\'' + esc(L.id) + '\',\'parcial\')" title="Pago parcial">◐</button>' +
@@ -1090,7 +1163,7 @@ function pactosCxpRenderPagar() {
     } else {
       pagList.innerHTML = paidLines.map(function(L) {
         var p = pm[L.proveedor_id];
-        return '<div class="pcx-pagada-row"><div><strong>' + esc((p && p.alias) || L.proveedor_id) + '</strong> · ' +
+        return '<div class="pcx-pagada-row"><div><strong>' + esc(pactosCxpProvLabel(p, L.proveedor_id)) + '</strong> · ' +
           esc(L.concepto || '') + ' · <span class="pcx-badge">' + esc(pactosCxpLineStatusLabel(L.status)) + '</span></div>' +
           '<strong>' + fmt(L.monto_pagado || L.monto_planificado || 0) + '</strong></div>';
       }).join('');
@@ -1102,7 +1175,9 @@ function pactosCxpRenderKpis() {
   var d = pactosCxpD();
   var facs = d.facturas || [];
   var ab = facs.filter(function(f) { return (f.saldo || 0) > 0 && f.clasificacion !== 'pactada'; });
-  var pact = (d.pactos || []).filter(function(p) { return p.estado === 'vigente' || p.estado === 'propuesta' || p.estado === 'por_conciliar'; });
+  var pact = (d.pactos || []).filter(function(p) {
+    return pactosCxpIsPactoActivo(p) && (p.estado === 'vigente' || p.estado === 'propuesta' || p.estado === 'por_conciliar');
+  });
   var plan = pactosCxpGetOrCreatePlan(_pcxWeekStart);
   var tot = pactosCxpPlanTotals(plan);
   set('pcx-kpi-fac-abiertas', String(ab.length) + ' folios');
@@ -1139,7 +1214,8 @@ function pactosCxpRenderSemana() {
   } else {
     list.innerHTML = plan.lineas.map(function(L) {
       var prov = pm[L.proveedor_id];
-      var nom = (prov && prov.alias) || L.proveedor_id || '—';
+      var nom = pactosCxpProvFullName(prov, L.proveedor_id || '—');
+      var rut = prov ? pactosCxpFmtRut(prov.rut) : '';
       var stClass = 'pcx-st-' + (L.status || 'programado');
       var canConfirm = L.status === 'programado' || !L.status || L.status === 'reprogramado';
       var isPaidConf = L.status === 'confirmado_pagado' || L.status === 'confirmado_parcial';
@@ -1170,7 +1246,9 @@ function pactosCxpRenderSemana() {
       var origenTag = L.origen === 'cuota' ? 'Cuota' : (L.origen === 'factura' ? 'Folio' : 'Monto');
       var clas = L.clasificacion === 'pactada' ? ' · pactado' : (L.clasificacion === 'corriente' ? ' · corriente' : '');
       return '<article class="pcx-line-card ' + stClass + '">' +
-        '<div class="pcx-line-top"><span class="pcx-line-prov">' + esc(nom) + '</span>' +
+        '<div class="pcx-line-top"><span class="pcx-line-prov">' + esc(nom) +
+        (rut ? '<span class="pcx-line-rut">RUT ' + esc(rut) + '</span>' : '') +
+        '</span>' +
         '<span class="pcx-line-amt" onclick="pactosCxpEditPlanLine(\'' + esc(L.id) + '\')" title="Editar monto" style="cursor:pointer;">' + fmt(L.monto_planificado) + '</span></div>' +
         '<div class="pcx-line-sub">' + esc(origenTag + clas) + ' · ' + esc(L.concepto || '') + (L.nota ? ' · ' + esc(L.nota) : '') + '</div>' +
         actions + '</article>';
@@ -1243,9 +1321,12 @@ function pactosCxpOpenPicker(mode) {
 
 function pactosCxpProvOptionsHtml(selected) {
   return '<option value="">— Elegir —</option>' + (pactosCxpD().proveedores || []).slice().sort(function(a, b) {
-    return String(a.alias || '').localeCompare(String(b.alias || ''), 'es');
+    return String(pactosCxpProvFullName(a)).localeCompare(String(pactosCxpProvFullName(b)), 'es');
   }).map(function(p) {
-    return '<option value="' + esc(p.id) + '"' + (selected === p.id ? ' selected' : '') + '>' + esc(p.alias || p.razon_social) + '</option>';
+    var lab = pactosCxpProvFullName(p);
+    var rut = pactosCxpFmtRut(p.rut);
+    return '<option value="' + esc(p.id) + '"' + (selected === p.id ? ' selected' : '') + '>' +
+      esc(lab + (rut ? ' · ' + rut : '')) + '</option>';
   }).join('');
 }
 
@@ -1272,7 +1353,7 @@ function pactosCxpFillPickerList() {
       if (!c.fecha_prevista && sal <= 0) return false;
       var pac = pactosCxpFindPacto(c.pacto_id);
       var prov = pac && pm[pac.proveedor_id];
-      var blob = [c.id, c.pacto_id, c.fecha_prevista, c.numero, prov && prov.alias].join(' ').toLowerCase();
+      var blob = [c.id, c.pacto_id, c.fecha_prevista, c.numero, prov && prov.alias, prov && prov.razon_social, prov && prov.rut].join(' ').toLowerCase();
       return !q || blob.indexOf(q) >= 0;
     }).slice(0, 80);
     html = cuotas.map(function(c) {
@@ -1280,7 +1361,7 @@ function pactosCxpFillPickerList() {
       var prov = pac && pm[pac.proveedor_id];
       var sal = pactosCxpCuotaSaldo(c) || Number(c.importe) || 0;
       return '<button type="button" class="pcx-pick-item" onclick="pactosCxpPickCuota(\'' + esc(c.id) + '\')">' +
-        '<strong>' + esc((prov && prov.alias) || '?') + '</strong> · cuota ' + esc(c.numero) +
+        '<strong>' + esc(pactosCxpProvLabel(prov, '?')) + '</strong> · cuota ' + esc(c.numero) +
         ' · ' + esc(c.fecha_prevista || 's/f') +
         '<span>' + fmt(sal) + '</span></button>';
     }).join('') || '<div class="pcx-empty">Sin cuotas con saldo</div>';
@@ -1289,13 +1370,13 @@ function pactosCxpFillPickerList() {
       if ((f.saldo || 0) <= 0) return false;
       if (f.clasificacion === 'pactada') return false; // no doble-contar
       var p = pm[f.proveedor_id];
-      var blob = [f.folio, f.rut_emisor, f.proveedor, p && p.alias, f.tipo_documento].join(' ').toLowerCase();
+      var blob = [f.folio, f.rut_emisor, f.proveedor, p && p.alias, p && p.razon_social, f.tipo_documento].join(' ').toLowerCase();
       return !q || blob.indexOf(q) >= 0;
     }).sort(function(a, b) { return (b.saldo || 0) - (a.saldo || 0); }).slice(0, 80);
     html = facs.map(function(f) {
       var p = pm[f.proveedor_id];
       return '<button type="button" class="pcx-pick-item" onclick="pactosCxpPickFactura(\'' + esc(f.id) + '\')">' +
-        '<strong>' + esc((p && p.alias) || f.proveedor || '?') + '</strong> · ' + esc(f.tipo_documento || 'factura') +
+        '<strong>' + esc(pactosCxpProvLabel(p, f.proveedor || '?')) + '</strong> · ' + esc(f.tipo_documento || 'factura') +
         ' ' + esc(f.folio) +
         '<span>' + fmt(f.saldo || 0) + '</span></button>';
     }).join('') || '<div class="pcx-empty">Sin facturas corrientes con saldo</div>';
@@ -1347,6 +1428,7 @@ function pactosCxpSuggestWeekFromCuotas() {
     var fd = pactosCxpParseDate(c.fecha_prevista);
     if (!fd || fd < start || fd > end) return;
     var pac = pactosCxpFindPacto(c.pacto_id);
+    if (pac && !pactosCxpIsPactoActivo(pac)) return;
     var line = pactosCxpAddLineToPlan({
       proveedor_id: pac ? pac.proveedor_id : '',
       origen: 'cuota',
@@ -1354,11 +1436,120 @@ function pactosCxpSuggestWeekFromCuotas() {
       pacto_id: c.pacto_id,
       concepto: 'Cuota ' + (c.numero || '') + ' · ' + (c.fecha_prevista || ''),
       monto_planificado: sal,
-      clasificacion: 'pactada'
+      clasificacion: 'pactada',
+      silent: true
     });
     if (line) added++;
   });
   pactosCxpTouch(added ? ('✓ ' + added + ' cuotas sugeridas para la semana') : 'No hay cuotas con fecha en esta semana');
+  pactosCxpRender();
+}
+
+/**
+ * Propuesta semanal desde pactos activos.
+ * Regla:
+ *  1) Solo pactos con activo !== false.
+ *  2) Por cada pacto, incluye cuotas pendientes (saldo > 0) cuya fecha_prevista cae en la semana actual.
+ *  3) Si el pacto no tiene ninguna cuota con fecha en la semana, agrega la siguiente cuota impaga
+ *     (menor fecha_prevista; si no hay fecha, menor número de cuota).
+ *  4) No duplica cuotas ya presentes en el plan/carrito de la semana.
+ */
+function pactosCxpProposeWeekFromActivePactos() {
+  pactosCxpEnsureState();
+  var start = pactosCxpParseDate(_pcxWeekStart);
+  var end = pactosCxpParseDate(pactosCxpSundayOfMonday(_pcxWeekStart));
+  if (!start || !end) {
+    if (typeof notify === 'function') notify('⚠ Semana no válida');
+    return;
+  }
+  var plan = pactosCxpGetOrCreatePlan(_pcxWeekStart);
+  var already = {};
+  (plan.lineas || []).forEach(function(L) {
+    if (L.cuota_id) already[L.cuota_id] = true;
+  });
+
+  function cuotaSortKey(c) {
+    var fd = pactosCxpParseDate(c.fecha_prevista);
+    var t = fd ? fd.getTime() : 9007199254740991;
+    var n = Number(c.numero);
+    if (isNaN(n)) n = 9999;
+    return [t, n, String(c.id || '')];
+  }
+  function cmpCuota(a, b) {
+    var ka = cuotaSortKey(a);
+    var kb = cuotaSortKey(b);
+    for (var i = 0; i < ka.length; i++) {
+      if (ka[i] < kb[i]) return -1;
+      if (ka[i] > kb[i]) return 1;
+    }
+    return 0;
+  }
+
+  var added = 0;
+  var skippedInactive = 0;
+  var d = pactosCxpD();
+  var allCuotas = d.cuotas || [];
+
+  (d.pactos || []).forEach(function(pac) {
+    if (!pactosCxpIsPactoActivo(pac)) {
+      skippedInactive++;
+      return;
+    }
+    if (pac.estado === 'saldado' || pac.estado === 'historico') return;
+
+    var pending = allCuotas.filter(function(c) {
+      if (c.pacto_id !== pac.id) return false;
+      if (c.estado === 'saldada' || c.estado === 'pagada') return false;
+      return pactosCxpCuotaSaldo(c) > 0;
+    }).sort(cmpCuota);
+
+    if (!pending.length) return;
+
+    var inWeek = pending.filter(function(c) {
+      var fd = pactosCxpParseDate(c.fecha_prevista);
+      return fd && fd >= start && fd <= end;
+    });
+
+    var pick = inWeek.length ? inWeek : [pending[0]];
+    pick.forEach(function(c) {
+      if (already[c.id]) return;
+      var sal = pactosCxpCuotaSaldo(c) || Number(c.importe) || 0;
+      if (sal <= 0) return;
+      var inWeekFlag = !!(pactosCxpParseDate(c.fecha_prevista) &&
+        pactosCxpParseDate(c.fecha_prevista) >= start &&
+        pactosCxpParseDate(c.fecha_prevista) <= end);
+      var line = pactosCxpAddLineToPlan({
+        proveedor_id: pac.proveedor_id || '',
+        origen: 'cuota',
+        cuota_id: c.id,
+        pacto_id: pac.id,
+        concepto: 'Cuota ' + (c.numero || '') + ' · ' + (c.fecha_prevista || 's/fecha') +
+          ' · ' + pactosCxpPactoNombre(pac) + (inWeekFlag ? '' : ' · (próx. pendiente)'),
+        monto_planificado: sal,
+        clasificacion: 'pactada',
+        silent: true
+      });
+      if (line) {
+        already[c.id] = true;
+        added++;
+      }
+    });
+  });
+
+  var msg = added
+    ? ('✓ Propuesta: ' + added + ' cuota(s) de pactos activos → plan/carrito')
+    : 'Sin cuotas nuevas: pactos activos ya cubiertos o sin pendientes';
+  if (skippedInactive) msg += ' · ' + skippedInactive + ' inactivo(s) excluidos';
+  pactosCxpTouch(msg);
+  pactosCxpRender();
+}
+
+function pactosCxpTogglePactoActivo(pactoId, force) {
+  var pa = pactosCxpFindPacto(pactoId);
+  if (!pa) return;
+  if (force === true || force === false) pa.activo = force;
+  else pa.activo = !pactosCxpIsPactoActivo(pa);
+  pactosCxpTouch(pa.activo ? ('✓ Pacto activo: ' + pactosCxpPactoNombre(pa)) : ('Pacto inactivo: ' + pactosCxpPactoNombre(pa)));
   pactosCxpRender();
 }
 
@@ -1398,10 +1589,11 @@ function pactosCxpRenderFacturas() {
   var sumSaldo = list.reduce(function(s, f) { return s + (f.saldo || 0); }, 0);
   tb.innerHTML = list.map(function(f) {
     var p = pm[f.proveedor_id];
-    var nom = (p && p.alias) || f.proveedor || f.rut_emisor || '—';
+    var nom = pactosCxpProvLabel(p, f.proveedor || f.rut_emisor || '—');
     var tipo = f.tipo_documento || 'factura';
     var pid = f.proveedor_id || '';
-    return '<tr class="pcx-row-click" onclick="pactosCxpOpenProvDetail(\'' + esc(pid) + '\')"><td>' + esc(nom) + '</td><td>' + esc(tipo) + '</td><td>' + esc(f.folio) + '</td><td>' + esc(f.rut_emisor) + '</td><td>' + esc(f.emision) + '</td><td>' + esc(f.vencimiento) + '</td><td>' + esc(pactosCxpFacEstadoLabel(f)) + '</td><td style="text-align:right;">' + fmt(f.importe || 0) + '</td><td style="text-align:right;font-weight:700;">' + fmt(f.saldo || 0) + '</td><td>' + esc(f.clasificacion || '') + '</td></tr>';
+    var rutShow = (p && pactosCxpFmtRut(p.rut)) || pactosCxpFmtRut(f.rut_emisor) || f.rut_emisor || '—';
+    return '<tr class="pcx-row-click" onclick="pactosCxpOpenProvDetail(\'' + esc(pid) + '\')"><td>' + esc(nom) + '</td><td>' + esc(tipo) + '</td><td>' + esc(f.folio) + '</td><td>' + esc(rutShow) + '</td><td>' + esc(f.emision) + '</td><td>' + esc(f.vencimiento) + '</td><td>' + esc(pactosCxpFacEstadoLabel(f)) + '</td><td style="text-align:right;">' + fmt(f.importe || 0) + '</td><td style="text-align:right;font-weight:700;">' + fmt(f.saldo || 0) + '</td><td>' + esc(f.clasificacion || '') + '</td></tr>';
   }).join('') || '<tr><td colspan="10" style="color:var(--text-faint);">Sin facturas Lisa. Usa «Importar semilla».</td></tr>';
   set('pcx-fac-foot', (trunc ? 'Mostrando ' + lim + ' de ' + totalMatch + ' · ' : totalMatch + ' folios · ') + 'Saldo filtrado: ' + fmt(sumSaldo) + ' · Total Lisa: ' + all.length);
 }
@@ -1449,12 +1641,18 @@ function pactosCxpRenderPorProv() {
       if (blob.indexOf(q) < 0) return false;
     }
     return r.st.pactos.length || r.st.pagos.length || r.st.facsAll.length || true;
-  }).sort(function(a, b) { return b.weight - a.weight || String(a.p.alias).localeCompare(String(b.p.alias), 'es'); });
+  }).sort(function(a, b) {
+    return b.weight - a.weight || String(pactosCxpProvFullName(a.p)).localeCompare(String(pactosCxpProvFullName(b.p)), 'es');
+  });
 
   tb.innerHTML = rows.map(function(r) {
+    var alias = String(r.p.alias || '').trim();
+    var razon = String(r.p.razon_social || '').trim();
+    var showAlias = alias && razon && alias.toLowerCase() !== razon.toLowerCase();
     return '<tr class="pcx-row-click" onclick="pactosCxpOpenProvDetail(\'' + esc(r.p.id) + '\')">' +
-      '<td style="font-weight:700;">' + esc(r.p.alias) + '</td>' +
-      '<td>' + esc(r.p.rut || '—') + '</td>' +
+      '<td><div style="font-weight:700;">' + esc(pactosCxpProvFullName(r.p)) + '</div>' +
+      (showAlias ? '<div style="font-size:10px;color:#64748b;">Alias: ' + esc(alias) + '</div>' : '') + '</td>' +
+      '<td>' + esc(pactosCxpFmtRut(r.p.rut) || '—') + '</td>' +
       '<td style="text-align:center;">' + r.st.pactos.length + '</td>' +
       '<td style="text-align:center;">' + r.st.cuotas.length + '</td>' +
       '<td style="text-align:center;">' + r.st.pagos.length + '</td>' +
@@ -1469,9 +1667,11 @@ function pactosCxpRenderProvDetail(provId) {
   var p = pm[provId];
   var head = document.getElementById('pcx-prov-detail-head');
   if (head) {
-    head.textContent = p
-      ? ((p.alias || '') + ' · ' + (p.razon_social || '') + ' · RUT ' + (p.rut || '—'))
-      : ('Proveedor ' + provId);
+    if (p) {
+      head.innerHTML = pactosCxpProvHeaderHtml(p);
+    } else {
+      head.textContent = 'Proveedor ' + provId;
+    }
   }
   var st = pactosCxpProvStats(provId);
   var d = pactosCxpD();
@@ -1489,9 +1689,9 @@ function pactosCxpRenderProvDetail(provId) {
       '<button type="button" class="pcx-tap danger" onclick="pactosCxpDeleteProveedor(\'' + esc(provId) + '\')">Eliminar</button>' +
       '</div>' +
       '<div class="pcx-ficha-meta">' +
+      '<div><b>Razón social</b> ' + esc(p.razon_social || '—') + '</div>' +
       '<div><b>Alias</b> ' + esc(p.alias || '—') + '</div>' +
-      '<div><b>Razón</b> ' + esc(p.razon_social || '—') + '</div>' +
-      '<div><b>RUT</b> ' + esc(p.rut || '—') + (p.rut_verificado ? ' ✓' : '') + '</div>' +
+      '<div><b>RUT</b> ' + esc(pactosCxpFmtRut(p.rut) || '—') + (p.rut_verificado ? ' ✓' : '') + '</div>' +
       '<div><b>Notas</b> ' + esc(p.notas || '—') + '</div>' +
       '<div class="pcx-note">Corriente abiertas: ' + st.facsCorriente.length + ' · Pactadas c/ saldo: ' + st.facsPactada.length + ' (no sumar ambas en el mismo plan). Usa «+ Carrito» en cada folio o el dashboard global.</div>' +
       '</div>';
@@ -1501,8 +1701,15 @@ function pactosCxpRenderProvDetail(provId) {
   if (tbP) {
     tbP.innerHTML = st.pactos.map(function(pa) {
       var saldoTxt = pa.saldo_estado === 'desconocido' ? 'Desconocido' : (pa.saldo_calculado != null ? fmt(pa.saldo_calculado) : (pa.saldo_inicial_pactado != null ? fmt(pa.saldo_inicial_pactado) : '—'));
-      return '<tr><td>' + esc(pa.id) + ' · v' + esc(pa.version) + '</td><td>' + esc(pa.estado) + '</td><td>' + saldoTxt + '</td><td style="font-size:10px;">' + esc(pa.condiciones || '') +
-        '</td><td><button type="button" class="pcx-link-btn" onclick="pactosCxpEditPacto(\'' + esc(provId) + '\',\'' + esc(pa.id) + '\')">Editar</button> ' +
+      var act = pactosCxpIsPactoActivo(pa);
+      return '<tr class="' + (act ? '' : 'pcx-pacto-inactive-row') + '"><td>' +
+        '<div style="font-weight:700;">' + esc(pactosCxpPactoNombre(pa)) + '</div>' +
+        '<div style="font-size:10px;color:#64748b;">' + esc(pa.id) + ' · v' + esc(pa.version) + '</div></td>' +
+        '<td><span class="pcx-badge ' + (act ? 'pcx-badge-activo' : 'pcx-badge-inactivo') + '">' + (act ? 'Activo' : 'Inactivo') + '</span> · ' + esc(pa.estado) + '</td>' +
+        '<td>' + saldoTxt + '</td><td style="font-size:10px;">' + esc(pa.condiciones || '') +
+        '</td><td style="white-space:nowrap;">' +
+        '<button type="button" class="pcx-link-btn" onclick="pactosCxpTogglePactoActivo(\'' + esc(pa.id) + '\')">' + (act ? 'Desactivar' : 'Activar') + '</button> ' +
+        '<button type="button" class="pcx-link-btn" onclick="pactosCxpEditPacto(\'' + esc(provId) + '\',\'' + esc(pa.id) + '\')">Editar</button> ' +
         '<button type="button" class="pcx-link-btn" onclick="pactosCxpEditCuota(\'' + esc(pa.id) + '\',null)">+ Cuota</button></td></tr>';
     }).join('') || '<tr><td colspan="5" style="color:var(--text-faint);">Sin pactos</td></tr>';
   }
@@ -1695,18 +1902,29 @@ function pactosCxpEditDocumento(provId, facId) {
 function pactosCxpEditPacto(provId, pactoId) {
   var pa = pactoId ? pactosCxpFindPacto(pactoId) : null;
   var isNew = !pa;
+  var actChecked = isNew ? true : pactosCxpIsPactoActivo(pa);
   pactosCxpModalOpen(isNew ? 'Nuevo pacto' : 'Editar pacto',
+    '<label class="pcx-field">Nombre / etiqueta<input id="pcx-e-nombre" value="' + esc(pa && pa.nombre || '') + '" placeholder="Ej. Cuotas semanales Recuperos"></label>' +
     '<label class="pcx-field">Estado<select id="pcx-e-est">' +
     ['vigente', 'propuesta', 'por_conciliar', 'saldado', 'historico'].map(function(s) {
       return '<option value="' + s + '"' + ((pa && pa.estado === s) || (!pa && s === 'vigente') ? ' selected' : '') + '>' + s + '</option>';
     }).join('') + '</select></label>' +
+    '<label class="pcx-field" style="flex-direction:row;align-items:center;gap:10px;">' +
+    '<input type="checkbox" id="pcx-e-activo"' + (actChecked ? ' checked' : '') + '> Activo (entra en propuesta semanal)</label>' +
     '<label class="pcx-field">Saldo pactado / calculado<input id="pcx-e-sal" inputmode="numeric" value="' + esc(pa && pa.saldo_calculado != null ? String(pa.saldo_calculado) : (pa && pa.saldo_inicial_pactado != null ? String(pa.saldo_inicial_pactado) : '')) + '"></label>' +
+    '<label class="pcx-field">Tipo calendario<select id="pcx-e-cal">' +
+    ['manual', 'cuota_fija_semanal', 'cuota_fija_mensual', 'mixto'].map(function(s) {
+      return '<option value="' + s + '"' + ((pa && pa.tipo_calendario === s) || (!pa && s === 'manual') ? ' selected' : '') + '>' + s + '</option>';
+    }).join('') + '</select></label>' +
     '<label class="pcx-field">Condiciones<textarea id="pcx-e-cond" rows="3">' + esc(pa && pa.condiciones || '') + '</textarea></label>' +
     '<label class="pcx-field">Notas<input id="pcx-e-notas" value="' + esc(pa && pa.notas || '') + '"></label>' +
-    '<p class="pcx-note">El pacto puede agrupar montos y/o folios vía cuotas y clasificación «pactada» en documentos.</p>',
+    '<p class="pcx-note">Activo/Inactivo controla si el pacto entra en «Propuesta semana desde pactos activos». Estado (vigente/saldado…) es el ciclo del acuerdo.</p>',
     function() {
+      var nombre = String((document.getElementById('pcx-e-nombre') || {}).value || '').trim();
       var est = (document.getElementById('pcx-e-est') || {}).value || 'vigente';
+      var activo = !!(document.getElementById('pcx-e-activo') || {}).checked;
       var sal = pactosCxpMoneyInput((document.getElementById('pcx-e-sal') || {}).value);
+      var cal = (document.getElementById('pcx-e-cal') || {}).value || 'manual';
       var cond = String((document.getElementById('pcx-e-cond') || {}).value || '').trim();
       var notas = String((document.getElementById('pcx-e-notas') || {}).value || '').trim();
       if (isNew) {
@@ -1714,25 +1932,30 @@ function pactosCxpEditPacto(provId, pactoId) {
         pactosCxpD().pactos.push({
           id: id,
           proveedor_id: provId,
+          nombre: nombre,
           version: 1,
           reemplaza: '',
           fecha: pactosCxpFmtDate(pactosCxpTodayCL()),
           estado: est,
+          activo: activo,
           saldo_inicial_pactado: sal || null,
           saldo_inicial_conocido: sal > 0,
           saldo_calculado: sal || 0,
           saldo_estado: sal > 0 ? 'referencia' : 'desconocido',
           condiciones: cond,
           fuente: 'manual',
-          tipo_calendario: 'manual',
+          tipo_calendario: cal,
           notas: notas,
           documentos_ids: []
         });
         pactosCxpTouch('✓ Pacto creado');
       } else {
+        pa.nombre = nombre;
         pa.estado = est;
+        pa.activo = activo;
         pa.saldo_calculado = sal;
         pa.saldo_inicial_pactado = sal;
+        pa.tipo_calendario = cal;
         pa.condiciones = cond;
         pa.notas = notas;
         pactosCxpTouch('✓ Pacto actualizado');
@@ -1794,7 +2017,7 @@ function pactosCxpRenderProveedores() {
   var tb = document.getElementById('pcx-tbody-prov');
   if (!tb) return;
   tb.innerHTML = pm.map(function(p) {
-    return '<tr class="pcx-row-click" onclick="pactosCxpOpenProvDetail(\'' + esc(p.id) + '\')"><td style="font-weight:700;">' + esc(p.alias) + '</td><td>' + esc(p.razon_social) + '</td><td>' + esc(p.rut || '—') + '</td><td style="text-align:center;">' + (p.rut_verificado ? '✓' : '—') + '</td><td style="font-size:10px;color:var(--text-muted);">' + esc(p.notas || '') + '</td><td><button type="button" class="pcx-link-btn" onclick="event.stopPropagation();pactosCxpOpenProvDetail(\'' + esc(p.id) + '\')">Ficha</button></td></tr>';
+    return '<tr class="pcx-row-click" onclick="pactosCxpOpenProvDetail(\'' + esc(p.id) + '\')"><td style="font-weight:700;">' + esc(p.alias) + '</td><td>' + esc(p.razon_social) + '</td><td>' + esc(pactosCxpFmtRut(p.rut) || '—') + '</td><td style="text-align:center;">' + (p.rut_verificado ? '✓' : '—') + '</td><td style="font-size:10px;color:var(--text-muted);">' + esc(p.notas || '') + '</td><td><button type="button" class="pcx-link-btn" onclick="event.stopPropagation();pactosCxpOpenProvDetail(\'' + esc(p.id) + '\')">Ficha</button></td></tr>';
   }).join('') || '<tr><td colspan="6">—</td></tr>';
   pactosCxpFillProvSelect();
 }
@@ -1802,14 +2025,59 @@ function pactosCxpRenderProveedores() {
 function pactosCxpRenderPactos() {
   var pm = pactosCxpProvMap();
   var cuotas = pactosCxpD().cuotas || [];
-  var tb = document.getElementById('pcx-tbody-pactos');
-  if (!tb) return;
-  tb.innerHTML = (pactosCxpD().pactos || []).map(function(p) {
+  var box = document.getElementById('pcx-pactos-cards');
+  if (!box) return;
+  var list = (pactosCxpD().pactos || []).slice().sort(function(a, b) {
+    var actA = pactosCxpIsPactoActivo(a) ? 0 : 1;
+    var actB = pactosCxpIsPactoActivo(b) ? 0 : 1;
+    if (actA !== actB) return actA - actB;
+    var na = pactosCxpProvFullName(pm[a.proveedor_id], a.proveedor_id);
+    var nb = pactosCxpProvFullName(pm[b.proveedor_id], b.proveedor_id);
+    return String(na).localeCompare(String(nb), 'es');
+  });
+  if (!list.length) {
+    box.innerHTML = '<div class="pcx-empty">Sin pactos. Ábrelos desde la ficha del proveedor o importa la semilla.</div>';
+    return;
+  }
+  box.innerHTML = list.map(function(p) {
     var prov = pm[p.proveedor_id];
-    var nCuotas = cuotas.filter(function(c) { return c.pacto_id === p.id; }).length;
-    var saldoTxt = p.saldo_estado === 'desconocido' ? 'Desconocido' : (p.saldo_calculado != null ? fmt(p.saldo_calculado) : (p.saldo_inicial_pactado != null ? fmt(p.saldo_inicial_pactado) : '—'));
-    return '<tr class="pcx-row-click" onclick="pactosCxpOpenProvDetail(\'' + esc(p.proveedor_id) + '\')"><td>' + esc((prov && prov.alias) || p.proveedor_id) + '</td><td>v' + esc(p.version) + ' · ' + esc(p.id) + '</td><td>' + esc(p.estado) + '</td><td>' + saldoTxt + '</td><td style="text-align:center;">' + nCuotas + '</td><td style="font-size:10px;">' + esc((p.condiciones || '').slice(0, 120)) + '</td></tr>';
-  }).join('') || '<tr><td colspan="6">—</td></tr>';
+    var pactCuotas = cuotas.filter(function(c) { return c.pacto_id === p.id; });
+    var pend = pactCuotas.filter(function(c) { return pactosCxpCuotaSaldo(c) > 0 && c.estado !== 'saldada'; });
+    var salPend = pend.reduce(function(s, c) { return s + pactosCxpCuotaSaldo(c); }, 0);
+    var next = pend.slice().sort(function(a, b) {
+      return String(a.fecha_prevista || '9999').localeCompare(String(b.fecha_prevista || '9999')) ||
+        (Number(a.numero) || 0) - (Number(b.numero) || 0);
+    })[0];
+    var saldoTxt = p.saldo_estado === 'desconocido'
+      ? 'Desconocido'
+      : (p.saldo_calculado != null ? fmt(p.saldo_calculado) : (p.saldo_inicial_pactado != null ? fmt(p.saldo_inicial_pactado) : '—'));
+    var act = pactosCxpIsPactoActivo(p);
+    var resumenCuotas = pactCuotas.length
+      ? (pend.length + ' pendientes / ' + pactCuotas.length + ' cuotas' + (next ? ' · próx. #' + (next.numero || '?') + ' ' + (next.fecha_prevista || 's/f') + ' · ' + fmt(pactosCxpCuotaSaldo(next)) : ''))
+      : 'Sin cuotas';
+    return '<article class="pcx-pacto-card' + (act ? '' : ' pcx-pacto-card-off') + '">' +
+      '<div class="pcx-pacto-card-top">' +
+      '<div class="pcx-pacto-card-prov">' + pactosCxpProvHeaderHtml(prov, p.proveedor_id) + '</div>' +
+      '<div class="pcx-pacto-card-badges">' +
+      '<span class="pcx-badge ' + (act ? 'pcx-badge-activo' : 'pcx-badge-inactivo') + '">' + (act ? 'Activo' : 'Inactivo') + '</span>' +
+      '<span class="pcx-badge pcx-badge-estado">' + esc(p.estado || '—') + '</span>' +
+      '</div></div>' +
+      '<div class="pcx-pacto-card-title">' + esc(pactosCxpPactoNombre(p)) +
+      '<span class="pcx-pacto-card-id"> · ' + esc(p.id) + ' · v' + esc(p.version) + '</span></div>' +
+      '<div class="pcx-pacto-card-grid">' +
+      '<div><span class="pcx-kpi-label">Saldo ref.</span><div class="pcx-pacto-card-val">' + saldoTxt + '</div></div>' +
+      '<div><span class="pcx-kpi-label">Cuotas</span><div class="pcx-pacto-card-val" style="font-size:13px;">' + esc(resumenCuotas) + '</div></div>' +
+      '<div><span class="pcx-kpi-label">Pendiente cuotas</span><div class="pcx-pacto-card-val">' + fmt(salPend) + '</div></div>' +
+      '</div>' +
+      (p.condiciones ? '<div class="pcx-pacto-card-cond">' + esc(p.condiciones) + '</div>' : '') +
+      '<div class="pcx-line-actions" style="margin-top:10px;">' +
+      '<button type="button" class="pcx-tap ' + (act ? 'mute' : 'ok') + '" onclick="pactosCxpTogglePactoActivo(\'' + esc(p.id) + '\')">' +
+      (act ? 'Desactivar' : 'Activar') + '</button>' +
+      '<button type="button" class="pcx-tap" onclick="pactosCxpEditPacto(\'' + esc(p.proveedor_id) + '\',\'' + esc(p.id) + '\')">✎ Editar</button>' +
+      '<button type="button" class="pcx-tap" onclick="pactosCxpEditCuota(\'' + esc(p.id) + '\',null)">+ Cuota</button>' +
+      '<button type="button" class="pcx-tap" onclick="pactosCxpOpenProvDetail(\'' + esc(p.proveedor_id) + '\')">Ficha proveedor</button>' +
+      '</div></article>';
+  }).join('');
 }
 
 function pactosCxpRenderPagos() {
@@ -1824,7 +2092,7 @@ function pactosCxpRenderPagos() {
   if (!tb) return;
   tb.innerHTML = list.map(function(p) {
     var prov = pm[p.proveedor_id];
-    return '<tr class="pcx-row-click" onclick="pactosCxpOpenProvDetail(\'' + esc(p.proveedor_id) + '\')"><td>' + esc(p.id) + '</td><td>' + esc((prov && prov.alias) || p.proveedor_id) + '</td><td>' + esc(p.fecha_confirmacion || '—') + '</td><td>' + esc(p.fecha_bancaria || '—') + '</td><td style="text-align:right;font-weight:700;">' + fmt(p.monto || 0) + '</td><td>' + esc(p.evidencia || '') + '</td><td style="font-size:10px;">' + esc((p.fuente || '').slice(0, 80)) + '</td></tr>';
+    return '<tr class="pcx-row-click" onclick="pactosCxpOpenProvDetail(\'' + esc(p.proveedor_id) + '\')"><td>' + esc(p.id) + '</td><td>' + esc(pactosCxpProvLabel(prov, p.proveedor_id)) + '</td><td>' + esc(p.fecha_confirmacion || '—') + '</td><td>' + esc(p.fecha_bancaria || '—') + '</td><td style="text-align:right;font-weight:700;">' + fmt(p.monto || 0) + '</td><td>' + esc(p.evidencia || '') + '</td><td style="font-size:10px;">' + esc((p.fuente || '').slice(0, 80)) + '</td></tr>';
   }).join('') || '<tr><td colspan="7">—</td></tr>';
   set('pcx-pagos-foot', trunc ? 'Mostrando ' + lim + ' pagos recientes' : (list.length + ' pagos'));
 }
@@ -1845,7 +2113,9 @@ function pactosCxpFillProvSelect() {
     var cur = sel.value;
     var first = sel.id === 'pcx-pdf-proveedor' ? '<option value="">—</option>' : '<option value="">Todos los proveedores</option>';
     sel.innerHTML = first + pm.map(function(p) {
-      return '<option value="' + esc(p.id) + '">' + esc(p.alias) + '</option>';
+      var lab = pactosCxpProvFullName(p);
+      var rut = pactosCxpFmtRut(p.rut);
+      return '<option value="' + esc(p.id) + '">' + esc(lab + (rut ? ' · ' + rut : '')) + '</option>';
     }).join('');
     if (cur) sel.value = cur;
   });
@@ -2013,7 +2283,7 @@ function pactosCxpPdfCarritoHtml(d, ts, provId) {
     'Semana ' + (plan.semana_inicio || _pcxWeekStart) + ' → ' + (plan.semana_fin || ''),
     scope === 'pendientes' ? 'Todas pendientes' : 'Solo carrito',
     includePactadas ? 'Incluye pactadas' : 'Sin pactadas',
-    provId ? ('Proveedor ' + ((pm[provId] && pm[provId].alias) || provId)) : 'Todos los proveedores'
+    provId ? ('Proveedor ' + pactosCxpProvLabel(pm[provId], provId)) : 'Todos los proveedores'
   ];
 
   if (scope === 'pendientes') {
@@ -2028,7 +2298,7 @@ function pactosCxpPdfCarritoHtml(d, ts, provId) {
     var pendTotal = pending.reduce(function(s, f) { return s + (Number(f.saldo) || 0); }, 0);
     var pendRows = pending.slice(0, 200).map(function(f) {
       var prov = pm[f.proveedor_id];
-      return '<tr><td>' + esc((prov && prov.alias) || f.proveedor || f.proveedor_id) + '</td><td>' + esc((f.tipo_documento || 'Fac.') + ' ' + f.folio) +
+      return '<tr><td>' + esc(pactosCxpProvLabel(prov, f.proveedor || f.proveedor_id)) + '</td><td>' + esc((f.tipo_documento || 'Fac.') + ' ' + f.folio) +
         '</td><td>' + esc(f.emision || '—') + '</td><td>' + esc(f.vencimiento || '—') +
         '</td><td style="text-align:right;">' + fmt(f.saldo || 0) + '</td><td>' + esc(f.clasificacion || '') + '</td></tr>';
     }).join('') || '<tr><td colspan="6">Sin pendientes</td></tr>';
@@ -2051,12 +2321,12 @@ function pactosCxpPdfCarritoHtml(d, ts, provId) {
   var paidTotal = paid.reduce(function(s, L) { return s + (Number(L.monto_pagado) || Number(L.monto_planificado) || 0); }, 0);
   var cartRows = cart.map(function(L) {
     var prov = pm[L.proveedor_id];
-    return '<tr><td>' + esc((prov && prov.alias) || L.proveedor_id) + '</td><td>' + esc(L.concepto || '') +
+    return '<tr><td>' + esc(pactosCxpProvLabel(prov, L.proveedor_id)) + '</td><td>' + esc(L.concepto || '') +
       '</td><td>' + esc(L.origen || '') + '</td><td style="text-align:right;">' + fmt(L.monto_planificado) + '</td></tr>';
   }).join('') || '<tr><td colspan="4">Carrito vacío</td></tr>';
   var paidRows = paid.map(function(L) {
     var prov = pm[L.proveedor_id];
-    return '<tr><td>' + esc((prov && prov.alias) || L.proveedor_id) + '</td><td>' + esc(L.concepto || '') +
+    return '<tr><td>' + esc(pactosCxpProvLabel(prov, L.proveedor_id)) + '</td><td>' + esc(L.concepto || '') +
       '</td><td style="text-align:right;">' + fmt(L.monto_pagado || 0) +
       '</td><td>' + esc(pactosCxpLineStatusLabel(L.status)) + '</td></tr>';
   }).join('') || '<tr><td colspan="4">Sin confirmaciones aún</td></tr>';
@@ -2087,13 +2357,13 @@ function pactosCxpPdfPlanSemanaHtml(d, ts, provId) {
   }, 0);
   var rows = lines.map(function(L) {
     var prov = pm[L.proveedor_id];
-    return '<tr><td>' + esc((prov && prov.alias) || L.proveedor_id) + '</td><td>' + esc(L.concepto || '') +
+    return '<tr><td>' + esc(pactosCxpProvLabel(prov, L.proveedor_id)) + '</td><td>' + esc(L.concepto || '') +
       '</td><td>' + esc(L.origen) + '</td><td style="text-align:right;">' + fmt(L.monto_planificado) +
       '</td><td>' + esc(pactosCxpLineStatusLabel(L.status)) + '</td></tr>';
   }).join('') || '<tr><td colspan="5">Sin líneas</td></tr>';
   var filt = [
     'Semana ' + (plan.semana_inicio || '') + ' → ' + (plan.semana_fin || ''),
-    provId ? ('Proveedor ' + ((pm[provId] && pm[provId].alias) || provId)) : 'Todos'
+    provId ? ('Proveedor ' + pactosCxpProvLabel(pm[provId], provId)) : 'Todos'
   ];
   return '<div class="print-page"><div class="print-header"><div class="print-title">Plan semanal Pactos/CxP (simulación)</div>' +
     '<div class="print-sub">Semana ' + esc(plan.semana_inicio) + ' → ' + esc(plan.semana_fin) + ' · ' + esc(ts) +
@@ -2116,14 +2386,14 @@ function pactosCxpPdfResultadoSemanaHtml(d, ts, provId) {
   }, 0);
   var rows = lines.map(function(L) {
     var prov = pm[L.proveedor_id];
-    return '<tr><td>' + esc((prov && prov.alias) || L.proveedor_id) + '</td><td>' + esc(L.concepto || '') +
+    return '<tr><td>' + esc(pactosCxpProvLabel(prov, L.proveedor_id)) + '</td><td>' + esc(L.concepto || '') +
       '</td><td style="text-align:right;">' + fmt(L.monto_planificado) +
       '</td><td style="text-align:right;">' + fmt(L.monto_pagado || 0) +
       '</td><td>' + esc(pactosCxpLineStatusLabel(L.status)) + '</td></tr>';
   }).join('') || '<tr><td colspan="5">Sin líneas</td></tr>';
   var filt = [
     'Semana ' + (plan.semana_inicio || '') + ' → ' + (plan.semana_fin || ''),
-    provId ? ('Proveedor ' + ((pm[provId] && pm[provId].alias) || provId)) : 'Todos'
+    provId ? ('Proveedor ' + pactosCxpProvLabel(pm[provId], provId)) : 'Todos'
   ];
   return '<div class="print-page"><div class="print-header"><div class="print-title">Resultado semanal Pactos/CxP</div>' +
     '<div class="print-sub">Semana ' + esc(plan.semana_inicio) + ' → ' + esc(plan.semana_fin) + ' · ' + esc(ts) +
@@ -2172,7 +2442,7 @@ function pactosCxpPdfFacturasHtml(d, ts, provId) {
   var byProv = {};
   list.forEach(function(f) {
     var k = f.proveedor_id || f.rut_emisor || '?';
-    if (!byProv[k]) byProv[k] = { nom: (pm[f.proveedor_id] && pm[f.proveedor_id].alias) || f.proveedor || k, saldo: 0, n: 0 };
+    if (!byProv[k]) byProv[k] = { nom: pactosCxpProvLabel(pm[f.proveedor_id], f.proveedor || k), saldo: 0, n: 0 };
     byProv[k].saldo += f.saldo || 0;
     byProv[k].n++;
   });
@@ -2182,14 +2452,14 @@ function pactosCxpPdfFacturasHtml(d, ts, provId) {
   }).join('') || '<tr><td colspan="3">—</td></tr>';
   var detRows = list.slice(0, 200).map(function(f) {
     var p = pm[f.proveedor_id];
-    return '<tr><td>' + esc((p && p.alias) || f.proveedor) + '</td><td>' + esc(f.tipo_documento || '') + '</td><td>' + esc(f.folio) +
+    return '<tr><td>' + esc(pactosCxpProvLabel(p, f.proveedor)) + '</td><td>' + esc(f.tipo_documento || '') + '</td><td>' + esc(f.folio) +
       '</td><td>' + esc(f.emision || '—') + '</td><td>' + esc(f.vencimiento || '—') +
       '</td><td>' + esc(pactosCxpFacEstadoLabel(f)) + '</td><td style="text-align:right;">' + fmt(f.importe || 0) +
       '</td><td style="text-align:right;">' + fmt(f.saldo || 0) + '</td></tr>';
   }).join('') || '<tr><td colspan="8">Sin documentos</td></tr>';
   var filtParts = [
     'Estado: ' + filt.replace(/_/g, ' '),
-    provId ? ('Proveedor ' + ((pm[provId] && pm[provId].alias) || provId)) : 'Todos',
+    provId ? ('Proveedor ' + pactosCxpProvLabel(pm[provId], provId)) : 'Todos',
     fromStr ? ('Desde ' + fromStr) : '',
     toStr ? ('Hasta ' + toStr) : ''
   ];
@@ -2210,8 +2480,8 @@ function pactosCxpPdfProveedorHtml(d, ts, provId) {
   var st = pactosCxpProvStats(provId);
   var pend = st.facsSaldo.slice().sort(function(a, b) { return pactosCxpFacAmt(b) - pactosCxpFacAmt(a); });
   var paid = st.facsAll.filter(function(f) { return pactosCxpFacGrupo(f) === 'pagadas'; });
-  return '<div class="print-page"><div class="print-header"><div class="print-title">' + esc((p && (p.alias || p.razon_social)) || provId) + '</div>' +
-    '<div class="print-sub">' + esc((p && p.razon_social) || '') + ' · RUT ' + esc((p && p.rut) || '—') + ' · ' + esc(ts) + '</div></div>' +
+  return '<div class="print-page"><div class="print-header"><div class="print-title">' + esc(pactosCxpProvFullName(p, provId)) + '</div>' +
+    '<div class="print-sub">' + esc(pactosCxpProvLabel(p, '')) + ' · ' + esc(ts) + '</div></div>' +
     pactosCxpPdfFiltHint(['Ficha proveedor']) +
     '<div class="print-sec"><div class="print-sec-title">Pactos (' + st.pactos.length + ')</div><table class="print-table"><thead><tr><th>ID</th><th>Estado</th><th>Saldo ref.</th><th>Condiciones</th></tr></thead><tbody>' +
     (st.pactos.map(function(pa) {
@@ -2255,13 +2525,13 @@ function pactosCxpPdfPagosHtml(d, ts, provId) {
   var total = list.reduce(function(s, p) { return s + (Number(p.monto) || 0); }, 0);
   var rows = list.slice(0, 200).map(function(p) {
     var prov = pm[p.proveedor_id];
-    return '<tr><td>' + esc(p.id) + '</td><td>' + esc((prov && prov.alias) || p.proveedor_id) +
+    return '<tr><td>' + esc(p.id) + '</td><td>' + esc(pactosCxpProvLabel(prov, p.proveedor_id)) +
       '</td><td>' + esc(p.fecha_confirmacion || '—') + '</td><td>' + esc(p.fecha_bancaria || '—') +
       '</td><td style="text-align:right;">' + fmt(p.monto || 0) + '</td><td>' + esc(p.evidencia || '') +
       '</td><td style="font-size:10px;">' + esc((p.fuente || '').slice(0, 60)) + '</td></tr>';
   }).join('') || '<tr><td colspan="7">Sin pagos</td></tr>';
   var filtParts = [
-    provId ? ('Proveedor ' + ((pm[provId] && pm[provId].alias) || provId)) : 'Todos',
+    provId ? ('Proveedor ' + pactosCxpProvLabel(pm[provId], provId)) : 'Todos',
     fromStr ? ('Desde ' + fromStr) : '',
     toStr ? ('Hasta ' + toStr) : ''
   ];
@@ -2306,13 +2576,14 @@ function pactosCxpPdfPactosListaHtml(d, ts, provId) {
   var rows = list.map(function(p) {
     var prov = pm[p.proveedor_id];
     var saldoTxt = p.saldo_estado === 'desconocido' ? 'Desconocido' : (p.saldo_calculado != null ? fmt(p.saldo_calculado) : '—');
-    return '<tr><td>' + esc((prov && prov.alias) || p.proveedor_id) + '</td><td>' + esc(p.id) +
-      '</td><td>' + esc(p.estado) + '</td><td style="text-align:right;">' + esc(saldoTxt) +
+    var act = pactosCxpIsPactoActivo(p) ? 'Activo' : 'Inactivo';
+    return '<tr><td>' + esc(pactosCxpProvLabel(prov, p.proveedor_id)) + '</td><td>' + esc(pactosCxpPactoNombre(p)) +
+      ' · ' + esc(p.id) + '</td><td>' + esc(act + ' · ' + (p.estado || '')) + '</td><td style="text-align:right;">' + esc(saldoTxt) +
       '</td><td style="font-size:10px;">' + esc((p.condiciones || '').slice(0, 100)) + '</td></tr>';
   }).join('') || '<tr><td colspan="5">Sin pactos</td></tr>';
   return '<div class="print-page"><div class="print-header"><div class="print-title">Pactos con proveedores</div>' +
     '<div class="print-sub">' + esc(ts) + ' · ' + list.length + ' pactos</div></div>' +
-    pactosCxpPdfFiltHint([provId ? ((pm[provId] && pm[provId].alias) || provId) : 'Todos']) +
+    pactosCxpPdfFiltHint([provId ? pactosCxpProvLabel(pm[provId], provId) : 'Todos']) +
     '<div class="print-sec"><div class="print-sec-title">Listado</div>' +
     '<table class="print-table"><thead><tr><th>Proveedor</th><th>Pacto</th><th>Estado</th><th>Saldo</th><th>Condiciones</th></tr></thead><tbody>' +
     rows + '</tbody></table></div></div>';
@@ -2322,7 +2593,7 @@ function pactosCxpPdfProveedoresListaHtml(d, ts) {
   var list = d.proveedores || [];
   var rows = list.map(function(p) {
     var st = pactosCxpProvStats(p.id);
-    return '<tr><td>' + esc(p.alias) + '</td><td>' + esc(p.razon_social || '') + '</td><td>' + esc(p.rut || '—') +
+    return '<tr><td>' + esc(p.alias) + '</td><td>' + esc(p.razon_social || '') + '</td><td>' + esc(pactosCxpFmtRut(p.rut) || '—') +
       '</td><td style="text-align:center;">' + st.pactos.length + '</td><td style="text-align:center;">' + st.facsSaldo.length +
       '</td><td style="text-align:center;">' + st.pagos.length + '</td></tr>';
   }).join('') || '<tr><td colspan="6">Sin proveedores</td></tr>';

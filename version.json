@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.12.4",
-  "notes": "Pactos: orden facturas por antigüedad/monto (global + override proveedor). PDF filtrable por sección (carrito/pendientes, plan, resultado, mensual, Lisa, ficha, pagos, pactos)."
+  "version": "2026.12.12.5",
+  "notes": "Pactos: nombres completos + RUT; cards Activo/Inactivo editables; propuesta semanal desde pactos activos."
 }
