@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.12.3",
-  "notes": "Pactos: dashboard Pagar/Carrito global (chips proveedores → plan semana → confirmar/rebaja). PDF carrito. Ficha +Carrito."
+  "version": "2026.12.12.4",
+  "notes": "Pactos: orden facturas por antigüedad/monto (global + override proveedor). PDF filtrable por sección (carrito/pendientes, plan, resultado, mensual, Lisa, ficha, pagos, pactos)."
 }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.12.3">
+<meta name="cerebrus-version" content="2026.12.12.4">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.12.3';
+  var bootVer = '2026.12.12.4';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -2918,9 +2918,11 @@ body.dark-mode .sac-period-bar-title{color:#ffedd5;}
 #pactos .pcx-cart-line strong{display:block;font-size:12px;color:#115e59;}
 #pactos .pcx-cart-line .pcx-cart-amt{font-weight:800;white-space:nowrap;}
 #pactos .pcx-prov-block{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow);}
-#pactos .pcx-prov-block-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:10px;flex-wrap:wrap;}
+#pactos .pcx-prov-block-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
 #pactos .pcx-prov-block-name{font-weight:800;font-size:15px;color:#115e59;}
 #pactos .pcx-prov-block-meta{font-size:11px;color:#64748b;}
+#pactos .pcx-prov-block-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+#pactos .pcx-prov-sort{font-size:11px;font-family:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--border);min-height:40px;background:#fff;color:#334155;max-width:150px;}
 #pactos .pcx-fac-chips{display:flex;flex-wrap:wrap;gap:8px;}
 #pactos .pcx-fac-chip{appearance:none;border:2px solid var(--border);background:#fff;border-radius:12px;padding:12px 14px;min-height:56px;min-width:120px;cursor:pointer;font-family:inherit;text-align:left;transition:border-color .15s,background .15s,box-shadow .15s;}
 #pactos .pcx-fac-chip:hover{border-color:rgba(15,118,110,.45);box-shadow:0 2px 8px rgba(15,118,110,.08);}
@@ -5202,9 +5204,19 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
         <div class="pcx-toolbar" style="position:static;">
           <input type="search" id="pcx-dash-q" placeholder="Buscar proveedor / folio…" oninput="pactosCxpRenderPagar()" style="flex:1;min-width:160px;">
           <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#475569;">
+            Orden facturas
+            <select id="pcx-dash-sort" onchange="pactosCxpSetFacSort(this.value)" title="Orden global dentro de cada proveedor">
+              <option value="amt_desc">Monto ↓</option>
+              <option value="amt_asc">Monto ↑</option>
+              <option value="age_asc">Antigüedad ↑ (viejas)</option>
+              <option value="age_desc">Antigüedad ↓ (nuevas)</option>
+            </select>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#475569;">
             <input type="checkbox" id="pcx-dash-pactadas" onchange="pactosCxpRenderPagar()"> Incluir pactadas
           </label>
           <button type="button" class="pcx-tap" id="pcx-dash-toggle-pagadas" onclick="pactosCxpTogglePagadasSec()">Ver pagadas (semana)</button>
+          <button type="button" class="pcx-tap" onclick="pactosCxpPdfOpen('carrito')">📑 PDF</button>
         </div>
         <p class="pcx-note">Toca facturas de cualquier proveedor para armar el carrito de la semana (mismo plan semanal). Al confirmar se crean pagos + aplicaciones y salen de pendientes.</p>
         <div class="pcx-dash">
@@ -5258,7 +5270,9 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           <button type="button" onclick="pactosCxpOpenPicker('cuota')">+ Cuota</button>
           <button type="button" onclick="pactosCxpOpenPicker('factura')">+ Factura corriente</button>
           <button type="button" onclick="pactosCxpOpenPicker('monto')">+ Monto libre</button>
-          <button type="button" onclick="pactosCxpPdfOpen()">📑 PDF plan / resultado</button>
+          <button type="button" onclick="pactosCxpPdfOpen('plan_semana')">📑 PDF plan</button>
+          <button type="button" onclick="pactosCxpPdfOpen('resultado_semana')">📑 PDF resultado</button>
+          <button type="button" onclick="pactosCxpPdfOpen('plan_mensual')">📑 PDF mes</button>
         </div>
         <p class="pcx-note">Simulación = intención de carga. Editar / Otra sem. / Deshacer conf. / Ajustar pagado = control manual. Al confirmar Pagado/Parcial se crea Pago + Aplicación y se rebajan saldos (≠ voucher bancario). Facturas pactadas no se mezclan con corrientes.</p>
         <div id="pcx-plan-lines" class="pcx-plan-lines"></div>
@@ -5278,6 +5292,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           </select>
           <select id="pcx-fac-proveedor" onchange="pactosCxpRenderFacturas()"><option value="">Todos los proveedores</option></select>
           <input type="search" id="pcx-fac-q" placeholder="Buscar folio / RUT / proveedor…" oninput="pactosCxpRenderFacturas()" style="min-width:180px;">
+          <button type="button" class="pcx-tap" onclick="pactosCxpPdfOpen('facturas')">📑 PDF</button>
         </div>
         <table class="pcx-table"><thead><tr><th>Proveedor</th><th>Tipo</th><th>Folio</th><th>RUT</th><th>Emisión</th><th>Venc.</th><th>Estado Lisa</th><th>Importe</th><th>Saldo</th><th>Clasif.</th></tr></thead><tbody id="pcx-tbody-facturas"></tbody></table>
         <p class="pcx-note" id="pcx-fac-foot"></p>
@@ -5288,6 +5303,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           <div class="pcx-toolbar" style="position:static;">
             <input type="search" id="pcx-prov-q" placeholder="Buscar proveedor…" oninput="pactosCxpRenderPorProv()" style="flex:1;min-width:160px;">
             <button type="button" class="pcx-btn-primary" onclick="pactosCxpEditProveedor(null)">+ Proveedor</button>
+            <button type="button" class="pcx-tap" onclick="pactosCxpPdfOpen('proveedor')">📑 PDF ficha</button>
           </div>
           <p class="pcx-note">Abre la ficha para editar datos, documentos, pactos y cuotas en un solo lugar.</p>
           <table class="pcx-table"><thead><tr><th>Proveedor</th><th>RUT</th><th>Pactos</th><th>Cuotas</th><th>Pagos</th><th>Lisa c/ saldo</th><th></th></tr></thead><tbody id="pcx-tbody-por-prov"></tbody></table>
@@ -5320,48 +5336,79 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
       <div class="pcx-panel" data-pcx-panel="proveedores" style="display:none;">
         <div class="pcx-toolbar" style="position:static;">
           <button type="button" class="pcx-btn-primary" onclick="pactosCxpEditProveedor(null)">+ Proveedor</button>
+          <button type="button" class="pcx-tap" onclick="pactosCxpPdfOpen('proveedores_lista')">📑 PDF</button>
         </div>
         <table class="pcx-table"><thead><tr><th>Alias</th><th>Razón social</th><th>RUT</th><th>Verif.</th><th>Notas</th><th></th></tr></thead><tbody id="pcx-tbody-prov"></tbody></table>
       </div>
 
       <div class="pcx-panel" data-pcx-panel="pactos" style="display:none;">
+        <div class="pcx-toolbar" style="position:static;">
+          <button type="button" class="pcx-tap" onclick="pactosCxpPdfOpen('pactos_lista')">📑 PDF</button>
+        </div>
         <table class="pcx-table"><thead><tr><th>Proveedor</th><th>Pacto</th><th>Estado</th><th>Saldo</th><th>Cuotas</th><th>Condiciones</th></tr></thead><tbody id="pcx-tbody-pactos"></tbody></table>
       </div>
 
       <div class="pcx-panel" data-pcx-panel="pagos" style="display:none;">
+        <div class="pcx-toolbar" style="position:static;">
+          <button type="button" class="pcx-tap" onclick="pactosCxpPdfOpen('pagos')">📑 PDF</button>
+        </div>
         <table class="pcx-table"><thead><tr><th>ID</th><th>Proveedor</th><th>Conf. Diego</th><th>F. bancaria</th><th>Monto</th><th>Evidencia</th><th>Fuente</th></tr></thead><tbody id="pcx-tbody-pagos"></tbody></table>
         <p class="pcx-note" id="pcx-pagos-foot"></p>
       </div>
 
       <div class="pcx-panel" data-pcx-panel="faltantes" style="display:none;">
+        <div class="pcx-toolbar" style="position:static;">
+          <button type="button" class="pcx-tap" onclick="pactosCxpPdfOpen('faltantes')">📑 PDF</button>
+        </div>
         <table class="pcx-table"><thead><tr><th>Tema</th><th>Detalle</th><th>Respaldo que resuelve</th></tr></thead><tbody id="pcx-tbody-faltantes"></tbody></table>
       </div>
     </div>
   </div>
 
   <div class="cred-modal-overlay" id="pcxPdfModal" onclick="pactosCxpPdfCloseBg(event)">
-    <div class="cred-modal" style="max-width:480px;">
+    <div class="cred-modal" style="max-width:520px;">
       <div class="cred-modal-head">
         <h3>Informe PDF — Pactos / CxP</h3>
         <button onclick="pactosCxpPdfClose()" style="background:none;border:none;cursor:pointer;font-size:18px;">✕</button>
       </div>
       <div class="cred-modal-body" style="display:flex;flex-direction:column;gap:10px;">
         <label style="font-size:11px;font-weight:700;">Tipo de informe
-          <select id="pcx-pdf-kind" style="display:block;width:100%;margin-top:4px;padding:8px;">
-            <option value="carrito">Carrito / lista de pago (semana)</option>
-            <option value="plan_semana">Plan de la semana (simulación)</option>
-            <option value="resultado_semana">Resultado de la semana (confirmado)</option>
-            <option value="facturas">Documentos por estado / proveedor</option>
+          <select id="pcx-pdf-kind" onchange="pactosCxpPdfSyncFields()" style="display:block;width:100%;margin-top:4px;padding:8px;">
+            <option value="carrito">Carrito / pendientes (semana)</option>
+            <option value="plan_semana">Plan de la semana</option>
+            <option value="resultado_semana">Resultado de la semana</option>
+            <option value="plan_mensual">Plan mensual (periodo)</option>
+            <option value="facturas">Documentos Lisa (filtros)</option>
             <option value="proveedor">Ficha proveedor</option>
+            <option value="pagos">Pagos confirmados</option>
+            <option value="pactos_lista">Listado de pactos</option>
+            <option value="proveedores_lista">Listado de proveedores</option>
+            <option value="faltantes">Faltantes documentales</option>
             <option value="semana">Foto corte semilla (legado)</option>
           </select>
         </label>
-        <label style="font-size:11px;font-weight:700;">Proveedor (ficha / filtro)
-          <select id="pcx-pdf-proveedor" style="display:block;width:100%;margin-top:4px;padding:8px;"><option value="">—</option></select>
+        <div id="pcx-pdf-row-week" style="font-size:11px;color:#475569;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:8px 10px;">
+          Semana activa del informe: <strong id="pcx-pdf-week-lbl">—</strong>
+          <div style="font-size:10px;margin-top:4px;">Cámbiala con ← Ant. / Hoy / Sig. en Pagar o Plan semana.</div>
+        </div>
+        <div id="pcx-pdf-row-scope">
+          <label style="font-size:11px;font-weight:700;display:block;">Alcance
+            <select id="pcx-pdf-scope" style="display:block;width:100%;margin-top:4px;padding:8px;">
+              <option value="carrito">Solo ítems del carrito (semana)</option>
+              <option value="pendientes">Todas las facturas pendientes</option>
+            </select>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;font-weight:600;color:#475569;">
+            <input type="checkbox" id="pcx-pdf-pactadas"> Incluir pactadas (en pendientes)
+          </label>
+        </div>
+        <label id="pcx-pdf-row-prov" style="font-size:11px;font-weight:700;">Proveedor (filtro / ficha)
+          <select id="pcx-pdf-proveedor" style="display:block;width:100%;margin-top:4px;padding:8px;"><option value="">Todos / —</option></select>
         </label>
-        <label style="font-size:11px;font-weight:700;">Estado documentos
+        <label id="pcx-pdf-row-estado" style="font-size:11px;font-weight:700;">Estado documentos
           <select id="pcx-pdf-estado" style="display:block;width:100%;margin-top:4px;padding:8px;">
             <option value="no_pagadas">No pagadas / con saldo</option>
+            <option value="vencidas">Vencidas</option>
             <option value="pagadas">Pagadas</option>
             <option value="parciales">Parciales</option>
             <option value="corriente">Corrientes</option>
@@ -5369,6 +5416,27 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
             <option value="todas">Todas</option>
           </select>
         </label>
+        <div id="pcx-pdf-row-dates" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <label style="font-size:11px;font-weight:700;">Desde (DD/MM/AAAA)
+            <input type="text" id="pcx-pdf-from" placeholder="ej. 01/11/2026" style="display:block;width:100%;margin-top:4px;padding:8px;">
+          </label>
+          <label style="font-size:11px;font-weight:700;">Hasta (DD/MM/AAAA)
+            <input type="text" id="pcx-pdf-to" placeholder="ej. 30/11/2026" style="display:block;width:100%;margin-top:4px;padding:8px;">
+          </label>
+        </div>
+        <div id="pcx-pdf-row-month" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <label style="font-size:11px;font-weight:700;">Mes
+            <select id="pcx-pdf-month" style="display:block;width:100%;margin-top:4px;padding:8px;">
+              <option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option>
+              <option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option>
+              <option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option>
+              <option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option>
+            </select>
+          </label>
+          <label style="font-size:11px;font-weight:700;">Año
+            <input type="number" id="pcx-pdf-year" min="2024" max="2035" style="display:block;width:100%;margin-top:4px;padding:8px;">
+          </label>
+        </div>
         <button type="button" class="cred-modal-ok" style="background:#0f766e;" onclick="pactosCxpPdfGenerate()">🖨 Generar PDF (imprimir)</button>
       </div>
     </div>
@@ -7567,7 +7635,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.12.3';
+const APP_VERSION = '2026.12.12.4';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -27003,8 +27071,8 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.12.3"></script>
-<script src="js/pactos-cxp.js?v=2026.12.12.3"></script>
+<script src="js/sac.js?v=2026.12.12.4"></script>
+<script src="js/pactos-cxp.js?v=2026.12.12.4"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
