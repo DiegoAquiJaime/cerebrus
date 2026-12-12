@@ -1514,12 +1514,12 @@ function sacRenderCargas() {
         <span class="sac-cat-badge" style="background:${col}22;color:${col};">${esc(c.cat||'Otro')}</span>
       </div>
       <div>
-        <div class="sac-nombre">${esc(c.nombre)}</div>
+        <div class="sac-nombre" onclick="sacEditCarga('${c.id}')" title="Editar carga" style="cursor:pointer;">${esc(c.nombre)}</div>
         ${c.resp?`<div style="font-size:9px;color:#94a3b8;">→ ${esc(c.resp)}</div>`:''}
         ${c.nota?`<div style="font-size:9px;color:#94a3b8;font-style:italic;">${esc(c.nota)}</div>`:''}
       </div>
       <div style="text-align:right;min-width:128px;">
-        <div class="sac-monto" style="color:${c.estado==='pagado'?'var(--success)':c.estado==='pausa'?'#6366f1':'var(--danger)'};">
+        <div class="sac-monto" onclick="sacEditCarga('${c.id}')" title="Editar monto / datos" style="cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;color:${c.estado==='pagado'?'var(--success)':c.estado==='pausa'?'#6366f1':'var(--danger)'};">
           ${fmt(montoEf)}</div>
         ${c.monto !== montoEf?`<div style="font-size:9px;text-decoration:line-through;color:#94a3b8;">${fmt(c.monto)}</div>`:''}
         ${diffTxt}
@@ -1531,6 +1531,7 @@ function sacRenderCargas() {
           : `<span class="sac-status ${esCls}" title="Solo indicador — usa Registrar pago o Pagar TODO">${esTxt}</span>
              ${!c._esPago && c.estado !== 'pagado' ? `<button type="button" class="sac-pay-primary" onclick="sacPagarParcial('${c.id}')">Registrar pago</button>` : ''}
              ${!c._esPago && puedePagarTodo ? `<button type="button" class="sac-pay-all" onclick="sacPagarTodoSaldo('${c.id}')" title="Pagar saldo pendiente: ${fmt(pendienteParcial)}">✓ Pagar todo <span class="sac-pay-all-amt">${fmt(pendienteParcial)}</span></button>` : ''}`}
+        <button type="button" class="sac-edit-quick" onclick="sacEditCarga('${c.id}')" title="Editar nombre, monto, nota">✏ Editar</button>
         <details class="sac-actions-menu">
           <summary>Más</summary>
           <div class="sac-actions-panel">
@@ -1540,7 +1541,8 @@ function sacRenderCargas() {
              <button type="button" onclick="sacPagarParcial('${c.id}')">◑ Pago parcial</button>
              <button type="button" onclick="sacAjustarSaldo('${c.id}')">✏ Ajustar saldo</button>
              <button type="button" onclick="sacTogglePausa('${c.id}')">⏸ Pausar</button>` : ''}
-            <button type="button" onclick="sacEditCarga('${c.id}')">✏ Editar</button>
+            <button type="button" onclick="sacEditCarga('${c.id}')">✏ Editar completo</button>
+            <button type="button" onclick="sacQuickEditMonto('${c.id}')">$ Cambiar monto</button>
             <button type="button" class="sac-action-del" onclick="sacDelCarga('${c.id}')">Eliminar</button>
             <details class="sac-row-history">
               <summary>Últimos movimientos</summary>
@@ -1679,23 +1681,24 @@ function sacRenderIngresos() {
     return `<div class="sac-carga-row ingreso${esFullRec ? ' ingreso-recibido' : ''}" id="sac-ir-${it.id}">
       <div><span class="sac-cat-badge" style="background:${badgeBg};color:${badgeCol};">${badgeTxt}</span></div>
       <div>
-        <div class="sac-nombre">${esc(it.nombre || '(sin nombre)')}</div>
+        <div class="sac-nombre" onclick="sacEditIngreso('${it.id}')" title="Editar ingreso" style="cursor:pointer;">${esc(it.nombre || '(sin nombre)')}</div>
         ${it.nota ? `<div class="sac-row-meta">${esc(it.nota)}</div>` : ''}
       </div>
       <div class="sac-row-amount">
-        <div class="sac-monto" style="color:${esFullRec ? '#94a3b8' : 'var(--success)'};">Total ${fmt(it.monto || 0)}</div>
+        <div class="sac-monto" onclick="sacEditIngreso('${it.id}')" title="Editar monto" style="cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;color:${esFullRec ? '#94a3b8' : 'var(--success)'};">Total ${fmt(it.monto || 0)}</div>
         ${(it.monto || 0) > 0 ? `<div class="sac-row-meta">Recib. ${fmt(recA)} · Falta ${fmt(pend)}</div>` : ''}
       </div>
       <div class="sac-row-actions">
         <span class="sac-status ${statusCls}" title="Solo indicador — usa Registrar ingreso">${esFullRec ? '✓ Todo recibido' : esParcial ? '⚠ Parcial' : '○ Pendiente'}</span>
         ${pend > 0.5 ? `<button type="button" class="sac-recv-primary" onclick="sacIngresoRecibirParcial('${it.id}')" title="Registrar solo una parte del monto total">Registrar ingreso</button>` : ''}
+        <button type="button" class="sac-edit-quick" onclick="sacEditIngreso('${it.id}')">✏ Editar</button>
         <details class="sac-actions-menu">
           <summary>Más</summary>
           <div class="sac-actions-panel">
             ${pend > 0.5 ? `<button type="button" onclick="sacIngresoRecibirParcial('${it.id}')">◑ Recibir parcial</button>
             <button type="button" onclick="sacCycleIngresoEstado('${it.id}')">✓ Marcar todo recibido</button>` : ''}
             ${esFullRec ? `<button type="button" onclick="sacCycleIngresoEstado('${it.id}')">↩ Marcar pendiente</button>` : ''}
-            <button type="button" onclick="sacEditIngreso('${it.id}')">✏ Editar</button>
+            <button type="button" onclick="sacEditIngreso('${it.id}')">✏ Editar completo</button>
             <button type="button" class="sac-action-del" onclick="sacDelIngreso('${it.id}')">Eliminar</button>
           </div>
         </details>
@@ -2388,6 +2391,27 @@ function sacAjustarSaldo(id) {
   notify(`✏ Saldo ajustado a ${fmt(nuevoPendiente)} · Total vigente: ${fmt(c.monto)}`);
 }
 
+function sacQuickEditMonto(id) {
+  const c = sacGetCargas().find(x => x.id === id);
+  if (!c || c._esPago) return;
+  const raw = prompt('Monto de la carga (CLP). Actual: ' + (typeof fmt === 'function' ? fmt(c.monto || 0) : (c.monto || 0)), String(c.monto || 0));
+  if (raw === null) return;
+  const next = Math.round(parseNumCL(String(raw), false) || 0);
+  if (next < 0) { notify('⚠ Monto inválido'); return; }
+  pushUndo();
+  c.monto = next;
+  if (c.estado === 'parcial' && sacCargaAbonadoNum(c) >= next && next > 0) {
+    c.estado = 'pagado';
+  } else if (c.estado === 'pagado' && next > sacCargaAbonadoNum(c) && sacCargaAbonadoNum(c) > 0) {
+    c.estado = 'parcial';
+  }
+  sacTouchCarga(c);
+  if (typeof markUnsaved === 'function') markUnsaved();
+  sacRenderCargas();
+  sacCalcBalance();
+  notify('✓ Monto actualizado');
+}
+
 function sacEditCarga(id) {
   const c = sacGetCargas().find(x=>x.id===id); if(!c) return;
   const CAT_LIST = ['Crédito','TC','Retiro','Proveedor','Impuesto','Servicio','Bono','Arriendo','Compra','RRHH','Otro'];
@@ -2395,14 +2419,14 @@ function sacEditCarga(id) {
 
   const catOpts = CAT_LIST.map(ct=>`<option value="${ct}" ${c.cat===ct?'selected':''}>${ct}</option>`).join('');
   row.innerHTML = `
-    <div colspan="5" style="display:flex;flex-wrap:wrap;gap:8px;padding:4px 0;align-items:center;grid-column:1/-1;">
-      <input class="sac-edit-inp" type="text" value="${esc(c.nombre)}" placeholder="Nombre" id="se-nombre-${id}" style="flex:2;min-width:140px;">
-      <select class="sac-edit-inp" id="se-cat-${id}" style="flex:1;min-width:100px;">${catOpts}</select>
-      <input class="sac-edit-inp" type="text" inputmode="numeric" value="${c.monto ? fmtInputCL(c.monto) : ''}" placeholder="Monto $" id="se-monto-${id}" style="width:110px;text-align:right;" onblur="formatNumericInputValue(this)">
-      <input class="sac-edit-inp" type="text" value="${esc(c.resp||'')}" placeholder="Responsable" id="se-resp-${id}" style="width:110px;">
-      <input class="sac-edit-inp" type="text" value="${esc(c.nota||'')}" placeholder="Nota" id="se-nota-${id}" style="flex:2;min-width:120px;">
-      <button onclick="sacSaveEdit('${id}')" class="fac-btn primary" style="font-size:10px;padding:4px 10px;">💾</button>
-      <button onclick="sacRenderCargas()" class="fac-btn" style="font-size:10px;padding:4px 10px;">✕</button>
+    <div colspan="5" style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;align-items:center;grid-column:1/-1;">
+      <input class="sac-edit-inp" type="text" value="${esc(c.nombre)}" placeholder="Nombre" id="se-nombre-${id}" style="flex:2;min-width:140px;min-height:44px;font-size:14px;">
+      <select class="sac-edit-inp" id="se-cat-${id}" style="flex:1;min-width:100px;min-height:44px;font-size:14px;">${catOpts}</select>
+      <input class="sac-edit-inp" type="text" inputmode="numeric" value="${c.monto ? fmtInputCL(c.monto) : ''}" placeholder="Monto $" id="se-monto-${id}" style="width:120px;min-height:44px;text-align:right;font-size:15px;font-weight:800;" onblur="formatNumericInputValue(this)">
+      <input class="sac-edit-inp" type="text" value="${esc(c.resp||'')}" placeholder="Responsable" id="se-resp-${id}" style="width:110px;min-height:44px;">
+      <input class="sac-edit-inp" type="text" value="${esc(c.nota||'')}" placeholder="Nota" id="se-nota-${id}" style="flex:2;min-width:120px;min-height:44px;">
+      <button type="button" onclick="sacSaveEdit('${id}')" class="fac-btn primary" style="font-size:13px;padding:10px 16px;min-height:44px;">💾 Guardar</button>
+      <button type="button" onclick="sacRenderCargas()" class="fac-btn" style="font-size:13px;padding:10px 14px;min-height:44px;">✕</button>
     </div>`;
   document.getElementById('se-nombre-'+id)?.focus();
 }
@@ -2429,8 +2453,9 @@ function sacOpenConfigSel() {
     pasivos:'🏦 Pasivos', socias:'🤝 Socias', gestion:'💼 Gestión', ingresos:'💰 Ingresos'};
   const existing = new Set(sacGetCargas().map(c=>c._fixedId));
   let html = '';
+  const isSebasName = (name) => /sebasti[aá]n|retiro personal sebasti|aporte sebasti|gesti[oó]n sebasti/i.test(String(name || ''));
   keys.forEach(k => {
-    const items = (state[k]||[]).filter(i=>i.amount>0);
+    const items = (state[k]||[]).filter(i => i.amount > 0 && !isSebasName(i.name) && k !== 'gestion');
     if (!items.length) return;
     html += `<div style="font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;padding:8px 0 4px;">${keyLabels[k]}</div>`;
     html += items.map(item => {

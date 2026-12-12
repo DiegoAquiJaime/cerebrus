@@ -2,6 +2,9 @@
 
 Base privada editable. Moneda CLP. No modifica Lisa ni ejecuta pagos.
 
+**Siguiente paso (producto):** [PLAN-CRUD-siguiente-paso.md](./PLAN-CRUD-siguiente-paso.md) — plan semanal → simulación → confirmación → rebaja automática.  
+**Índice de la carpeta:** [README.md](./README.md)
+
 ## Conteos
 - Proveedores: 35
 - Facturas: 649

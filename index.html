@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.12.1">
+<meta name="cerebrus-version" content="2026.12.12.2">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.12.1';
+  var bootVer = '2026.12.12.2';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -2000,8 +2000,13 @@ body.dark-mode .sac-res-mov{border-color:rgba(255,255,255,.08);}
 .sac-status.pagado{background:rgba(16,185,129,.12);color:var(--success);}
 .sac-status.parcial{background:rgba(245,158,11,.14);color:#b45309;}
 .sac-status.pausa{background:rgba(99,102,241,.12);color:#6366f1;}
-.sac-pay-primary,.sac-recv-primary{
-  border:none;color:#fff;padding:4px 7px;border-radius:6px;font:700 8px/1.2 inherit;cursor:pointer;
+.sac-edit-quick{
+  border:1px solid rgba(37,99,235,.35);background:rgba(37,99,235,.08);color:#1d4ed8;
+  border-radius:10px;padding:8px 10px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;min-height:40px;
+}
+.sac-edit-quick:hover{background:rgba(37,99,235,.14);}
+body.dark-mode .sac-edit-quick{background:rgba(96,165,250,.12);color:#93c5fd;border-color:rgba(96,165,250,.35);}
+.sac-pay-primary,.sac-recv-primary{  border:none;color:#fff;padding:4px 7px;border-radius:6px;font:700 8px/1.2 inherit;cursor:pointer;
   box-shadow:0 1px 4px rgba(249,115,22,.14);
 }
 .sac-pay-primary{background:linear-gradient(135deg,var(--accent),#fb923c);}
@@ -2904,6 +2909,12 @@ body.dark-mode .sac-period-bar-title{color:#ffedd5;}
 #semanas .pm-banner h3{margin:0 0 6px;font-size:14px;color:#0f766e;}
 #semanas .pm-banner p{margin:0;font-size:12px;color:#475569;line-height:1.45;}
 #semanas .pm-pactos-box{margin-top:10px;font-size:12px;}
+#semanas .pm-mini{border:1px solid var(--border);background:#fff;border-radius:8px;min-width:36px;min-height:36px;padding:4px 8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
+#semanas .pm-mini:disabled{opacity:.35;cursor:default;}
+#semanas .pm-item-actions{display:inline-flex;gap:4px;align-items:center;margin-left:4px;}
+#semanas .week-item{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center;}
+#semanas .week-item.is-override{background:rgba(124,58,237,.06);border-radius:8px;padding:4px 6px;}
+body.dark-mode #semanas .pm-mini{background:#1e293b;color:#e2e8f0;border-color:rgba(255,255,255,.12);}
 #sec-gestion.pcx-sebas-archived{opacity:.55;filter:grayscale(.3);}
 .nav-sec-gestion.pcx-sebas-archived{display:none!important;}
 .kpi-card.pcx-sebas-archived{display:none!important;}
@@ -4635,8 +4646,28 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
       </div>
       <div class="pm-banner" id="pm-month-banner">
         <h3>Compromisos vs entradas (mes operativo)</h3>
+        <div class="pm-period-bar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px;">
+          <button type="button" class="fac-btn" onclick="pmNavMonth(-1)" style="min-height:40px;">← Mes</button>
+          <strong id="pm-period-label" style="min-width:140px;text-align:center;">—</strong>
+          <button type="button" class="fac-btn" onclick="pmNavMonth(1)" style="min-height:40px;">Mes →</button>
+          <button type="button" class="fac-btn" onclick="pmNavMonth(0)" style="min-height:40px;">Mes actual</button>
+          <span style="flex:1;"></span>
+          <label style="font-size:11px;display:flex;align-items:center;gap:6px;">Rango custom
+            <input type="date" id="pm-range-start" style="padding:6px;border-radius:8px;border:1px solid var(--border);">
+            <span>→</span>
+            <input type="date" id="pm-range-end" style="padding:6px;border-radius:8px;border:1px solid var(--border);">
+            <button type="button" class="fac-btn primary" onclick="pmApplyCustomRange()" style="min-height:40px;">Aplicar</button>
+            <button type="button" class="fac-btn" onclick="pmClearCustomRange()" style="min-height:40px;">Solo mes</button>
+          </label>
+        </div>
         <p id="pm-month-summary">Calculando…</p>
         <div class="pm-pactos-box" id="pm-pactos-link"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+          <button type="button" class="fac-btn primary" onclick="pmAutoRedistribute()" style="min-height:40px;">⚖️ Re-repartir movibles</button>
+          <button type="button" class="fac-btn" onclick="pmClearOverrides()" style="min-height:40px;">↩ Limpiar overrides</button>
+          <button type="button" class="fac-btn" onclick="pmExportPdf()" style="min-height:40px;">📑 PDF plan mensual</button>
+        </div>
+        <p class="pcx-note" style="margin-top:8px;">📌 fecha fija · 🔄 semanal · ⚖️ auto. Usá ← → en ítems movibles para reasignar semana (queda guardado como override). Candado = no mover.</p>
       </div>
       <!-- Strip calendario semana actual -->
       <div id="week-cal-strip-wrap" style="margin-bottom:16px;"></div>
@@ -5152,7 +5183,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           <button type="button" onclick="pactosCxpOpenPicker('monto')">+ Monto libre</button>
           <button type="button" onclick="pactosCxpPdfOpen()">📑 PDF plan / resultado</button>
         </div>
-        <p class="pcx-note">Simulación = intención de carga. Al confirmar Pagado/Parcial se crea Pago + Aplicación y se rebajan saldos. «No pagado» no rebaja. Facturas pactadas no se mezclan con corrientes.</p>
+        <p class="pcx-note">Simulación = intención de carga. Editar / Otra sem. / Deshacer conf. / Ajustar pagado = control manual. Al confirmar Pagado/Parcial se crea Pago + Aplicación y se rebajan saldos (≠ voucher bancario). Facturas pactadas no se mezclan con corrientes.</p>
         <div id="pcx-plan-lines" class="pcx-plan-lines"></div>
         <div id="pcx-legacy-corte"></div>
       </div>
@@ -7458,7 +7489,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.12.1';
+const APP_VERSION = '2026.12.12.2';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -8320,132 +8351,391 @@ function getCalWeekRanges(year, month) {
 }
 
 // dayToWeek: given a day-of-month, return which week number (1-based)
-function dayToWeek(day) {
+function dayToWeek(day, year, month) {
   if (!day || day < 1) return 0;
-  const ranges = getCalWeekRanges();
+  const ranges = getCalWeekRanges(year, month);
   for (let i=0; i<ranges.length; i++) {
     if (day >= ranges[i].start && day <= ranges[i].end) return i+1;
   }
   return ranges.length;
 }
 
-function getWeekLabel(idx) {
-  const ranges = getCalWeekRanges();
+function getWeekLabel(idx, year, month) {
+  const y = year != null ? year : (typeof _pmYear !== 'undefined' ? _pmYear : new Date().getFullYear());
+  const m = month != null ? month : (typeof _pmMonth !== 'undefined' ? _pmMonth : new Date().getMonth());
+  const ranges = getCalWeekRanges(y, m);
   const r      = ranges[idx];
   if (!r) return '';
-  const now    = new Date();
   const MESES  = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-  return `${r.start}–${r.end} ${MESES[now.getMonth()]}`;
+  return `${r.start}–${r.end} ${MESES[m]}`;
 }
 
 function getWeekDates(idx) {
   // Returns {start:Date, end:Date} for a week index (0-based)
-  const ranges = getCalWeekRanges();
+  const y = typeof _pmYear !== 'undefined' ? _pmYear : new Date().getFullYear();
+  const m = typeof _pmMonth !== 'undefined' ? _pmMonth : new Date().getMonth();
+  const ranges = getCalWeekRanges(y, m);
   const r      = ranges[idx];
   if (!r) return null;
-  const now = new Date();
   return {
-    start: new Date(now.getFullYear(), now.getMonth(), r.start),
-    end:   new Date(now.getFullYear(), now.getMonth(), r.end)
+    start: new Date(y, m, r.start),
+    end:   new Date(y, m, r.end)
   };
 }
 
-const WEEK_COLORS = ['#2980b9','#8e44ad','#e67e22','#27ae60','#e84393'];
+const WEEK_COLORS = ['#2980b9','#8e44ad','#e67e22','#27ae60','#e84393','#0d9488','#7c3aed','#b45309'];
+
+let _pmYear = new Date().getFullYear();
+let _pmMonth = new Date().getMonth();
+let _pmCustomRange = null; // {start:'YYYY-MM-DD', end:'YYYY-MM-DD'} | null
+
+function pmEnsureState() {
+  if (!state.planMensual || typeof state.planMensual !== 'object') state.planMensual = {};
+  if (!state.planMensual.overrides || typeof state.planMensual.overrides !== 'object') state.planMensual.overrides = {};
+  if (!state.planMensual.locks || typeof state.planMensual.locks !== 'object') state.planMensual.locks = {};
+  if (!state.planMensual.amountOverrides || typeof state.planMensual.amountOverrides !== 'object') state.planMensual.amountOverrides = {};
+  return state.planMensual;
+}
+
+function pmItemKey(secKey, item) {
+  return String(secKey || 'x') + ':' + String((item && item.id) || (item && item.name) || '');
+}
+
+function pmIsSebasItem(name) {
+  return /sebasti[aá]n|retiro personal sebasti|aporte sebasti|gesti[oó]n sebasti/i.test(String(name || ''));
+}
+
+function pmYmdToDate(ymd) {
+  const p = String(ymd || '').split('-').map(Number);
+  if (p.length < 3 || !p[0]) return null;
+  return new Date(p[0], p[1] - 1, p[2]);
+}
+
+function pmDateToYmd(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+/** Buckets de tramos para el periodo activo (mes civil o rango custom). */
+function pmGetPeriodBuckets() {
+  if (_pmCustomRange && _pmCustomRange.start && _pmCustomRange.end) {
+    const start = pmYmdToDate(_pmCustomRange.start);
+    const end = pmYmdToDate(_pmCustomRange.end);
+    if (!start || !end || end < start) return [];
+    const buckets = [];
+    let cur = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+    // Align to Monday of containing week for first bucket start label, but clip to range
+    let n = 1;
+    while (cur <= end && n <= 12) {
+      const bStart = new Date(cur);
+      const bEnd = new Date(cur);
+      bEnd.setDate(bEnd.getDate() + 6);
+      if (bEnd > end) bEnd.setTime(end.getTime());
+      buckets.push({
+        n: n,
+        label: 'Tramo ' + n,
+        dates: pmDateToYmd(bStart).slice(5) + ' → ' + pmDateToYmd(bEnd).slice(5),
+        rangeStart: bStart.getDate(),
+        rangeEnd: bEnd.getDate(),
+        startDate: bStart,
+        endDate: bEnd,
+        color: WEEK_COLORS[(n - 1) % WEEK_COLORS.length],
+        income: [], expense: [], totalIn: 0, totalOut: 0
+      });
+      cur.setDate(cur.getDate() + 7);
+      n++;
+    }
+    return buckets;
+  }
+  const ranges = getCalWeekRanges(_pmYear, _pmMonth);
+  return ranges.map((r, i) => ({
+    n: i + 1,
+    label: 'Semana ' + (i + 1),
+    dates: getWeekLabel(i, _pmYear, _pmMonth),
+    rangeStart: r.start,
+    rangeEnd: r.end,
+    startDate: new Date(_pmYear, _pmMonth, r.start),
+    endDate: new Date(_pmYear, _pmMonth, r.end),
+    color: WEEK_COLORS[i] || '#64748b',
+    income: [], expense: [], totalIn: 0, totalOut: 0
+  }));
+}
+
+function pmBucketIndexForDay(day, weeks) {
+  if (!day || day < 1) return -1;
+  for (let i = 0; i < weeks.length; i++) {
+    if (day >= weeks[i].rangeStart && day <= weeks[i].rangeEnd) return i;
+  }
+  return weeks.length - 1;
+}
+
+function pmBucketIndexForDate(dateObj, weeks) {
+  if (!dateObj || !weeks.length) return -1;
+  const t = dateObj.getTime();
+  for (let i = 0; i < weeks.length; i++) {
+    const a = weeks[i].startDate.getTime();
+    const b = weeks[i].endDate.getTime() + 86400000 - 1;
+    if (t >= a && t <= b) return i;
+  }
+  return -1;
+}
+
+function pmPushItem(weeks, wi, side, payload) {
+  if (wi < 0 || wi >= weeks.length) return;
+  const w = weeks[wi];
+  w[side].push(payload);
+  if (side === 'income') w.totalIn += payload.amount;
+  else w.totalOut += payload.amount;
+}
 
 function calcWeeks() {
-  const ranges = getCalWeekRanges();
-  const weeks  = ranges.map((r,i) => ({
-    n: i+1,
-    label:    'Semana ' + (i+1),
-    dates:    getWeekLabel(i),
-    rangeStart: r.start, rangeEnd: r.end,
-    color:    WEEK_COLORS[i] || '#64748b',
-    income:[], expense:[], totalIn:0, totalOut:0
-  }));
+  pmEnsureState();
+  const weeks = pmGetPeriodBuckets();
+  if (!weeks.length) return weeks;
+  const ov = state.planMensual.overrides || {};
+  const locks = state.planMensual.locks || {};
+  const amtOv = state.planMensual.amountOverrides || {};
+  const autoQueue = [];
+
+  const resolveAmount = (secKey, item) => {
+    const k = pmItemKey(secKey, item);
+    if (amtOv[k] != null && amtOv[k] !== '') return Number(amtOv[k]) || 0;
+    return Number(item.amount) || 0;
+  };
 
   // ── INGRESOS ──
-  (state.ingresos||[]).forEach(item => {
-    if (item.amount === 0) return;
-    if (/sebasti[aá]n|aporte sebasti/i.test(String(item.name||''))) return;
+  (state.ingresos || []).forEach(item => {
+    const amount = resolveAmount('ingresos', item);
+    if (!amount) return;
+    if (pmIsSebasItem(item.name)) return;
+    const key = pmItemKey('ingresos', item);
+    if (ov[key] != null && weeks[ov[key]]) {
+      pmPushItem(weeks, ov[key], 'income', { name: item.name, amount, mode: 'override', day: item.day, key, locked: !!locks[key], section: 'ingresos' });
+      return;
+    }
     if (item.freq === 4) {
-      // Semanal — aparece en las 4 semanas
-      weeks.forEach(w => {
-        w.income.push({name:item.name, amount:item.amount, mode:'weekly'});
-        w.totalIn += item.amount;
+      weeks.forEach((w, wi) => {
+        pmPushItem(weeks, wi, 'income', { name: item.name, amount, mode: 'weekly', key: key + '@' + wi, locked: true, section: 'ingresos' });
       });
     } else if (item.freq === 2) {
-      // Quincenal — semanas 1 y 3 (días ~15 y ~30)
-      [0,2].forEach(wi => {
-        weeks[wi].income.push({name:item.name, amount:item.amount, mode:'fixed', day:wi===0?15:30});
-        weeks[wi].totalIn += item.amount;
+      [0, 2].forEach(wi => {
+        if (!weeks[wi]) return;
+        pmPushItem(weeks, wi, 'income', { name: item.name, amount, mode: 'fixed', day: wi === 0 ? 15 : 30, key: key + '@' + wi, locked: true, section: 'ingresos' });
       });
     } else if (item.freq === 30) {
-      // Diario — distribuye el total mensual (÷30×días) en cada semana proporcionalmente
-      weeks.forEach(w => {
-        const dias = w.rangeEnd - w.rangeStart + 1;
-        const amt  = Math.round(item.amount * dias);
-        w.income.push({name:item.name+' (diario)', amount:amt, mode:'weekly'});
-        w.totalIn += amt;
+      weeks.forEach((w, wi) => {
+        const dias = Math.max(1, Math.round((w.endDate - w.startDate) / 86400000) + 1);
+        const amt = Math.round(amount * dias);
+        pmPushItem(weeks, wi, 'income', { name: item.name + ' (diario)', amount: amt, mode: 'weekly', key: key + '@' + wi, locked: true, section: 'ingresos' });
       });
     } else {
-      const wk = dayToWeek(item.day);
-      const target = wk > 0 ? weeks[wk-1] : weeks[0]; // sin día → sem 1 (ingreso fijo)
-      target.income.push({name:item.name, amount:item.amount, mode: wk>0?'fixed':'auto', day:item.day});
-      target.totalIn += item.amount;
+      const wk = dayToWeek(item.day, _pmYear, _pmMonth);
+      const wi = wk > 0 ? wk - 1 : 0;
+      const mode = wk > 0 ? 'fixed' : 'auto';
+      if (mode === 'auto') autoQueue.push({ side: 'income', item, section: 'ingresos', amount, key, mode });
+      else pmPushItem(weeks, wi, 'income', { name: item.name, amount, mode, day: item.day, key, locked: true, section: 'ingresos' });
     }
   });
 
-  // ── EGRESOS (sin gestión/Sebastián en plan operativo mensual) ──
-  const expKeys = ['mercaderia','rrhh','operacion','pasivos','socias'];
-  const autoQueue = [];
-  const isSebasItem = (name) => /sebasti[aá]n|retiro personal sebasti|aporte sebasti|gesti[oó]n sebasti/i.test(String(name||''));
-
+  // ── EGRESOS (sin gestión/Sebastián) ──
+  const expKeys = ['mercaderia', 'rrhh', 'operacion', 'pasivos', 'socias'];
   expKeys.forEach(secKey => {
-    (state[secKey]||[]).forEach(item => {
-      if (item.amount === 0) return;
-      if (isSebasItem(item.name)) return;
+    (state[secKey] || []).forEach(item => {
+      const amount = resolveAmount(secKey, item);
+      if (!amount) return;
+      if (pmIsSebasItem(item.name)) return;
+      const key = pmItemKey(secKey, item);
+      if (ov[key] != null && weeks[ov[key]]) {
+        pmPushItem(weeks, ov[key], 'expense', { name: item.name, amount, mode: 'override', day: item.day, key, locked: !!locks[key], section: secKey });
+        return;
+      }
       if (item.freq === 4) {
-        // Semanal — aparece en las 4 semanas
-        weeks.forEach(w => {
-          w.expense.push({name:item.name, amount:item.amount, mode:'weekly', section:secKey});
-          w.totalOut += item.amount;
+        weeks.forEach((w, wi) => {
+          pmPushItem(weeks, wi, 'expense', { name: item.name, amount, mode: 'weekly', section: secKey, key: key + '@' + wi, locked: true });
         });
       } else if (item.freq === 2) {
-        // Quincenal — semanas 1 y 3
-        [0,2].forEach(wi => {
-          weeks[wi].expense.push({name:item.name, amount:item.amount, mode:'fixed', day:wi===0?15:30, section:secKey});
-          weeks[wi].totalOut += item.amount;
+        [0, 2].forEach(wi => {
+          if (!weeks[wi]) return;
+          pmPushItem(weeks, wi, 'expense', { name: item.name, amount, mode: 'fixed', day: wi === 0 ? 15 : 30, section: secKey, key: key + '@' + wi, locked: true });
         });
       } else if (item.freq === 30) {
-        // Diario — distribuye en cada semana según días
-        weeks.forEach(w => {
-          const dias = w.rangeEnd - w.rangeStart + 1;
-          const amt  = Math.round(item.amount * dias);
-          w.expense.push({name:item.name+' (diario)', amount:amt, mode:'weekly', section:secKey});
-          w.totalOut += amt;
+        weeks.forEach((w, wi) => {
+          const dias = Math.max(1, Math.round((w.endDate - w.startDate) / 86400000) + 1);
+          const amt = Math.round(amount * dias);
+          pmPushItem(weeks, wi, 'expense', { name: item.name + ' (diario)', amount: amt, mode: 'weekly', section: secKey, key: key + '@' + wi, locked: true });
         });
       } else {
-        const wk = dayToWeek(item.day);
+        const wk = dayToWeek(item.day, _pmYear, _pmMonth);
         if (wk > 0) {
-          // Día fijo asignado
-          weeks[wk-1].expense.push({name:item.name, amount:item.amount, mode:'fixed', day:item.day, section:secKey});
-          weeks[wk-1].totalOut += item.amount;
+          pmPushItem(weeks, wk - 1, 'expense', { name: item.name, amount, mode: 'fixed', day: item.day, section: secKey, key, locked: locks[key] !== false });
         } else {
-          // Auto-balance: acumular para repartir luego
-          autoQueue.push({...item, section:secKey});
+          autoQueue.push({ side: 'expense', item, section: secKey, amount, key, mode: 'auto' });
         }
       }
     });
   });
 
-  // Reparto automático: asignar al que tenga menor totalOut en cada turno
-  autoQueue.forEach(item => {
-    const minW = weeks.reduce((a,b) => b.totalOut < a.totalOut ? b : a);
-    minW.expense.push({name:item.name, amount:item.amount, mode:'auto', section:item.section});
-    minW.totalOut += item.amount;
+  // Reparto greedy de movibles (menor totalOut); respetar override ya aplicado
+  autoQueue.sort((a, b) => b.amount - a.amount).forEach(q => {
+    if (ov[q.key] != null && weeks[ov[q.key]]) {
+      pmPushItem(weeks, ov[q.key], q.side, { name: q.item.name, amount: q.amount, mode: 'override', key: q.key, locked: !!locks[q.key], section: q.section });
+      return;
+    }
+    const minW = weeks.reduce((a, b) => (b.totalOut < a.totalOut ? b : a));
+    const wi = weeks.indexOf(minW);
+    pmPushItem(weeks, wi, q.side, { name: q.item.name, amount: q.amount, mode: 'auto', key: q.key, locked: false, section: q.section });
   });
 
   return weeks;
+}
+
+function pmNavMonth(delta) {
+  _pmCustomRange = null;
+  if (delta === 0) {
+    _pmYear = new Date().getFullYear();
+    _pmMonth = new Date().getMonth();
+  } else {
+    _pmMonth += delta;
+    if (_pmMonth < 0) { _pmMonth = 11; _pmYear--; }
+    if (_pmMonth > 11) { _pmMonth = 0; _pmYear++; }
+  }
+  _calYear = _pmYear;
+  _calMonth = _pmMonth;
+  renderWeeks();
+}
+
+function pmApplyCustomRange() {
+  const a = (document.getElementById('pm-range-start') || {}).value || '';
+  const b = (document.getElementById('pm-range-end') || {}).value || '';
+  if (!a || !b) { notify('⚠ Elige inicio y fin'); return; }
+  if (b < a) { notify('⚠ Fin debe ser ≥ inicio'); return; }
+  _pmCustomRange = { start: a, end: b };
+  renderWeeks();
+  notify('✓ Periodo custom aplicado');
+}
+
+function pmClearCustomRange() {
+  _pmCustomRange = null;
+  renderWeeks();
+}
+
+function pmMoveItem(key, fromWi, delta) {
+  if (!key || key.indexOf('@') >= 0) { notify('⚠ Ítem semanal/quincenal: editalo en Configuración o usá override desde un ítem único'); return; }
+  pmEnsureState();
+  const weeks = calcWeeks();
+  const to = fromWi + delta;
+  if (to < 0 || to >= weeks.length) return;
+  const locks = state.planMensual.locks || {};
+  // Find item in fromWi
+  const all = (weeks[fromWi].expense || []).concat(weeks[fromWi].income || []);
+  const hit = all.find(x => x.key === key);
+  if (!hit) return;
+  if (hit.locked || locks[key]) {
+    if (!confirm('Este ítem tiene candado de fecha fija. ¿Mover igual (romper fecha)?')) return;
+    locks[key] = false;
+  }
+  state.planMensual.overrides[key] = to;
+  if (typeof markUnsaved === 'function') markUnsaved();
+  renderWeeks();
+  notify('✓ Movido a ' + (weeks[to] && weeks[to].label));
+}
+
+function pmToggleLock(key) {
+  if (!key || key.indexOf('@') >= 0) return;
+  pmEnsureState();
+  const locks = state.planMensual.locks;
+  locks[key] = !locks[key];
+  if (typeof markUnsaved === 'function') markUnsaved();
+  renderWeeks();
+}
+
+function pmEditItemAmount(key, name, curAmt) {
+  if (!key || key.indexOf('@') >= 0) {
+    notify('⚠ Para ítems semanales editá el preset en Configuración');
+    return;
+  }
+  const raw = prompt('Monto override para «' + name + '» (vacío = volver al preset de Configuración)', String(curAmt || 0));
+  if (raw === null) return;
+  pmEnsureState();
+  const t = String(raw).trim();
+  if (!t) {
+    delete state.planMensual.amountOverrides[key];
+  } else {
+    const n = parseInt(String(t).replace(/[^\d]/g, ''), 10) || 0;
+    state.planMensual.amountOverrides[key] = n;
+  }
+  if (typeof markUnsaved === 'function') markUnsaved();
+  renderWeeks();
+}
+
+function pmAutoRedistribute() {
+  pmEnsureState();
+  // Clear only non-locked overrides so auto queue can rebalance
+  const ov = state.planMensual.overrides || {};
+  const locks = state.planMensual.locks || {};
+  Object.keys(ov).forEach(k => {
+    if (!locks[k]) delete ov[k];
+  });
+  if (typeof markUnsaved === 'function') markUnsaved();
+  renderWeeks();
+  notify('⚖️ Movibles re-repartidos (overrides con candado se mantienen)');
+}
+
+function pmClearOverrides() {
+  if (!confirm('¿Limpiar todos los overrides del plan mensual (movimientos y montos)?')) return;
+  pmEnsureState();
+  state.planMensual.overrides = {};
+  state.planMensual.amountOverrides = {};
+  if (typeof markUnsaved === 'function') markUnsaved();
+  renderWeeks();
+  notify('↩ Overrides limpiados');
+}
+
+function pmExportPdf() {
+  const weeks = calcWeeks();
+  const sumIn = weeks.reduce((s, w) => s + w.totalIn, 0);
+  const sumOut = weeks.reduce((s, w) => s + w.totalOut, 0);
+  const net = sumIn - sumOut;
+  const title = _pmCustomRange
+    ? ('Plan periodo ' + _pmCustomRange.start + ' → ' + _pmCustomRange.end)
+    : ('Plan mensual ' + (CAL_MONTHS_ES[_pmMonth] || '') + ' ' + _pmYear);
+  let pactHtml = '';
+  try {
+    if (typeof pactosCxpMonthPlanSummary === 'function' && !_pmCustomRange) {
+      const rows = pactosCxpMonthPlanSummary(_pmYear, _pmMonth);
+      if (rows.length) {
+        pactHtml = '<div class="print-sec"><div class="print-sec-title">Pactos/CxP (planes semanales)</div><table class="print-table"><thead><tr><th>Semana</th><th>Planificado</th><th>Confirmado</th><th>En plan</th></tr></thead><tbody>' +
+          rows.map(r => '<tr><td>' + esc(r.semana_inicio) + ' → ' + esc(r.semana_fin) + '</td><td style="text-align:right;">' + fmt(r.planificado) + '</td><td style="text-align:right;">' + fmt(r.pagado) + '</td><td style="text-align:right;">' + fmt(r.programado) + '</td></tr>').join('') +
+          '</tbody></table></div>';
+      }
+    }
+  } catch (e) {}
+  const weekBlocks = weeks.map(w => {
+    const n = w.totalIn - w.totalOut;
+    const flag = n < 0 ? ' 🔴 sobrecarga' : '';
+    return '<div class="print-sec"><div class="print-sec-title">' + esc(w.label) + ' · ' + esc(w.dates) + flag + '</div>' +
+      '<div style="font-size:11px;margin-bottom:6px;">Entradas ' + fmt(w.totalIn) + ' · Compromisos ' + fmt(w.totalOut) + ' · Neto ' + fmt(n) + '</div>' +
+      '<table class="print-table"><thead><tr><th></th><th>Ítem</th><th>Monto</th></tr></thead><tbody>' +
+      (w.income || []).map(i => '<tr><td>💰</td><td>' + esc(i.name) + (i.mode === 'override' ? ' (manual)' : '') + '</td><td style="text-align:right;">' + fmt(i.amount) + '</td></tr>').join('') +
+      (w.expense || []).map(i => '<tr><td>📤</td><td>' + esc(i.name) + (i.mode === 'override' ? ' (manual)' : '') + '</td><td style="text-align:right;">' + fmt(i.amount) + '</td></tr>').join('') +
+      '</tbody></table></div>';
+  }).join('');
+  const html = '<div class="print-page"><div class="print-header"><div class="print-title">' + esc(title) + '</div>' +
+    '<div class="print-sub">Aquí Jaime · sin Gestión/Sebastián · ' + new Date().toLocaleString('es-CL') + '</div></div>' +
+    '<div class="print-sec"><div class="print-sec-title">Resumen periodo</div>' +
+    '<p>Entradas <b>' + fmt(sumIn) + '</b> · Compromisos <b>' + fmt(sumOut) + '</b> · Neto <b>' + fmt(net) + '</b></p></div>' +
+    weekBlocks + pactHtml + '</div>';
+  const area = document.getElementById('pdf-print-area');
+  if (!area) { notify('⚠ Sin área de impresión'); return; }
+  area.innerHTML = html;
+  area.style.display = 'block';
+  setTimeout(function() {
+    window.print();
+    setTimeout(function() {
+      area.style.display = 'none';
+      area.innerHTML = '';
+    }, 800);
+  }, 200);
+  notify('🖨 PDF plan mensual → imprimir');
 }
 
 // ============================================================
@@ -8887,39 +9177,45 @@ function calDayInfo(dateOrStr) {
 }
 
 function renderWeeks() {
+  pmEnsureState();
   const weeks = calcWeeks();
-  const maxOut = Math.max(...weeks.map(w=>w.totalOut), 1);
-  const maxIn  = Math.max(...weeks.map(w=>w.totalIn),  1);
+  const maxOut = Math.max(...weeks.map(w => w.totalOut), 1);
 
-  // Plan mensual v1 — banner compromisos vs entradas + Pactos
+  const lbl = document.getElementById('pm-period-label');
+  if (lbl) {
+    lbl.textContent = _pmCustomRange
+      ? (_pmCustomRange.start + ' → ' + _pmCustomRange.end)
+      : ((CAL_MONTHS_ES[_pmMonth] || '') + ' ' + _pmYear);
+  }
+
   try {
-    const sumIn = weeks.reduce((s,w)=>s+w.totalIn,0);
-    const sumOut = weeks.reduce((s,w)=>s+w.totalOut,0);
+    const sumIn = weeks.reduce((s, w) => s + w.totalIn, 0);
+    const sumOut = weeks.reduce((s, w) => s + w.totalOut, 0);
     const net = sumIn - sumOut;
+    const overloaded = weeks.filter(w => w.totalOut > w.totalIn).length;
     const sumElBanner = document.getElementById('pm-month-summary');
     if (sumElBanner) {
-      sumElBanner.innerHTML = 'Entradas (ingresos): <b>' + fmt(sumIn) + '</b> · Compromisos fijos (sin Sebastián): <b>' + fmt(sumOut) +
-        '</b> · Resultado proyectado: <b style="color:' + (net>=0?'#059669':'#be123c') + '">' + fmt(net) + '</b>. ' +
-        'Pagos a proveedores se arman en <b>Facturas / Pactos → Plan semana</b>.';
+      sumElBanner.innerHTML = 'Entradas: <b>' + fmt(sumIn) + '</b> · Compromisos (sin Sebastián): <b>' + fmt(sumOut) +
+        '</b> · Neto: <b style="color:' + (net >= 0 ? '#059669' : '#be123c') + '">' + fmt(net) + '</b>' +
+        (overloaded ? ' · <span style="color:#be123c;font-weight:700;">' + overloaded + ' tramo(s) en rojo</span>' : ' · sin sobrecarga') +
+        '. Proveedores: <b>Facturas / Pactos → Plan semana</b>.';
     }
     const pactBox = document.getElementById('pm-pactos-link');
     if (pactBox && typeof pactosCxpMonthPlanSummary === 'function') {
-      const now = new Date();
-      const rows = pactosCxpMonthPlanSummary(now.getFullYear(), now.getMonth());
+      const rows = !_pmCustomRange ? pactosCxpMonthPlanSummary(_pmYear, _pmMonth) : [];
       if (rows.length) {
-        const pPlan = rows.reduce((s,r)=>s+r.planificado,0);
-        const pPaid = rows.reduce((s,r)=>s+r.pagado,0);
-        pactBox.innerHTML = 'Pactos/CxP este mes: ' + rows.length + ' semana(s) con plan · planificado ' + fmt(pPlan) +
+        const pPlan = rows.reduce((s, r) => s + r.planificado, 0);
+        const pPaid = rows.reduce((s, r) => s + r.pagado, 0);
+        pactBox.innerHTML = 'Pactos/CxP en el mes: ' + rows.length + ' semana(s) · planificado ' + fmt(pPlan) +
           ' · confirmado ' + fmt(pPaid) +
           ' · <button type="button" class="pcx-link-btn" onclick="showTab(\'pactos\')">Abrir plan semanal Pactos →</button>';
       } else {
-        pactBox.innerHTML = 'Aún no hay planes Pactos/CxP guardados este mes. ' +
+        pactBox.innerHTML = (_pmCustomRange ? 'En rango custom, abrí Pactos por semana. ' : 'Aún no hay planes Pactos/CxP este mes. ') +
           '<button type="button" class="pcx-link-btn" onclick="showTab(\'pactos\')">Armar plan en Facturas / Pactos →</button>';
       }
     }
   } catch (e) {}
 
-  // ── Summary bar de 4 cards ──
   const sumEl = document.getElementById('week-summary');
   if (sumEl) {
     sumEl.innerHTML = weeks.map(w => {
@@ -8929,7 +9225,7 @@ function renderWeeks() {
       return `<div class="week-sum-card" style="border-top:3px solid ${w.color}">
         <div class="week-sum-label">${w.label} · ${w.dates}</div>
         <div class="week-sum-val" style="color:${netColor}">${fmt(net)}</div>
-        <div class="week-sum-sub">Egresos: ${fmt(w.totalOut)}</div>
+        <div class="week-sum-sub">Egresos: ${fmt(w.totalOut)}${net < 0 ? ' · 🔴' : ''}</div>
         <div class="week-balance-bar" style="background:#f0f3f4;border-radius:3px;height:5px;overflow:hidden;margin-top:6px;">
           <div style="width:${barPct}%;height:100%;background:${w.color};border-radius:3px;"></div>
         </div>
@@ -8937,62 +9233,94 @@ function renderWeeks() {
     }).join('');
   }
 
-  // ── 4 tarjetas de semana ──
   const gridEl = document.getElementById('week-grid');
   if (!gridEl) return;
 
-  const modeIcon = m => m==='fixed'?'📌':m==='weekly'?'🔄':'⚖️';
+  const modeIcon = m => m === 'fixed' ? '📌' : m === 'weekly' ? '🔄' : m === 'override' ? '✋' : '⚖️';
+  const itemRow = (i, wi, side) => {
+    const canMove = i.key && String(i.key).indexOf('@') < 0;
+    const lockBtn = canMove
+      ? `<button type="button" class="pm-mini" onclick="pmToggleLock('${esc(i.key)}')" title="Candado">${i.locked ? '🔒' : '🔓'}</button>`
+      : '';
+    const moveBtns = canMove
+      ? `<button type="button" class="pm-mini" onclick="pmMoveItem('${esc(i.key)}',${wi},-1)" ${wi === 0 ? 'disabled' : ''}>←</button>` +
+        `<button type="button" class="pm-mini" onclick="pmMoveItem('${esc(i.key)}',${wi},1)" ${wi >= weeks.length - 1 ? 'disabled' : ''}>→</button>`
+      : '';
+    const amtClick = canMove
+      ? `onclick="pmEditItemAmount('${esc(i.key)}','${esc(i.name)}',${Number(i.amount) || 0})" style="cursor:pointer;color:${side === 'income' ? 'var(--success)' : 'var(--danger)'}"`
+      : `style="color:${side === 'income' ? 'var(--success)' : 'var(--danger)'}"`;
+    return `<div class="week-item${i.mode === 'weekly' ? ' is-weekly' : ''}${i.mode === 'override' ? ' is-override' : ''}">
+      <span class="week-item-pin">${modeIcon(i.mode)}</span>
+      <span class="week-item-name">${esc(i.name)}${i.day ? ` <em style="font-size:10px;color:var(--text-faint)">(día ${i.day})</em>` : ''}${i.mode === 'override' ? ' <em style="font-size:10px;color:#7c3aed;">manual</em>' : ''}</span>
+      <span class="week-item-amt" ${amtClick}>${fmt(i.amount)}</span>
+      <span class="pm-item-actions">${lockBtn}${moveBtns}</span>
+    </div>`;
+  };
 
-  gridEl.innerHTML = weeks.map((w,wi) => {
+  let pactRowsByWeek = {};
+  try {
+    if (typeof pactosCxpMonthPlanSummary === 'function' && !_pmCustomRange) {
+      const rows = pactosCxpMonthPlanSummary(_pmYear, _pmMonth);
+      rows.forEach(r => {
+        const d = typeof pactosCxpParseDate === 'function' ? pactosCxpParseDate(r.semana_inicio) : null;
+        if (!d) return;
+        const wi = pmBucketIndexForDate(d, weeks);
+        if (wi < 0) return;
+        if (!pactRowsByWeek[wi]) pactRowsByWeek[wi] = [];
+        pactRowsByWeek[wi].push(r);
+      });
+    }
+  } catch (e) {}
+
+  gridEl.innerHTML = weeks.map((w, wi) => {
     const net = w.totalIn - w.totalOut;
     const netColor = net >= 0 ? 'var(--success)' : 'var(--danger)';
-    const barPct = w.totalIn > 0 ? Math.min(w.totalOut/w.totalIn*100,100).toFixed(1) : '100';
-    // Mark the most expensive week
-    const maxOut = Math.max(...weeks.map(x=>x.totalOut));
-    const isCritical = w.totalOut === maxOut && maxOut > 0;
-
-    const modeIcon = m => m==='fixed'?'📌':m==='weekly'?'🔄':'⚖️';
+    const barPct = w.totalIn > 0 ? Math.min(w.totalOut / w.totalIn * 100, 100).toFixed(1) : '100';
+    const maxOutW = Math.max(...weeks.map(x => x.totalOut));
+    const isCritical = w.totalOut === maxOutW && maxOutW > 0;
+    const overloaded = net < 0;
 
     const incRows = w.income.length
-      ? w.income.map(i => `<div class="week-item${i.mode==='weekly'?' is-weekly':''}">
-          <span class="week-item-pin">${modeIcon(i.mode)}</span>
-          <span class="week-item-name">${esc(i.name)}${i.day?` <em style="font-size:10px;color:var(--text-faint)">(día ${i.day})</em>`:''}</span>
-          <span class="week-item-amt" style="color:var(--success)">${fmt(i.amount)}</span>
-        </div>`).join('')
+      ? w.income.map(i => itemRow(i, wi, 'income')).join('')
       : `<div class="week-empty">Sin ingresos</div>`;
-
     const expRows = w.expense.length
-      ? w.expense.map(i => `<div class="week-item${i.mode==='weekly'?' is-weekly':''}">
-          <span class="week-item-pin">${modeIcon(i.mode)}</span>
-          <span class="week-item-name">${esc(i.name)}${i.day?` <em style="font-size:10px;color:var(--text-faint)">(día ${i.day})</em>`:''}</span>
-          <span class="week-item-amt" style="color:var(--danger)">${fmt(i.amount)}</span>
-        </div>`).join('')
+      ? w.expense.map(i => itemRow(i, wi, 'expense')).join('')
       : `<div class="week-empty">Sin egresos</div>`;
 
+    const pactBits = (pactRowsByWeek[wi] || []);
+    const pactBlock = pactBits.length
+      ? `<div class="pm-week-pactos" style="margin-top:8px;padding:8px;border-radius:8px;background:rgba(15,118,110,.06);font-size:11px;">
+          <b>Pactos semana</b> · plan ${fmt(pactBits.reduce((s, r) => s + r.planificado, 0))} · conf. ${fmt(pactBits.reduce((s, r) => s + r.pagado, 0))}
+          <button type="button" class="pcx-link-btn" onclick="showTab('pactos')">Ver →</button>
+        </div>`
+      : `<div class="pm-week-pactos" style="margin-top:8px;font-size:10px;color:var(--text-faint);">Sin plan Pactos en este tramo · <button type="button" class="pcx-link-btn" onclick="showTab('pactos')">Abrir Pactos</button></div>`;
+
     const critBadge = isCritical ? `<span style="font-size:10px;background:rgba(255,255,255,0.25);color:white;padding:2px 7px;border-radius:4px;font-weight:700;margin-left:6px;">🔥 Más cargada</span>` : '';
-    const cardBorder = isCritical ? 'border:2px solid var(--danger);' : '';
+    const overBadge = overloaded ? `<span style="font-size:10px;background:rgba(255,255,255,0.25);color:white;padding:2px 7px;border-radius:4px;font-weight:700;margin-left:6px;">🔴 Sobrecarga</span>` : '';
+    const cardBorder = isCritical || overloaded ? 'border:2px solid var(--danger);' : '';
 
     return `<div class="week-card" style="${cardBorder}">
-      <div class="week-head" style="background:${isCritical?'var(--danger)':w.color}">
-        <span class="week-head-title">${w.label}${critBadge}</span>
+      <div class="week-head" style="background:${isCritical || overloaded ? 'var(--danger)' : w.color}">
+        <span class="week-head-title">${w.label}${critBadge}${overBadge}</span>
         <span class="week-head-dates">${w.dates}</span>
       </div>
       <div class="week-body">
-        <div class="week-sec-label income">💰 Ingresos · ${fmt(w.totalIn)}</div>
+        <div class="week-sec-label income">💰 Entradas · ${fmt(w.totalIn)}</div>
         ${incRows}
-        <div class="week-sec-label expense" style="margin-top:10px">📤 Egresos fijos · ${fmt(w.totalOut)}</div>
+        <div class="week-sec-label expense" style="margin-top:10px">📤 Compromisos · ${fmt(w.totalOut)}</div>
         ${expRows}
+        ${pactBlock}
       </div>
       <div class="week-foot">
         <div class="week-net">
-          <span class="week-net-label">Resultado semana</span>
+          <span class="week-net-label">Resultado tramo</span>
           <span class="week-net-val" style="color:${netColor}">${fmt(net)}</span>
         </div>
         <div class="week-bar-track">
           <div class="week-bar-fill" style="width:${barPct}%;background:${netColor}"></div>
         </div>
       </div>
-      ${psemRenderPanel(wi+1, w.totalOut)}
+      ${psemRenderPanel(wi + 1, w.totalOut)}
     </div>`;
   }).join('');
 }
@@ -15272,6 +15600,7 @@ function _postLoadSetup() {
   if (!state.propinas)                  state.propinas                  = [];
   if (!state.mercaderiaSemanasSimple)   state.mercaderiaSemanasSimple   = [];
   if (!state.pagosSemanales)            state.pagosSemanales            = {};
+  if (!state.planMensual)               state.planMensual               = { overrides: {}, locks: {}, amountOverrides: {} };
   if (!state.sacCargas)                 state.sacCargas                 = {};
   if (!state.sacIngresos)               state.sacIngresos               = {};
   if (!state.sacCierresHistorial)       state.sacCierresHistorial       = [];
@@ -26416,7 +26745,7 @@ function refreshMobileDash() {
 
 function psemInit() {
   if (!state.pagosSemanales) state.pagosSemanales = {};
-  for (let w=1;w<=4;w++) {
+  for (let w = 1; w <= 12; w++) {
     if (!state.pagosSemanales[w]) state.pagosSemanales[w] = [];
   }
 }
@@ -26596,8 +26925,8 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.12.1"></script>
-<script src="js/pactos-cxp.js?v=2026.12.12.1"></script>
+<script src="js/sac.js?v=2026.12.12.2"></script>
+<script src="js/pactos-cxp.js?v=2026.12.12.2"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
@@ -26962,7 +27291,7 @@ function splitStateForCloudParts(st, opts) {
   const PART_DEF = [
     { id: 'pInv', keys: ['inventario', 'preciosProveedor', 'semanaActiva', 'semanasHistorial', 'catInventario', 'unidadesInventario', 'movimientos', 'movimientosAudit', 'movimientosArchivo', 'invFamilias', 'invBodegaN3Applied', 'inventorySnapshotId', 'inventorySnapshotDate', 'inventorySnapshotSource'] },
     { id: 'pSem', keys: ['sacCargas', 'sacBorrados', 'sacIngresos', 'sacCierresHistorial', 'sacPeriodoTrabajo', 'sacSemanaTrabajo', 'sacFinanciamientoRegistro', 'sacEfectivo', 'sacCajaChica', 'sacCajaChicaNota', 'sacReservaSaldo', 'sacReservaMovs', 'sacMerc', 'pagosSemanales', 'vsData', 'vsExtraData', 'facSemana', 'facSemHoySel', 'facSemHoyMeta', 'facSemHistorialPagos', 'mercaderiaSemanasSimple'] },
-    { id: 'pMisc', keys: ['propinas', 'informesDiarios', 'sebasFinanzas', 'creditos', 'pactosCxp'] }
+    { id: 'pMisc', keys: ['propinas', 'informesDiarios', 'sebasFinanzas', 'creditos', 'pactosCxp', 'planMensual'] }
   ];
   // Seguridad: por defecto todas las particiones; includePartIds filtra (admin siempre
   // fuerza hermanos vía saveToCloud — Apps Script borra las omitidas del payload).
@@ -27075,7 +27404,7 @@ function cerebrusPartitionDefs_() {
   return [
     { id: 'pInv', keys: cerebrusInvKeys_() },
     { id: 'pSem', keys: ['sacCargas', 'sacBorrados', 'sacIngresos', 'sacCierresHistorial', 'sacPeriodoTrabajo', 'sacSemanaTrabajo', 'sacFinanciamientoRegistro', 'sacEfectivo', 'sacCajaChica', 'sacCajaChicaNota', 'sacReservaSaldo', 'sacReservaMovs', 'sacMerc', 'pagosSemanales', 'vsData', 'vsExtraData', 'facSemana', 'facSemHoySel', 'facSemHoyMeta', 'facSemHistorialPagos', 'mercaderiaSemanasSimple'] },
-    { id: 'pMisc', keys: ['propinas', 'informesDiarios', 'sebasFinanzas', 'creditos', 'pactosCxp'] }
+    { id: 'pMisc', keys: ['propinas', 'informesDiarios', 'sebasFinanzas', 'creditos', 'pactosCxp', 'planMensual'] }
   ];
 }
 

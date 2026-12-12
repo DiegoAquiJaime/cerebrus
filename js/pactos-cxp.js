@@ -303,10 +303,232 @@ function pactosCxpRemovePlanLine(lineId) {
   var L = plan.lineas.find(function(x) { return x.id === lineId; });
   if (!L) return;
   if (L.status && L.status.indexOf('confirmado_') === 0 && L.status !== 'confirmado_no_pagado') {
-    if (!confirm('Esta línea ya fue confirmada con pago. ¿Eliminarla del plan? (no revierte saldos)')) return;
+    if (!confirm('Esta línea ya fue confirmada con pago. ¿Eliminarla del plan? (no revierte saldos — preferí «Deshacer conf.»)')) return;
   }
   plan.lineas = plan.lineas.filter(function(x) { return x.id !== lineId; });
   pactosCxpTouch('Línea quitada del plan');
+  pactosCxpRender();
+}
+
+function pactosCxpFindPlanLine(lineId) {
+  var plan = pactosCxpGetOrCreatePlan(_pcxWeekStart);
+  return { plan: plan, line: (plan.lineas || []).find(function(x) { return x.id === lineId; }) || null };
+}
+
+/** Editar monto planificado / concepto / nota (antes de confirmar, o si quedó no pagado). */
+function pactosCxpEditPlanLine(lineId) {
+  var hit = pactosCxpFindPlanLine(lineId);
+  var L = hit.line;
+  if (!L) return;
+  if (L.status === 'confirmado_pagado' || L.status === 'confirmado_parcial') {
+    if (typeof notify === 'function') notify('⚠ Línea confirmada con pago: usá «Ajustar pagado» o «Deshacer conf.»');
+    return;
+  }
+  pactosCxpModalOpen('Editar línea del plan',
+    '<label class="pcx-field">Concepto<input id="pcx-e-concepto" value="' + esc(L.concepto || '') + '"></label>' +
+    '<label class="pcx-field">Monto planificado (CLP)<input id="pcx-e-mp" inputmode="numeric" value="' + esc(String(L.monto_planificado || 0)) + '"></label>' +
+    '<label class="pcx-field">Nota<input id="pcx-e-nota" value="' + esc(L.nota || '') + '"></label>',
+    function() {
+      var concepto = String((document.getElementById('pcx-e-concepto') || {}).value || '').trim();
+      var mp = pactosCxpMoneyInput((document.getElementById('pcx-e-mp') || {}).value);
+      var nota = String((document.getElementById('pcx-e-nota') || {}).value || '').trim();
+      if (mp <= 0) { notify('⚠ Monto inválido'); return false; }
+      L.concepto = concepto || L.concepto;
+      L.monto_planificado = mp;
+      L.nota = nota;
+      if (L.status === 'confirmado_no_pagado' || L.status === 'reprogramado') L.status = 'programado';
+      pactosCxpTouch('✓ Línea del plan actualizada');
+      pactosCxpRender();
+      return true;
+    });
+}
+
+/** Mover línea a otra semana (lun–dom). Si estaba confirmada con pago, pide deshacer primero. */
+function pactosCxpReprogramLine(lineId) {
+  var hit = pactosCxpFindPlanLine(lineId);
+  var L = hit.line;
+  var fromPlan = hit.plan;
+  if (!L) return;
+  if (L.status === 'confirmado_pagado' || L.status === 'confirmado_parcial') {
+    if (!confirm('Esta línea ya tiene pago confirmado. ¿Deshacer confirmación (revierte saldos) y reprogramar?')) return;
+    if (!pactosCxpUndoConfirmLine(lineId, true)) return;
+    hit = pactosCxpFindPlanLine(lineId);
+    L = hit.line;
+    fromPlan = hit.plan;
+    if (!L) return;
+  }
+  var sug = pactosCxpMondayOf(new Date(pactosCxpParseDate(_pcxWeekStart).getTime() + 7 * 86400000));
+  var raw = prompt('Lunes destino (DD/MM/AAAA) para reprogramar esta línea:', sug);
+  if (raw === null) return;
+  var destMon = String(raw || '').trim();
+  var dObj = pactosCxpParseDate(destMon);
+  if (!dObj) { notify('⚠ Fecha inválida'); return; }
+  destMon = pactosCxpMondayOf(dObj);
+  if (destMon === _pcxWeekStart) { notify('Ya está en esa semana'); return; }
+  var dest = pactosCxpGetOrCreatePlan(destMon);
+  fromPlan.lineas = fromPlan.lineas.filter(function(x) { return x.id !== lineId; });
+  L.status = 'programado';
+  L.monto_pagado = 0;
+  L.reprogramado_desde = _pcxWeekStart;
+  L.nota = (L.nota ? L.nota + ' · ' : '') + 'Reprog. desde ' + _pcxWeekStart;
+  dest.lineas.push(L);
+  pactosCxpTouch('✓ Línea reprogramada → ' + destMon);
+  pactosCxpRender();
+}
+
+function pactosCxpReverseRebate(line, monto) {
+  var paid = Number(monto) || 0;
+  if (paid <= 0) return;
+  if (line.cuota_id) {
+    var c = pactosCxpFindCuota(line.cuota_id);
+    if (c) {
+      var sal = pactosCxpCuotaSaldo(c);
+      c.saldo_cuota = sal + paid;
+      c.estado = c.saldo_cuota >= (Number(c.importe) || c.saldo_cuota) ? 'pendiente' : 'parcial';
+      var pac = pactosCxpFindPacto(c.pacto_id);
+      if (pac && pac.saldo_calculado != null) {
+        pac.saldo_calculado = (Number(pac.saldo_calculado) || 0) + paid;
+        if (pac.saldo_calculado > 0) { pac.saldo_estado = 'referencia'; pac.estado = pac.estado === 'saldado' ? 'vigente' : pac.estado; }
+      }
+    }
+  }
+  if (line.factura_id) {
+    var f = pactosCxpFindFac(line.factura_id);
+    if (f) {
+      f.saldo = (Number(f.saldo) || 0) + paid;
+      f.estado = f.saldo >= (Number(f.importe) || f.saldo) ? 'no_pagada' : 'parcial';
+      if (f.estado_lisa === 'Pagada') f.estado_lisa = '';
+    }
+  }
+  if (line.pacto_id && !line.cuota_id) {
+    var p = pactosCxpFindPacto(line.pacto_id);
+    if (p && p.saldo_calculado != null) {
+      p.saldo_calculado = (Number(p.saldo_calculado) || 0) + paid;
+      if (p.saldo_calculado > 0) { p.saldo_estado = 'referencia'; if (p.estado === 'saldado') p.estado = 'vigente'; }
+    }
+  }
+}
+
+/**
+ * Deshace confirmación con pago: anula Pago/Aplicación ligados a la línea,
+ * revierte saldos y deja la línea en programado. silent=true omite confirm UI.
+ * @returns {boolean}
+ */
+function pactosCxpUndoConfirmLine(lineId, silent) {
+  var hit = pactosCxpFindPlanLine(lineId);
+  var L = hit.line;
+  var plan = hit.plan;
+  if (!L) return false;
+  if (L.status !== 'confirmado_pagado' && L.status !== 'confirmado_parcial') {
+    if (L.status === 'confirmado_no_pagado') {
+      L.status = 'programado';
+      L.monto_pagado = 0;
+      if (!silent) pactosCxpTouch('↩ Volvió a programado');
+      pactosCxpRender();
+      return true;
+    }
+    if (!silent && typeof notify === 'function') notify('Nada que deshacer en esta línea');
+    return false;
+  }
+  var paid = Number(L.monto_pagado) || 0;
+  if (!silent && !confirm('¿Deshacer confirmación de ' + (typeof fmt === 'function' ? fmt(paid) : paid) + '?\n\nSe anula el pago operativo (≠ voucher bancario) y se restauran saldos de cuota/factura/pacto.')) {
+    return false;
+  }
+  var d = pactosCxpD();
+  var fuente = 'plan_semanal:' + plan.id;
+  var pagosToVoid = (d.pagos || []).filter(function(pg) {
+    return pg.fuente === fuente && pg.proveedor_id === L.proveedor_id &&
+      Math.abs((Number(pg.monto) || 0) - paid) < 1 &&
+      pg.evidencia === 'confirmacion_diego' && !pg.anulado &&
+      (!L._pago_id || pg.id === L._pago_id);
+  });
+  if (L._pago_id) {
+    var byId = (d.pagos || []).find(function(pg) { return pg.id === L._pago_id; });
+    if (byId && pagosToVoid.indexOf(byId) < 0) pagosToVoid = [byId];
+  }
+  if (!pagosToVoid.length && paid > 0) {
+    // Fallback: último pago no anulado del mismo proveedor/monto en este plan
+    pagosToVoid = (d.pagos || []).filter(function(pg) {
+      return !pg.anulado && pg.fuente === fuente && pg.proveedor_id === L.proveedor_id &&
+        Math.abs((Number(pg.monto) || 0) - paid) < 1;
+    }).slice(-1);
+  }
+  pagosToVoid.forEach(function(pg) {
+    pg.anulado = true;
+    pg.anulado_en = pactosCxpFmtDate(pactosCxpTodayCL());
+    pg.nota = (pg.nota ? pg.nota + ' · ' : '') + 'ANULADO (deshacer conf. plan)';
+    (d.aplicaciones || []).forEach(function(a) {
+      if (a.pago_id === pg.id) {
+        a.anulado = true;
+        a.estado_aplicacion = 'anulado';
+      }
+    });
+  });
+  pactosCxpReverseRebate(L, paid);
+  L.monto_pagado = 0;
+  L.status = 'programado';
+  L._pago_id = '';
+  L.nota = (L.nota ? L.nota + ' · ' : '') + 'Conf. deshecha ' + pactosCxpFmtDate(pactosCxpTodayCL());
+  if (!silent) pactosCxpTouch('↩ Confirmación deshecha · saldos restaurados');
+  pactosCxpRender();
+  return true;
+}
+
+/** Corrige monto pagado tras confirmación (delta = nuevo − actual). */
+function pactosCxpAdjustConfirmPaid(lineId) {
+  var hit = pactosCxpFindPlanLine(lineId);
+  var L = hit.line;
+  var plan = hit.plan;
+  if (!L) return;
+  if (L.status !== 'confirmado_pagado' && L.status !== 'confirmado_parcial') {
+    notify('⚠ Solo líneas ya confirmadas con pago');
+    return;
+  }
+  var planned = Number(L.monto_planificado) || 0;
+  var cur = Number(L.monto_pagado) || 0;
+  var raw = prompt('Nuevo monto pagado (CLP). Planificado: ' + (typeof fmt === 'function' ? fmt(planned) : planned) + ' · Actual: ' + (typeof fmt === 'function' ? fmt(cur) : cur), String(cur));
+  if (raw === null) return;
+  var next = pactosCxpMoneyInput(raw);
+  if (next < 0) { notify('⚠ Monto inválido'); return; }
+  if (next === 0) {
+    pactosCxpUndoConfirmLine(lineId, false);
+    return;
+  }
+  var delta = next - cur;
+  if (delta === 0) return;
+  if (delta < 0) {
+    pactosCxpReverseRebate(L, -delta);
+  } else {
+    pactosCxpRebateBalances(L, delta);
+  }
+  var d = pactosCxpD();
+  var pagoId = pactosCxpUid('PAG');
+  d.pagos.push({
+    id: pagoId,
+    proveedor_id: L.proveedor_id,
+    fecha_bancaria: '',
+    fecha_confirmacion: pactosCxpFmtDate(pactosCxpTodayCL()),
+    monto: Math.abs(delta),
+    medio: '',
+    comprobante: '',
+    fuente: 'plan_semanal:' + plan.id,
+    evidencia: 'confirmacion_diego',
+    nota: (delta < 0 ? 'Ajuste − ' : 'Ajuste + ') + (L.concepto || '') + ' · línea ' + L.id,
+    ajuste_delta: delta
+  });
+  d.aplicaciones.push({
+    id: pactosCxpUid('APL'),
+    pago_id: pagoId,
+    cuota_id: L.cuota_id || '',
+    factura_id: L.factura_id || '',
+    monto_aplicado: Math.abs(delta),
+    nota: 'Ajuste plan ' + plan.semana_inicio + (delta < 0 ? ' (reversa)' : ''),
+    estado_aplicacion: delta < 0 ? 'ajuste_reversa' : (L.cuota_id ? 'aplicado_a_cuota' : (L.factura_id ? 'aplicado_a_factura' : 'aplicado_a_monto'))
+  });
+  L.monto_pagado = next;
+  L.status = next < planned ? 'confirmado_parcial' : 'confirmado_pagado';
+  L._pago_id = pagoId;
+  pactosCxpTouch('✓ Pagado ajustado a ' + (typeof fmt === 'function' ? fmt(next) : next));
   pactosCxpRender();
 }
 
@@ -413,6 +635,7 @@ function pactosCxpConfirmLine(lineId, mode) {
 
   pactosCxpRebateBalances(line, paid);
   line.monto_pagado = paid;
+  line._pago_id = pagoId;
   line.status = (mode === 'parcial' || paid < planned) ? 'confirmado_parcial' : 'confirmado_pagado';
   pactosCxpTouch('✓ Confirmado · pago ' + (typeof fmt === 'function' ? fmt(paid) : paid) + ' · saldos rebajados');
   pactosCxpRender();
@@ -523,23 +746,38 @@ function pactosCxpRenderSemana() {
       var prov = pm[L.proveedor_id];
       var nom = (prov && prov.alias) || L.proveedor_id || '—';
       var stClass = 'pcx-st-' + (L.status || 'programado');
-      var canConfirm = L.status === 'programado' || !L.status;
-      var actions = canConfirm
-        ? '<div class="pcx-line-actions">' +
+      var canConfirm = L.status === 'programado' || !L.status || L.status === 'reprogramado';
+      var isPaidConf = L.status === 'confirmado_pagado' || L.status === 'confirmado_parcial';
+      var actions;
+      if (canConfirm) {
+        actions = '<div class="pcx-line-actions">' +
           '<button type="button" class="pcx-tap ok" onclick="pactosCxpConfirmLine(\'' + esc(L.id) + '\',\'pagado\')">✓ Pagado</button>' +
           '<button type="button" class="pcx-tap warn" onclick="pactosCxpConfirmLine(\'' + esc(L.id) + '\',\'parcial\')">◐ Parcial</button>' +
           '<button type="button" class="pcx-tap mute" onclick="pactosCxpConfirmLine(\'' + esc(L.id) + '\',\'no_pagado\')">✕ No</button>' +
+          '<button type="button" class="pcx-tap" onclick="pactosCxpEditPlanLine(\'' + esc(L.id) + '\')">✎ Editar</button>' +
+          '<button type="button" class="pcx-tap" onclick="pactosCxpReprogramLine(\'' + esc(L.id) + '\')">↗ Otra sem.</button>' +
           '<button type="button" class="pcx-tap danger" onclick="pactosCxpRemovePlanLine(\'' + esc(L.id) + '\')">🗑</button>' +
-          '</div>'
-        : '<div class="pcx-line-actions"><span class="pcx-badge ' + stClass + '">' + esc(pactosCxpLineStatusLabel(L.status)) +
+          '</div>';
+      } else if (isPaidConf) {
+        actions = '<div class="pcx-line-actions"><span class="pcx-badge ' + stClass + '">' + esc(pactosCxpLineStatusLabel(L.status)) +
           (L.monto_pagado ? ' · ' + fmt(L.monto_pagado) : '') + '</span>' +
-          '<button type="button" class="pcx-tap mute" onclick="pactosCxpRemovePlanLine(\'' + esc(L.id) + '\')">Quitar</button></div>';
+          '<button type="button" class="pcx-tap warn" onclick="pactosCxpAdjustConfirmPaid(\'' + esc(L.id) + '\')">◐ Ajustar pagado</button>' +
+          '<button type="button" class="pcx-tap mute" onclick="pactosCxpUndoConfirmLine(\'' + esc(L.id) + '\')">↩ Deshacer conf.</button>' +
+          '<button type="button" class="pcx-tap" onclick="pactosCxpReprogramLine(\'' + esc(L.id) + '\')">↗ Otra sem.</button>' +
+          '</div>';
+      } else {
+        actions = '<div class="pcx-line-actions"><span class="pcx-badge ' + stClass + '">' + esc(pactosCxpLineStatusLabel(L.status)) + '</span>' +
+          '<button type="button" class="pcx-tap" onclick="pactosCxpEditPlanLine(\'' + esc(L.id) + '\')">✎ Editar</button>' +
+          '<button type="button" class="pcx-tap" onclick="pactosCxpReprogramLine(\'' + esc(L.id) + '\')">↗ Otra sem.</button>' +
+          '<button type="button" class="pcx-tap mute" onclick="pactosCxpUndoConfirmLine(\'' + esc(L.id) + '\')">↩ A plan</button>' +
+          '<button type="button" class="pcx-tap danger" onclick="pactosCxpRemovePlanLine(\'' + esc(L.id) + '\')">Quitar</button></div>';
+      }
       var origenTag = L.origen === 'cuota' ? 'Cuota' : (L.origen === 'factura' ? 'Folio' : 'Monto');
       var clas = L.clasificacion === 'pactada' ? ' · pactado' : (L.clasificacion === 'corriente' ? ' · corriente' : '');
       return '<article class="pcx-line-card ' + stClass + '">' +
         '<div class="pcx-line-top"><span class="pcx-line-prov">' + esc(nom) + '</span>' +
-        '<span class="pcx-line-amt">' + fmt(L.monto_planificado) + '</span></div>' +
-        '<div class="pcx-line-sub">' + esc(origenTag + clas) + ' · ' + esc(L.concepto || '') + '</div>' +
+        '<span class="pcx-line-amt" onclick="pactosCxpEditPlanLine(\'' + esc(L.id) + '\')" title="Editar monto" style="cursor:pointer;">' + fmt(L.monto_planificado) + '</span></div>' +
+        '<div class="pcx-line-sub">' + esc(origenTag + clas) + ' · ' + esc(L.concepto || '') + (L.nota ? ' · ' + esc(L.nota) : '') + '</div>' +
         actions + '</article>';
     }).join('');
   }

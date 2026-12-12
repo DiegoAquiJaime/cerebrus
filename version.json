@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.12.1",
-  "notes": "Pactos/CxP CRUD + plan semanal (simulación→confirmación→rebaja) + PDF. Plan mensual v1 sin Sebastián. Ficha proveedor tablet."
+  "version": "2026.12.12.2",
+  "notes": "Pactos: editar/reprogramar/deshacer conf./ajustar pagado. SAC: editar manual tablet. Plan mensual: periodo, overrides, PDF, Pactos link."
 }
