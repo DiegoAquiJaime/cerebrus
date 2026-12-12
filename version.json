@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.11.3",
-  "notes": "pFac UI erradicado. Pactos/CxP: Facturas Lisa + pactos por proveedor + semilla a pMisc/nube. Hard-refresh / redeploy Pages si ves el módulo viejo."
+  "version": "2026.12.12.1",
+  "notes": "Pactos/CxP CRUD + plan semanal (simulación→confirmación→rebaja) + PDF. Plan mensual v1 sin Sebastián. Ficha proveedor tablet."
 }

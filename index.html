@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.11.3">
+<meta name="cerebrus-version" content="2026.12.12.1">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.11.3';
+  var bootVer = '2026.12.12.1';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -2849,7 +2849,7 @@ body.dark-mode .sac-period-bar-title{color:#ffedd5;}
 #creditos .mod-page-head .pi-page-kicker{color:#7c3aed;}
 #pactos .mod-page-head .pi-page-kicker{color:#0f766e;}
 #pactos .pcx-tab-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
-#pactos .pcx-tab{border:1px solid var(--border);background:var(--white);border-radius:8px;padding:8px 12px;font-size:11px;font-weight:600;color:var(--text-muted);cursor:pointer;font-family:inherit;}
+#pactos .pcx-tab{border:1px solid var(--border);background:var(--white);border-radius:10px;padding:10px 14px;font-size:12px;font-weight:600;color:var(--text-muted);cursor:pointer;font-family:inherit;min-height:44px;}
 #pactos .pcx-tab.active{background:linear-gradient(135deg,rgba(15,118,110,.14),rgba(15,118,110,.04));border-color:rgba(15,118,110,.35);color:#0f766e;}
 #pactos .pcx-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px;}
 #pactos .pcx-kpi{background:var(--white);border-radius:var(--radius-sm);padding:12px 14px;border-left:4px solid #0f766e;box-shadow:var(--shadow);}
@@ -2861,12 +2861,52 @@ body.dark-mode .sac-period-bar-title{color:#ffedd5;}
 #pactos .pcx-table{width:100%;border-collapse:collapse;font-size:11px;}
 #pactos .pcx-table th,#pactos .pcx-table td{padding:7px 6px;border-bottom:1px solid var(--border);text-align:left;}
 #pactos .pcx-table th{font-size:10px;color:var(--text-faint);background:#f8fafc;}
-#pactos .pcx-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;}
-#pactos .pcx-toolbar select,#pactos .pcx-toolbar button{font-size:11px;font-family:inherit;padding:6px 10px;border-radius:6px;border:1px solid var(--border);}
+#pactos .pcx-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;position:sticky;top:0;z-index:5;background:var(--bg,#f5f6f8);padding:8px 0;}
+#pactos .pcx-toolbar select,#pactos .pcx-toolbar button,#pactos .pcx-toolbar input{font-size:12px;font-family:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--border);min-height:44px;}
 #pactos .pcx-btn-primary{background:#0f766e;color:#fff;border-color:#0f766e;cursor:pointer;font-weight:600;}
 #pactos .pcx-table tr.pcx-row-click{cursor:pointer;}
 #pactos .pcx-table tr.pcx-row-click:hover{background:rgba(15,118,110,.06);}
-#pactos .pcx-link-btn{background:none;border:1px solid rgba(15,118,110,.35);color:#0f766e;border-radius:6px;padding:3px 8px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;}
+#pactos .pcx-link-btn{background:none;border:1px solid rgba(15,118,110,.35);color:#0f766e;border-radius:8px;padding:8px 12px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;min-height:40px;}
+#pactos .pcx-week-hero{background:linear-gradient(135deg,#0f766e,#134e4a);color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);}
+#pactos .pcx-week-hero .pcx-week-range{font-size:20px;font-weight:800;letter-spacing:.02em;}
+#pactos .pcx-week-hero .pcx-week-totals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+#pactos .pcx-week-hero .pcx-wt{background:rgba(255,255,255,.12);border-radius:10px;padding:10px;}
+#pactos .pcx-week-hero .pcx-wt span{display:block;font-size:10px;opacity:.85;text-transform:uppercase;font-weight:700;}
+#pactos .pcx-week-hero .pcx-wt strong{font-size:16px;}
+#pactos .pcx-plan-lines{display:flex;flex-direction:column;gap:10px;}
+#pactos .pcx-line-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);}
+#pactos .pcx-line-card.pcx-st-confirmado_pagado{border-left:4px solid #059669;}
+#pactos .pcx-line-card.pcx-st-confirmado_parcial{border-left:4px solid #d97706;}
+#pactos .pcx-line-card.pcx-st-confirmado_no_pagado{border-left:4px solid #94a3b8;}
+#pactos .pcx-line-card.pcx-st-programado{border-left:4px solid #0f766e;}
+#pactos .pcx-line-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;}
+#pactos .pcx-line-prov{font-weight:800;font-size:14px;color:#115e59;}
+#pactos .pcx-line-amt{font-weight:800;font-size:16px;}
+#pactos .pcx-line-sub{font-size:11px;color:#64748b;margin:4px 0 10px;}
+#pactos .pcx-line-actions{display:flex;flex-wrap:wrap;gap:8px;}
+#pactos .pcx-tap{border:1px solid var(--border);background:#fff;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;min-height:44px;}
+#pactos .pcx-tap.ok{background:#059669;color:#fff;border-color:#059669;}
+#pactos .pcx-tap.warn{background:#f59e0b;color:#111;border-color:#f59e0b;}
+#pactos .pcx-tap.mute{background:#f1f5f9;color:#475569;}
+#pactos .pcx-tap.danger{background:#fff1f2;color:#be123c;border-color:#fecdd3;}
+#pactos .pcx-empty{padding:18px;text-align:center;color:#64748b;font-size:12px;background:#f8fafc;border-radius:10px;}
+#pactos .pcx-badge{display:inline-block;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#ecfdf5;color:#065f46;}
+#pactos .pcx-pick-list{max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+#pactos .pcx-pick-item,#pcxEditModal .pcx-pick-item{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;text-align:left;border:1px solid var(--border);background:#fff;border-radius:10px;padding:12px;font-size:12px;cursor:pointer;font-family:inherit;}
+#pactos .pcx-pick-item strong,#pcxEditModal .pcx-pick-item strong{display:block;}
+#pcxEditModal .pcx-field{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;margin-bottom:10px;}
+#pcxEditModal .pcx-field input,#pcxEditModal .pcx-field select,#pcxEditModal .pcx-field textarea{font-size:14px;padding:10px;border-radius:8px;border:1px solid var(--border);font-family:inherit;min-height:44px;}
+#pactos .pcx-ficha-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+#pactos .pcx-ficha-meta{display:grid;gap:6px;font-size:12px;margin-bottom:12px;}
+#pactos .pcx-legacy{margin-top:16px;font-size:12px;}
+#pactos .pcx-legacy summary{cursor:pointer;font-weight:700;color:#0f766e;}
+#semanas .pm-banner{background:linear-gradient(135deg,#ecfdf5,#f0f9ff);border:1px solid #99f6e4;border-radius:12px;padding:14px 16px;margin-bottom:14px;}
+#semanas .pm-banner h3{margin:0 0 6px;font-size:14px;color:#0f766e;}
+#semanas .pm-banner p{margin:0;font-size:12px;color:#475569;line-height:1.45;}
+#semanas .pm-pactos-box{margin-top:10px;font-size:12px;}
+#sec-gestion.pcx-sebas-archived{opacity:.55;filter:grayscale(.3);}
+.nav-sec-gestion.pcx-sebas-archived{display:none!important;}
+.kpi-card.pcx-sebas-archived{display:none!important;}
 
 #detalle .mod-page-head .pi-page-kicker{color:#475569;}
 #semanas .mod-page-head .pi-page-kicker,#historial .mod-page-head .pi-page-kicker,#resumen .mod-page-head .pi-page-kicker{color:#5e5ce6;}
@@ -3867,7 +3907,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
   <div class="nav-item nav-sec-operacion" onclick="goto('sec-operacion')" role="button" tabindex="0" title="Operación"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><span class="nav-label">Operación</span></div>
   <div class="nav-item nav-sec-pasivos" onclick="goto('sec-pasivos')" role="button" tabindex="0" title="Pasivos"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M9 8h1"/><path d="M9 12h1"/><path d="M9 16h1"/><path d="M14 8h1"/><path d="M14 12h1"/><path d="M14 16h1"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/></svg></span><span class="nav-label">Pasivos</span></div>
   <div class="nav-item nav-sec-socias" onclick="goto('sec-socias')" role="button" tabindex="0" title="Socias"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.43.25L21 6"/><path d="m21 4-2.16 1.08"/><path d="m3 20 1.08-2.16"/><path d="m3 4 2.16 1.08"/><path d="M10 14a1 1 0 0 0-3 3"/></svg></span><span class="nav-label">Socias</span></div>
-  <div class="nav-item nav-sec-gestion" onclick="goto('sec-gestion')" role="button" tabindex="0" title="Gestión Sebas"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span><span class="nav-label">Gestión Sebas</span></div>
+  <div class="nav-item nav-sec-gestion pcx-sebas-archived" onclick="goto('sec-gestion')" role="button" tabindex="0" title="Archivado — salida Sebastián (histórico en Configuración)"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span><span class="nav-label">Gestión Sebas (arch.)</span></div>
   <button type="button" class="nav-collapse-btn" id="nav-collapse-btn" onclick="toggleNavCollapse()" aria-label="Ocultar menú" title="Ocultar nombres del menú"><span class="nav-collapse-ico">‹</span><span class="nav-label">Ocultar menú</span></button>
 </nav>
 
@@ -4233,11 +4273,11 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           <div class="kpi-sub" id="d-soc-pct">0%</div>
           <span class="kpi-goto">Ver detalle →</span>
         </div>
-        <div class="kpi-card" onclick="goto('sec-gestion')">
-          <div class="kpi-label">💼 Gestión Sebas</div>
+        <div class="kpi-card pcx-sebas-archived" onclick="goto('sec-gestion')" title="Archivado — no cuenta en plan mensual operativo">
+          <div class="kpi-label">💼 Gestión Sebas (arch.)</div>
           <div class="kpi-main" id="d-ges" style="font-size:18px;">$0</div>
           <div class="kpi-sub" id="d-ges-pct">0%</div>
-          <span class="kpi-goto">Ver detalle →</span>
+          <span class="kpi-goto">Histórico →</span>
         </div>
       </div>
 
@@ -4583,7 +4623,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
         <p class="pi-page-sub">Distribución semanal de cargas fijas y calendario del mes.</p>
       </div>
 <div class="week-intro">
-        <strong>📊 Proyección Mensual</strong> — Vista de referencia: cómo se distribuyen tus gastos fijos en las 4 semanas del mes según Configuración. Solo informativo — los pagos reales se gestionan en <b>⚡ Semana Actual</b>.
+        <strong>📊 Plan mensual (v1)</strong> — Compromisos fijos (Configuración) repartidos en semanas del mes, <b>sin Gestión/Sebastián</b>. Entradas = ingresos del mismo mes. Pactos/CxP se enlazan abajo.
         <br><br>
         <div class="week-legend">
           <span>📌 Día fijo asignado</span>
@@ -4592,6 +4632,11 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           <span style="color:#991b1b;">🔴 Feriado</span>
           <span style="color:#c2410c;">🟠 Fecha especial</span>
         </div>
+      </div>
+      <div class="pm-banner" id="pm-month-banner">
+        <h3>Compromisos vs entradas (mes operativo)</h3>
+        <p id="pm-month-summary">Calculando…</p>
+        <div class="pm-pactos-box" id="pm-pactos-link"></div>
       </div>
       <!-- Strip calendario semana actual -->
       <div id="week-cal-strip-wrap" style="margin-bottom:16px;"></div>
@@ -5053,13 +5098,14 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
       <div class="mod-page-head pi-page-head">
         <div class="pi-page-kicker">Cerebrus · Cuentas por pagar</div>
         <h2 class="pi-page-title">Facturas / Pactos con proveedores</h2>
-        <p class="pi-page-sub">Módulo oficial de pactos, Lisa y pagos. El antiguo OCR Facturas/Proveedores (pFac) fue retirado. No ejecuta pagos ni modifica Lisa.</p>
+        <p class="pi-page-sub">Plan semanal → simulación → confirmación Diego → rebaja de saldos. Confirmación ≠ comprobante bancario. OCR pFac retirado.</p>
       </div>
 
       <div class="pcx-kpi-grid">
         <div class="pcx-kpi"><div class="pcx-kpi-label">Corte datos</div><div class="pcx-kpi-val" id="pcx-kpi-corte" style="font-size:14px;">—</div></div>
-        <div class="pcx-kpi" style="border-left-color:#059669;"><div class="pcx-kpi-label">Semana confirmada Diego</div><div class="pcx-kpi-val" id="pcx-kpi-conf">—</div></div>
-        <div class="pcx-kpi" style="border-left-color:#d97706;"><div class="pcx-kpi-label">Proyección 07–13 dic (foto)</div><div class="pcx-kpi-val" id="pcx-kpi-proy">—</div></div>
+        <div class="pcx-kpi" style="border-left-color:#0f766e;"><div class="pcx-kpi-label">Semana activa</div><div class="pcx-kpi-val" id="pcx-kpi-week-lbl" style="font-size:13px;">—</div></div>
+        <div class="pcx-kpi" style="border-left-color:#d97706;"><div class="pcx-kpi-label">Carga planificada</div><div class="pcx-kpi-val" id="pcx-kpi-proy">—</div></div>
+        <div class="pcx-kpi" style="border-left-color:#059669;"><div class="pcx-kpi-label">Confirmado pagado</div><div class="pcx-kpi-val" id="pcx-kpi-conf">—</div></div>
         <div class="pcx-kpi" style="border-left-color:#dc2626;"><div class="pcx-kpi-label">Lisa corrientes abiertas</div><div class="pcx-kpi-val" id="pcx-kpi-fac-saldo">—</div><div class="pcx-kpi-label" id="pcx-kpi-fac-abiertas">0 folios</div></div>
         <div class="pcx-kpi"><div class="pcx-kpi-label">Pactos vigentes</div><div class="pcx-kpi-val" id="pcx-kpi-pactos">—</div></div>
         <div class="pcx-kpi" style="border-left-color:#2563eb;"><div class="pcx-kpi-label">Folios Lisa</div><div class="pcx-kpi-val" id="pcx-kpi-lisa-n">—</div></div>
@@ -5067,34 +5113,48 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
 
       <div class="pcx-toolbar">
         <div class="pcx-tab-bar" style="margin:0;">
-          <button type="button" class="pcx-tab active" data-pcx-view="semana" onclick="pactosCxpSetView('semana')">📅 Semana</button>
-          <button type="button" class="pcx-tab" data-pcx-view="facturas" onclick="pactosCxpSetView('facturas')">📄 Facturas Lisa</button>
-          <button type="button" class="pcx-tab" data-pcx-view="por_prov" onclick="pactosCxpSetView('por_prov')">🤝 Pactos por proveedor</button>
+          <button type="button" class="pcx-tab active" data-pcx-view="semana" onclick="pactosCxpSetView('semana')">📅 Plan semana</button>
+          <button type="button" class="pcx-tab" data-pcx-view="por_prov" onclick="pactosCxpSetView('por_prov')">👤 Ficha proveedor</button>
+          <button type="button" class="pcx-tab" data-pcx-view="facturas" onclick="pactosCxpSetView('facturas')">📄 Documentos</button>
           <button type="button" class="pcx-tab" data-pcx-view="proveedores" onclick="pactosCxpSetView('proveedores')">🏢 Proveedores</button>
-          <button type="button" class="pcx-tab" data-pcx-view="pactos" onclick="pactosCxpSetView('pactos')">📋 Todos los pactos</button>
+          <button type="button" class="pcx-tab" data-pcx-view="pactos" onclick="pactosCxpSetView('pactos')">📋 Pactos</button>
           <button type="button" class="pcx-tab" data-pcx-view="pagos" onclick="pactosCxpSetView('pagos')">💳 Pagos</button>
           <button type="button" class="pcx-tab" data-pcx-view="faltantes" onclick="pactosCxpSetView('faltantes')">❓ Faltantes</button>
         </div>
         <button type="button" class="pcx-btn-primary" onclick="pactosCxpPdfOpen()">📑 Informe PDF</button>
-        <button type="button" onclick="pactosCxpTrySeedFromFile(true)" title="Reemplaza datos locales con la semilla del repo">↻ Importar semilla / reemplazar</button>
-        <button type="button" id="pcx-btn-cloud" onclick="pactosCxpSaveToCloud()" title="Guarda pactosCxp en pMisc vía el guardado nube de Cerebrus">☁ Guardar en nube</button>
+        <button type="button" onclick="pactosCxpTrySeedFromFile(true)" title="Reemplaza datos locales con la semilla del repo">↻ Importar semilla</button>
+        <button type="button" id="pcx-btn-cloud" onclick="pactosCxpSaveToCloud()" title="Guarda pactosCxp en pMisc">☁ Guardar en nube</button>
       </div>
 
       <div class="pcx-panel" data-pcx-panel="semana">
-        <div class="pcx-sec">
-          <div class="pcx-sec-title">Confirmados por Diego · 30/11–06/12 · Total <span id="pcx-total-conf">—</span></div>
-          <p class="pcx-note" id="pcx-note-conf"></p>
-          <table class="pcx-table"><thead><tr><th>Proveedor</th><th>Detalle</th><th>Monto</th><th>Estado</th></tr></thead><tbody id="pcx-tbody-conf"></tbody></table>
+        <div class="pcx-week-hero">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:11px;opacity:.85;font-weight:700;text-transform:uppercase;">Semana operativa (lun–dom)</div>
+              <div class="pcx-week-range"><span id="pcx-week-start">—</span> → <span id="pcx-week-end">—</span></div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="pcx-tap" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3);" onclick="pactosCxpShiftWeek(-1)">← Ant.</button>
+              <button type="button" class="pcx-tap" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3);" onclick="_pcxWeekStart=pactosCxpMondayOf(pactosCxpTodayCL());pactosCxpRender();">Hoy</button>
+              <button type="button" class="pcx-tap" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3);" onclick="pactosCxpShiftWeek(1)">Sig. →</button>
+            </div>
+          </div>
+          <div class="pcx-week-totals">
+            <div class="pcx-wt"><span>Planificado</span><strong id="pcx-plan-total">$0</strong></div>
+            <div class="pcx-wt"><span>Confirmado</span><strong id="pcx-plan-pagado">$0</strong></div>
+            <div class="pcx-wt"><span>Aún en plan</span><strong id="pcx-plan-pendiente">$0</strong></div>
+          </div>
         </div>
-        <div class="pcx-sec">
-          <div class="pcx-sec-title">Programados NO pagados · 07–13/12 · Foto <span id="pcx-total-proy">—</span></div>
-          <p class="pcx-note" id="pcx-note-proy"></p>
-          <table class="pcx-table"><thead><tr><th>Proveedor</th><th>Detalle</th><th>Monto</th><th>Fecha</th></tr></thead><tbody id="pcx-tbody-proy"></tbody></table>
+        <div class="pcx-toolbar" style="position:static;">
+          <button type="button" class="pcx-btn-primary" onclick="pactosCxpSuggestWeekFromCuotas()">⚡ Sugerir cuotas de la semana</button>
+          <button type="button" onclick="pactosCxpOpenPicker('cuota')">+ Cuota</button>
+          <button type="button" onclick="pactosCxpOpenPicker('factura')">+ Factura corriente</button>
+          <button type="button" onclick="pactosCxpOpenPicker('monto')">+ Monto libre</button>
+          <button type="button" onclick="pactosCxpPdfOpen()">📑 PDF plan / resultado</button>
         </div>
-        <div class="pcx-sec">
-          <div class="pcx-sec-title">Fuera de esos totales (no mezclar)</div>
-          <table class="pcx-table"><thead><tr><th>Ítem</th><th colspan="2">Detalle</th><th>Categoría</th></tr></thead><tbody id="pcx-tbody-fuera"></tbody></table>
-        </div>
+        <p class="pcx-note">Simulación = intención de carga. Al confirmar Pagado/Parcial se crea Pago + Aplicación y se rebajan saldos. «No pagado» no rebaja. Facturas pactadas no se mezclan con corrientes.</p>
+        <div id="pcx-plan-lines" class="pcx-plan-lines"></div>
+        <div id="pcx-legacy-corte"></div>
       </div>
 
       <div class="pcx-panel" data-pcx-panel="facturas" style="display:none;">
@@ -5117,34 +5177,42 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
 
       <div class="pcx-panel" data-pcx-panel="por_prov" style="display:none;">
         <div id="pcx-por-prov-list">
-          <p class="pcx-note">Elige un proveedor para ver sus pactos, cuotas, pagos y facturas Lisa vinculadas.</p>
+          <div class="pcx-toolbar" style="position:static;">
+            <input type="search" id="pcx-prov-q" placeholder="Buscar proveedor…" oninput="pactosCxpRenderPorProv()" style="flex:1;min-width:160px;">
+            <button type="button" class="pcx-btn-primary" onclick="pactosCxpEditProveedor(null)">+ Proveedor</button>
+          </div>
+          <p class="pcx-note">Abre la ficha para editar datos, documentos, pactos y cuotas en un solo lugar.</p>
           <table class="pcx-table"><thead><tr><th>Proveedor</th><th>RUT</th><th>Pactos</th><th>Cuotas</th><th>Pagos</th><th>Lisa c/ saldo</th><th></th></tr></thead><tbody id="pcx-tbody-por-prov"></tbody></table>
         </div>
         <div id="pcx-por-prov-detail" style="display:none;">
           <div class="pcx-toolbar">
-            <button type="button" onclick="pactosCxpCloseProvDetail()">← Volver al listado</button>
-            <div id="pcx-prov-detail-head" style="font-weight:800;color:#115e59;font-size:14px;"></div>
+            <button type="button" onclick="pactosCxpCloseProvDetail()">← Volver</button>
+            <div id="pcx-prov-detail-head" style="font-weight:800;color:#115e59;font-size:15px;"></div>
           </div>
+          <div id="pcx-prov-edit-box"></div>
           <div class="pcx-sec">
             <div class="pcx-sec-title">Pactos</div>
-            <table class="pcx-table"><thead><tr><th>ID</th><th>Estado</th><th>Saldo</th><th>Condiciones</th></tr></thead><tbody id="pcx-det-pactos"></tbody></table>
+            <table class="pcx-table"><thead><tr><th>ID</th><th>Estado</th><th>Saldo</th><th>Condiciones</th><th></th></tr></thead><tbody id="pcx-det-pactos"></tbody></table>
           </div>
           <div class="pcx-sec">
             <div class="pcx-sec-title">Cuotas</div>
-            <table class="pcx-table"><thead><tr><th>Pacto</th><th>#</th><th>Fecha</th><th>Monto</th><th>Estado</th></tr></thead><tbody id="pcx-det-cuotas"></tbody></table>
+            <table class="pcx-table"><thead><tr><th>Pacto</th><th>#</th><th>Fecha</th><th>Importe</th><th>Saldo</th><th>Estado</th><th></th></tr></thead><tbody id="pcx-det-cuotas"></tbody></table>
           </div>
           <div class="pcx-sec">
-            <div class="pcx-sec-title">Facturas Lisa</div>
-            <table class="pcx-table"><thead><tr><th>Tipo</th><th>Folio</th><th>Emisión</th><th>Venc.</th><th>Estado Lisa</th><th>Importe</th><th>Saldo</th><th>Clasif.</th></tr></thead><tbody id="pcx-det-facs"></tbody></table>
+            <div class="pcx-sec-title">Documentos (corriente vs pactada)</div>
+            <table class="pcx-table"><thead><tr><th>Tipo</th><th>Folio</th><th>Emisión</th><th>Venc.</th><th>Estado</th><th>Importe</th><th>Saldo</th><th>Clasif.</th><th></th></tr></thead><tbody id="pcx-det-facs"></tbody></table>
           </div>
           <div class="pcx-sec">
-            <div class="pcx-sec-title">Pagos aplicados</div>
+            <div class="pcx-sec-title">Pagos (confirmación Diego)</div>
             <table class="pcx-table"><thead><tr><th>ID</th><th>Conf. Diego</th><th>F. bancaria</th><th>Monto</th><th>Evidencia</th><th>Aplicaciones</th></tr></thead><tbody id="pcx-det-pagos"></tbody></table>
           </div>
         </div>
       </div>
 
       <div class="pcx-panel" data-pcx-panel="proveedores" style="display:none;">
+        <div class="pcx-toolbar" style="position:static;">
+          <button type="button" class="pcx-btn-primary" onclick="pactosCxpEditProveedor(null)">+ Proveedor</button>
+        </div>
         <table class="pcx-table"><thead><tr><th>Alias</th><th>Razón social</th><th>RUT</th><th>Verif.</th><th>Notas</th><th></th></tr></thead><tbody id="pcx-tbody-prov"></tbody></table>
       </div>
 
@@ -5172,15 +5240,17 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
       <div class="cred-modal-body" style="display:flex;flex-direction:column;gap:10px;">
         <label style="font-size:11px;font-weight:700;">Tipo de informe
           <select id="pcx-pdf-kind" style="display:block;width:100%;margin-top:4px;padding:8px;">
-            <option value="semana">Vista semanal (confirmados vs proyección)</option>
-            <option value="facturas">Facturas Lisa por estado / proveedor</option>
-            <option value="proveedor">Ficha proveedor (pactos + Lisa + pagos)</option>
+            <option value="plan_semana">Plan de la semana (simulación)</option>
+            <option value="resultado_semana">Resultado de la semana (confirmado)</option>
+            <option value="facturas">Documentos por estado / proveedor</option>
+            <option value="proveedor">Ficha proveedor</option>
+            <option value="semana">Foto corte semilla (legado)</option>
           </select>
         </label>
         <label style="font-size:11px;font-weight:700;">Proveedor (ficha / filtro)
           <select id="pcx-pdf-proveedor" style="display:block;width:100%;margin-top:4px;padding:8px;"><option value="">—</option></select>
         </label>
-        <label style="font-size:11px;font-weight:700;">Estado facturas (informe facturas)
+        <label style="font-size:11px;font-weight:700;">Estado documentos
           <select id="pcx-pdf-estado" style="display:block;width:100%;margin-top:4px;padding:8px;">
             <option value="no_pagadas">No pagadas / con saldo</option>
             <option value="pagadas">Pagadas</option>
@@ -5191,6 +5261,20 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           </select>
         </label>
         <button type="button" class="cred-modal-ok" style="background:#0f766e;" onclick="pactosCxpPdfGenerate()">🖨 Generar PDF (imprimir)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cred-modal-overlay" id="pcxEditModal" onclick="pactosCxpModalCloseBg(event)">
+    <div class="cred-modal" style="max-width:520px;">
+      <div class="cred-modal-head">
+        <h3 id="pcx-edit-title">Editar</h3>
+        <button onclick="pactosCxpModalClose()" style="background:none;border:none;cursor:pointer;font-size:18px;">✕</button>
+      </div>
+      <div class="cred-modal-body" id="pcx-edit-body" style="display:flex;flex-direction:column;gap:4px;max-height:70vh;overflow:auto;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--border);">
+        <button type="button" onclick="pactosCxpModalClose()" style="padding:10px 14px;border-radius:8px;border:1px solid var(--border);background:#fff;font-weight:600;">Cancelar</button>
+        <button type="button" class="cred-modal-ok" style="background:#0f766e;" onclick="pactosCxpModalOk()">Guardar</button>
       </div>
     </div>
   </div>
@@ -6128,8 +6212,8 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
       <button class="btn-add" onclick="addItem('socias')">+ Agregar Obligación Socia</button>
 
       <!-- 7. GESTIÓN SEBAS -->
-      <div class="section-title" id="sec-gestion">
-        <span>💼 7. Cargas Sebastián — Gestión</span>
+      <div class="section-title pcx-sebas-archived" id="sec-gestion">
+        <span>💼 7. Gestión Sebastián (archivado — no entra al plan mensual)</span>
         <span class="section-total" id="tot-gestion">$0</span>
       </div>
       <div class="table-wrap">
@@ -6242,7 +6326,7 @@ function exportExcel() {
   const T = {};
   SECTION_KEYS.forEach(k => T[k] = secTotal(k));
   const totalIn  = T.ingresos;
-  const totalOut = T.mercaderia + T.rrhh + T.operacion + T.pasivos + T.socias + T.gestion;
+  const totalOut = T.mercaderia + T.rrhh + T.operacion + T.pasivos + T.socias;
   const result   = totalIn - totalOut;
   const ts       = new Date().toLocaleDateString('es-CL');
   const currFmt  = '#,##0';
@@ -6251,10 +6335,10 @@ function exportExcel() {
 
   // ── Hoja Resumen ──
   const resRows = [
-    ['AQUÍ JAIME — GESTOR ATÓMICO v23','','',''],
+    ['AQUÍ JAIME — GESTOR ATÓMICO','','',''],
     ['Fecha:',ts,'',''],
     ['','','',''],
-    ['RESUMEN EJECUTIVO','','MENSUAL','SEMANAL'],
+    ['RESUMEN EJECUTIVO (sin Gestión Sebastián)','','MENSUAL','SEMANAL'],
     ['Ingresos Totales','',totalIn,totalIn/4],
     ['Egresos Totales','',totalOut,totalOut/4],
     ['Resultado Operativo','',result,result/4],
@@ -6265,14 +6349,13 @@ function exportExcel() {
     ['Operación','',T.operacion,totalIn>0?T.operacion/totalIn:0],
     ['Pasivos','',T.pasivos,totalIn>0?T.pasivos/totalIn:0],
     ['Socias','',T.socias,totalIn>0?T.socias/totalIn:0],
-    ['Gestión Sebastián','',T.gestion,totalIn>0?T.gestion/totalIn:0],
   ];
   const wsRes = XLSX.utils.aoa_to_sheet(resRows);
   wsRes['!cols'] = [{wch:28},{wch:4},{wch:18},{wch:16}];
   for (let r = 4; r <= 6; r++) {
     ['C','D'].forEach(c => { const ref=c+r; if(wsRes[ref]&&typeof wsRes[ref].v==='number') wsRes[ref].z=currFmt; });
   }
-  for (let r = 10; r <= 15; r++) {
+  for (let r = 10; r <= 14; r++) {
     const cC='C'+r; const cD='D'+r;
     if(wsRes[cC]&&typeof wsRes[cC].v==='number') wsRes[cC].z=currFmt;
     if(wsRes[cD]&&typeof wsRes[cD].v==='number') wsRes[cD].z=pctFmt;
@@ -6287,7 +6370,6 @@ function exportExcel() {
     {key:'operacion', title:'Operacion'},
     {key:'pasivos',   title:'Pasivos'},
     {key:'socias',    title:'Socias'},
-    {key:'gestion',   title:'Gestion Sebas'},
   ];
   sheetDefs.forEach(({key,title}) => {
     const rows = [[title,'','',''],['Ítem','Monto Unitario','Frecuencia','Impacto Mensual']];
@@ -6319,18 +6401,18 @@ function exportPDF() {
   const T = {};
   SECTION_KEYS.forEach(k => T[k] = secTotal(k));
   const totalIn  = T.ingresos;
-  const totalOut = T.mercaderia+T.rrhh+T.operacion+T.pasivos+T.socias+T.gestion;
+  const totalOut = T.mercaderia+T.rrhh+T.operacion+T.pasivos+T.socias;
   const result   = totalIn - totalOut;
   const ts       = new Date().toLocaleDateString('es-CL',{year:'numeric',month:'long',day:'numeric'});
 
   const secTable = (key) => {
-    const rows = (state[key]||[]).map(i=>`<tr><td>${esc(i.name)}</td><td style="text-align:center">${i.freq===4?'Semanal':'Mensual'}</td><td>${fmt(i.amount*i.freq)}</td></tr>`).join('');
+    const rows = (state[key]||[]).filter(i => !/sebasti[aá]n/i.test(String(i.name||''))).map(i=>`<tr><td>${esc(i.name)}</td><td style="text-align:center">${i.freq===4?'Semanal':'Mensual'}</td><td>${fmt(i.amount*i.freq)}</td></tr>`).join('');
     return `<table class="print-table"><thead><tr><th>Ítem</th><th>Frecuencia</th><th>Impacto Mensual</th></tr></thead>
       <tbody>${rows}</tbody>
       <tfoot><tr class="total-row"><td colspan="2">TOTAL</td><td>${fmt(secTotal(key))}</td></tr></tfoot></table>`;
   };
 
-  const expKeys = ['mercaderia','rrhh','operacion','pasivos','socias','gestion'];
+  const expKeys = ['mercaderia','rrhh','operacion','pasivos','socias'];
   const bars = expKeys.map(k => {
     const pct    = totalIn>0?(T[k]/totalIn*100).toFixed(1):'0.0';
     const barPct = totalOut>0?(T[k]/totalOut*100).toFixed(1):'0';
@@ -6349,7 +6431,7 @@ function exportPDF() {
   <div class="print-page">
     <div class="print-header">
       <div class="print-title">AQUÍ JAIME — Informe de Gestión Operativa</div>
-      <div class="print-sub">Generado el ${ts} &nbsp;·&nbsp; Gestor Atómico v23</div>
+      <div class="print-sub">Generado el ${ts} &nbsp;·&nbsp; Sin Gestión Sebastián (archivado)</div>
     </div>
     <div class="print-kpi-row">
       <div class="print-kpi" style="border-left:4px solid #27ae60"><div class="print-kpi-label">Ingresos Totales</div><div class="print-kpi-val" style="color:#27ae60">${fmt(totalIn)}</div><div class="print-kpi-sub">Semanal: ${fmt(totalIn/4)}</div></div>
@@ -6366,7 +6448,6 @@ function exportPDF() {
     <div class="print-sec"><div class="print-sec-title">Operación, Software y Mantenciones &nbsp;·&nbsp; ${fmt(T.operacion)}</div>${secTable('operacion')}</div>
     <div class="print-sec"><div class="print-sec-title">Pasivos Empresa &nbsp;·&nbsp; ${fmt(T.pasivos)}</div>${secTable('pasivos')}</div>
     <div class="print-sec"><div class="print-sec-title">Obligaciones Socias &nbsp;·&nbsp; ${fmt(T.socias)}</div>${secTable('socias')}</div>
-    <div class="print-sec"><div class="print-sec-title">Cargas Gestión Sebastián &nbsp;·&nbsp; ${fmt(T.gestion)}</div>${secTable('gestion')}</div>
   </div>`;
 
   document.getElementById('pdf-print-area').style.display = 'block';
@@ -7377,7 +7458,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.11.3';
+const APP_VERSION = '2026.12.12.1';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -7754,7 +7835,8 @@ function calc() {
   });
 
   const totalIn  = T.ingresos;
-  const totalOut = T.mercaderia + T.rrhh + T.operacion + T.pasivos + T.socias + T.gestion;
+  // Operativo: sin Gestión Sebastián (archivado; histórico sigue en Configuración)
+  const totalOut = T.mercaderia + T.rrhh + T.operacion + T.pasivos + T.socias;
   const result   = totalIn - totalOut;
 
   // Venta Bruta = primer ítem de ingresos (antes de aportes)
@@ -7793,8 +7875,8 @@ function calc() {
     rcard.style.borderLeftColor = 'var(--danger)'; rval.style.color = 'var(--danger)';
   }
 
-  // Category KPIs
-  const expKeys = ['mercaderia','rrhh','operacion','pasivos','socias','gestion'];
+  // Category KPIs (operativo sin gestión)
+  const expKeys = ['mercaderia','rrhh','operacion','pasivos','socias'];
   expKeys.forEach(k => {
     set('d-'+k.slice(0,3), fmt(T[k]));
     const pct = totalIn > 0 ? (T[k]/totalIn*100).toFixed(1)+'%' : '0%';
@@ -7813,7 +7895,7 @@ function calc() {
   set('d-soc', fmt(T.socias));
   set('d-soc-pct', totalIn>0 ? (T.socias/totalIn*100).toFixed(1)+'% de ingresos' : '0%');
   set('d-ges', fmt(T.gestion));
-  set('d-ges-pct', totalIn>0 ? (T.gestion/totalIn*100).toFixed(1)+'% de ingresos' : '0%');
+  set('d-ges-pct', 'archivado · no cuenta en plan');
 
   // Breakdown bars — mercadería muestra dos porcentajes
   const barsEl = document.getElementById('breakdown-bars');
@@ -7849,7 +7931,6 @@ function calc() {
       {label:'− Operación',      val:-T.operacion, color:SECTION_COLORS.operacion},
       {label:'− Pasivos',        val:-T.pasivos, color:SECTION_COLORS.pasivos},
       {label:'− Socias',         val:-T.socias, color:SECTION_COLORS.socias},
-      {label:'− Gestión Sebas',  val:-T.gestion, color:SECTION_COLORS.gestion},
       {label:'= Resultado',      val:result, color: result>=0 ? 'var(--success)' : 'var(--danger)', bold:true},
     ];
     wEl.innerHTML = rows.map(r => {
@@ -8285,6 +8366,7 @@ function calcWeeks() {
   // ── INGRESOS ──
   (state.ingresos||[]).forEach(item => {
     if (item.amount === 0) return;
+    if (/sebasti[aá]n|aporte sebasti/i.test(String(item.name||''))) return;
     if (item.freq === 4) {
       // Semanal — aparece en las 4 semanas
       weeks.forEach(w => {
@@ -8313,13 +8395,15 @@ function calcWeeks() {
     }
   });
 
-  // ── EGRESOS ──
-  const expKeys = ['mercaderia','rrhh','operacion','pasivos','socias','gestion'];
+  // ── EGRESOS (sin gestión/Sebastián en plan operativo mensual) ──
+  const expKeys = ['mercaderia','rrhh','operacion','pasivos','socias'];
   const autoQueue = [];
+  const isSebasItem = (name) => /sebasti[aá]n|retiro personal sebasti|aporte sebasti|gesti[oó]n sebasti/i.test(String(name||''));
 
   expKeys.forEach(secKey => {
     (state[secKey]||[]).forEach(item => {
       if (item.amount === 0) return;
+      if (isSebasItem(item.name)) return;
       if (item.freq === 4) {
         // Semanal — aparece en las 4 semanas
         weeks.forEach(w => {
@@ -8806,6 +8890,34 @@ function renderWeeks() {
   const weeks = calcWeeks();
   const maxOut = Math.max(...weeks.map(w=>w.totalOut), 1);
   const maxIn  = Math.max(...weeks.map(w=>w.totalIn),  1);
+
+  // Plan mensual v1 — banner compromisos vs entradas + Pactos
+  try {
+    const sumIn = weeks.reduce((s,w)=>s+w.totalIn,0);
+    const sumOut = weeks.reduce((s,w)=>s+w.totalOut,0);
+    const net = sumIn - sumOut;
+    const sumElBanner = document.getElementById('pm-month-summary');
+    if (sumElBanner) {
+      sumElBanner.innerHTML = 'Entradas (ingresos): <b>' + fmt(sumIn) + '</b> · Compromisos fijos (sin Sebastián): <b>' + fmt(sumOut) +
+        '</b> · Resultado proyectado: <b style="color:' + (net>=0?'#059669':'#be123c') + '">' + fmt(net) + '</b>. ' +
+        'Pagos a proveedores se arman en <b>Facturas / Pactos → Plan semana</b>.';
+    }
+    const pactBox = document.getElementById('pm-pactos-link');
+    if (pactBox && typeof pactosCxpMonthPlanSummary === 'function') {
+      const now = new Date();
+      const rows = pactosCxpMonthPlanSummary(now.getFullYear(), now.getMonth());
+      if (rows.length) {
+        const pPlan = rows.reduce((s,r)=>s+r.planificado,0);
+        const pPaid = rows.reduce((s,r)=>s+r.pagado,0);
+        pactBox.innerHTML = 'Pactos/CxP este mes: ' + rows.length + ' semana(s) con plan · planificado ' + fmt(pPlan) +
+          ' · confirmado ' + fmt(pPaid) +
+          ' · <button type="button" class="pcx-link-btn" onclick="showTab(\'pactos\')">Abrir plan semanal Pactos →</button>';
+      } else {
+        pactBox.innerHTML = 'Aún no hay planes Pactos/CxP guardados este mes. ' +
+          '<button type="button" class="pcx-link-btn" onclick="showTab(\'pactos\')">Armar plan en Facturas / Pactos →</button>';
+      }
+    }
+  } catch (e) {}
 
   // ── Summary bar de 4 cards ──
   const sumEl = document.getElementById('week-summary');
@@ -14198,7 +14310,7 @@ let _loginAttempts  = 0;
 let _pendingUser    = '';
 const MAX_ATTEMPTS  = 5;
 
-const USER_COLORS = {'Sebastián':'#2980b9','Alberto':'#27ae60','Diego':'#e67e22','Priscila':'#8e44ad','Bodega':'#16a085'};
+const USER_COLORS = {'Alberto':'#27ae60','Diego':'#e67e22','Priscila':'#8e44ad','Bodega':'#16a085'};
 function userColor(u)    { return USER_COLORS[u] || '#8e44ad'; }
 function userInitials(u) { return (u||'?').slice(0,2).toUpperCase(); }
 
@@ -26484,8 +26596,8 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.11.3"></script>
-<script src="js/pactos-cxp.js?v=2026.12.11.3"></script>
+<script src="js/sac.js?v=2026.12.12.1"></script>
+<script src="js/pactos-cxp.js?v=2026.12.12.1"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
