@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.12.2">
+<meta name="cerebrus-version" content="2026.12.12.3">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.12.2';
+  var bootVer = '2026.12.12.3';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -2905,6 +2905,33 @@ body.dark-mode .sac-period-bar-title{color:#ffedd5;}
 #pactos .pcx-ficha-meta{display:grid;gap:6px;font-size:12px;margin-bottom:12px;}
 #pactos .pcx-legacy{margin-top:16px;font-size:12px;}
 #pactos .pcx-legacy summary{cursor:pointer;font-weight:700;color:#0f766e;}
+/* Dashboard Pagar / Carrito */
+#pactos .pcx-dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:14px;align-items:start;}
+@media (max-width:960px){#pactos .pcx-dash{grid-template-columns:1fr;}}
+#pactos .pcx-dash-main{min-width:0;}
+#pactos .pcx-dash-cart{position:sticky;top:8px;background:var(--white);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:var(--shadow);max-height:calc(100vh - 24px);overflow:auto;}
+#pactos .pcx-dash-cart h3{margin:0 0 8px;font-size:14px;color:#115e59;}
+#pactos .pcx-dash-cart .pcx-cart-total{font-size:22px;font-weight:800;color:#0f766e;margin:8px 0;}
+#pactos .pcx-dash-cart .pcx-cart-sub{font-size:11px;color:#64748b;margin-bottom:10px;}
+#pactos .pcx-cart-lines{display:flex;flex-direction:column;gap:8px;margin:10px 0;}
+#pactos .pcx-cart-line{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:#f8fafc;font-size:12px;}
+#pactos .pcx-cart-line strong{display:block;font-size:12px;color:#115e59;}
+#pactos .pcx-cart-line .pcx-cart-amt{font-weight:800;white-space:nowrap;}
+#pactos .pcx-prov-block{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow);}
+#pactos .pcx-prov-block-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:10px;flex-wrap:wrap;}
+#pactos .pcx-prov-block-name{font-weight:800;font-size:15px;color:#115e59;}
+#pactos .pcx-prov-block-meta{font-size:11px;color:#64748b;}
+#pactos .pcx-fac-chips{display:flex;flex-wrap:wrap;gap:8px;}
+#pactos .pcx-fac-chip{appearance:none;border:2px solid var(--border);background:#fff;border-radius:12px;padding:12px 14px;min-height:56px;min-width:120px;cursor:pointer;font-family:inherit;text-align:left;transition:border-color .15s,background .15s,box-shadow .15s;}
+#pactos .pcx-fac-chip:hover{border-color:rgba(15,118,110,.45);box-shadow:0 2px 8px rgba(15,118,110,.08);}
+#pactos .pcx-fac-chip.selected{border-color:#0f766e;background:linear-gradient(135deg,rgba(15,118,110,.14),rgba(15,118,110,.04));box-shadow:0 0 0 1px rgba(15,118,110,.25);}
+#pactos .pcx-fac-chip .pcx-chip-folio{display:block;font-weight:800;font-size:13px;color:#134e4a;}
+#pactos .pcx-fac-chip .pcx-chip-amt{display:block;font-weight:800;font-size:15px;margin-top:2px;}
+#pactos .pcx-fac-chip .pcx-chip-sub{display:block;font-size:10px;color:#64748b;margin-top:2px;}
+#pactos .pcx-fac-chip.pactada{border-style:dashed;}
+#pactos .pcx-pagadas-sec{margin-top:16px;}
+#pactos .pcx-pagadas-list{display:flex;flex-direction:column;gap:6px;}
+#pactos .pcx-pagada-row{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;background:#ecfdf5;border-radius:10px;font-size:12px;border:1px solid #a7f3d0;}
 #semanas .pm-banner{background:linear-gradient(135deg,#ecfdf5,#f0f9ff);border:1px solid #99f6e4;border-radius:12px;padding:14px 16px;margin-bottom:14px;}
 #semanas .pm-banner h3{margin:0 0 6px;font-size:14px;color:#0f766e;}
 #semanas .pm-banner p{margin:0;font-size:12px;color:#475569;line-height:1.45;}
@@ -5129,7 +5156,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
       <div class="mod-page-head pi-page-head">
         <div class="pi-page-kicker">Cerebrus · Cuentas por pagar</div>
         <h2 class="pi-page-title">Facturas / Pactos con proveedores</h2>
-        <p class="pi-page-sub">Plan semanal → simulación → confirmación Diego → rebaja de saldos. Confirmación ≠ comprobante bancario. OCR pFac retirado.</p>
+        <p class="pi-page-sub">Dashboard global → carrito de la semana → confirmación Diego → rebaja de saldos. Confirmación ≠ comprobante bancario. OCR pFac retirado.</p>
       </div>
 
       <div class="pcx-kpi-grid">
@@ -5144,7 +5171,8 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
 
       <div class="pcx-toolbar">
         <div class="pcx-tab-bar" style="margin:0;">
-          <button type="button" class="pcx-tab active" data-pcx-view="semana" onclick="pactosCxpSetView('semana')">📅 Plan semana</button>
+          <button type="button" class="pcx-tab active" data-pcx-view="pagar" onclick="pactosCxpSetView('pagar')">🛒 Pagar / Carrito</button>
+          <button type="button" class="pcx-tab" data-pcx-view="semana" onclick="pactosCxpSetView('semana')">📅 Plan semana</button>
           <button type="button" class="pcx-tab" data-pcx-view="por_prov" onclick="pactosCxpSetView('por_prov')">👤 Ficha proveedor</button>
           <button type="button" class="pcx-tab" data-pcx-view="facturas" onclick="pactosCxpSetView('facturas')">📄 Documentos</button>
           <button type="button" class="pcx-tab" data-pcx-view="proveedores" onclick="pactosCxpSetView('proveedores')">🏢 Proveedores</button>
@@ -5157,7 +5185,56 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
         <button type="button" id="pcx-btn-cloud" onclick="pactosCxpSaveToCloud()" title="Guarda pactosCxp en pMisc">☁ Guardar en nube</button>
       </div>
 
-      <div class="pcx-panel" data-pcx-panel="semana">
+      <div class="pcx-panel" data-pcx-panel="pagar">
+        <div class="pcx-week-hero" style="margin-bottom:12px;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:11px;opacity:.85;font-weight:700;text-transform:uppercase;">Semana del carrito (lun–dom)</div>
+              <div class="pcx-week-range"><span id="pcx-dash-week-start">—</span> → <span id="pcx-dash-week-end">—</span></div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="pcx-tap" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3);" onclick="pactosCxpShiftWeek(-1)">← Ant.</button>
+              <button type="button" class="pcx-tap" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3);" onclick="_pcxWeekStart=pactosCxpMondayOf(pactosCxpTodayCL());pactosCxpRender();">Hoy</button>
+              <button type="button" class="pcx-tap" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3);" onclick="pactosCxpShiftWeek(1)">Sig. →</button>
+            </div>
+          </div>
+        </div>
+        <div class="pcx-toolbar" style="position:static;">
+          <input type="search" id="pcx-dash-q" placeholder="Buscar proveedor / folio…" oninput="pactosCxpRenderPagar()" style="flex:1;min-width:160px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#475569;">
+            <input type="checkbox" id="pcx-dash-pactadas" onchange="pactosCxpRenderPagar()"> Incluir pactadas
+          </label>
+          <button type="button" class="pcx-tap" id="pcx-dash-toggle-pagadas" onclick="pactosCxpTogglePagadasSec()">Ver pagadas (semana)</button>
+        </div>
+        <p class="pcx-note">Toca facturas de cualquier proveedor para armar el carrito de la semana (mismo plan semanal). Al confirmar se crean pagos + aplicaciones y salen de pendientes.</p>
+        <div class="pcx-dash">
+          <div class="pcx-dash-main">
+            <div id="pcx-dash-provs"></div>
+            <div id="pcx-dash-pagadas" class="pcx-pagadas-sec" style="display:none;">
+              <div class="pcx-sec">
+                <div class="pcx-sec-title">Pagadas / confirmadas esta semana</div>
+                <div id="pcx-dash-pagadas-list" class="pcx-pagadas-list"></div>
+              </div>
+            </div>
+          </div>
+          <aside class="pcx-dash-cart" id="pcx-dash-cart">
+            <h3>🛒 Carrito de pago</h3>
+            <div class="pcx-cart-sub">Semana <span id="pcx-cart-week-lbl">—</span></div>
+            <div class="pcx-cart-total" id="pcx-cart-grand">$0</div>
+            <div class="pcx-cart-sub" id="pcx-cart-count">0 ítems</div>
+            <div id="pcx-cart-by-prov" class="pcx-cart-sub"></div>
+            <div id="pcx-cart-lines" class="pcx-cart-lines"></div>
+            <div class="pcx-line-actions" style="margin-top:12px;">
+              <button type="button" class="pcx-tap ok" style="flex:1;" onclick="pactosCxpConfirmCartAll()">✓ Confirmar pago del carrito</button>
+              <button type="button" class="pcx-tap" onclick="pactosCxpPdfCart()">📑 PDF carrito</button>
+              <button type="button" class="pcx-tap mute" onclick="pactosCxpClearCart()">Vaciar</button>
+            </div>
+            <p class="pcx-note" style="margin-top:10px;">El carrito = líneas programadas del plan de esta semana. Plan semana sigue disponible para cuotas / montos libres.</p>
+          </aside>
+        </div>
+      </div>
+
+      <div class="pcx-panel" data-pcx-panel="semana" style="display:none;">
         <div class="pcx-week-hero">
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
             <div>
@@ -5271,6 +5348,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
       <div class="cred-modal-body" style="display:flex;flex-direction:column;gap:10px;">
         <label style="font-size:11px;font-weight:700;">Tipo de informe
           <select id="pcx-pdf-kind" style="display:block;width:100%;margin-top:4px;padding:8px;">
+            <option value="carrito">Carrito / lista de pago (semana)</option>
             <option value="plan_semana">Plan de la semana (simulación)</option>
             <option value="resultado_semana">Resultado de la semana (confirmado)</option>
             <option value="facturas">Documentos por estado / proveedor</option>
@@ -7489,7 +7567,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.12.2';
+const APP_VERSION = '2026.12.12.3';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -26925,8 +27003,8 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.12.2"></script>
-<script src="js/pactos-cxp.js?v=2026.12.12.2"></script>
+<script src="js/sac.js?v=2026.12.12.3"></script>
+<script src="js/pactos-cxp.js?v=2026.12.12.3"></script>
 <script>
 
 // ── UNSAVED CHANGES ──

@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.12.2",
-  "notes": "Pactos: editar/reprogramar/deshacer conf./ajustar pagado. SAC: editar manual tablet. Plan mensual: periodo, overrides, PDF, Pactos link."
+  "version": "2026.12.12.3",
+  "notes": "Pactos: dashboard Pagar/Carrito global (chips proveedores → plan semana → confirmar/rebaja). PDF carrito. Ficha +Carrito."
 }

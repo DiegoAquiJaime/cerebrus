@@ -1,11 +1,11 @@
 /* Cerebrus — Pactos / Cuentas por pagar (CxP)
- * CRUD + plan semanal (simulación → confirmación → rebaja) + PDF.
+ * CRUD + dashboard/carrito (mismos planes_semanales) + plan semanal + PDF.
  * Persistencia: state.pactosCxp en pMisc → saveParted / saveToCloud.
  * No tocar SAC ni sac.js. No revive pFac OCR.
  */
 var PACTOS_CXP_SEED_URL = 'docs/pactos-proveedores/seed-pactos-cxp.json';
 var PACTOS_CXP_SEED_ID = '2026-12-11';
-var _pcxView = 'semana';
+var _pcxView = 'pagar';
 var _pcxFacFilt = 'todas';
 var _pcxProvFilt = '';
 var _pcxFacQ = '';
@@ -14,6 +14,7 @@ var _pcxProvDetailId = '';
 var _pcxWeekStart = ''; // DD/MM/AAAA lunes
 var _pcxPickerMode = ''; // cuota | factura | monto
 var _pcxEditCtx = null;
+var _pcxShowPagadas = false;
 
 /* ─── State / seed / cloud ─── */
 
@@ -270,6 +271,7 @@ function pactosCxpPlanTotals(plan) {
 
 function pactosCxpAddLineToPlan(opts) {
   var plan = pactosCxpGetOrCreatePlan(_pcxWeekStart);
+  var silent = !!(opts && opts.silent);
   var line = {
     id: pactosCxpUid('PL'),
     proveedor_id: opts.proveedor_id || '',
@@ -286,16 +288,45 @@ function pactosCxpAddLineToPlan(opts) {
   };
   // Avoid duplicate cuota/factura in same plan
   if (line.cuota_id && plan.lineas.some(function(L) { return L.cuota_id === line.cuota_id && L.status === 'programado'; })) {
-    if (typeof notify === 'function') notify('⚠ Esa cuota ya está en el plan');
+    if (!silent && typeof notify === 'function') notify('⚠ Esa cuota ya está en el plan');
     return null;
   }
   if (line.factura_id && plan.lineas.some(function(L) { return L.factura_id === line.factura_id && L.status === 'programado'; })) {
-    if (typeof notify === 'function') notify('⚠ Ese folio ya está en el plan');
+    if (!silent && typeof notify === 'function') notify('⚠ Ese folio ya está en el plan');
     return null;
   }
   plan.lineas.push(line);
-  pactosCxpTouch('✓ Línea agregada al plan');
+  if (!silent) pactosCxpTouch('✓ Línea agregada al plan');
+  else if (typeof markUnsaved === 'function') markUnsaved();
   return line;
+}
+
+/** Líneas programadas del plan = carrito de la semana. */
+function pactosCxpCartLines() {
+  var plan = pactosCxpGetOrCreatePlan(_pcxWeekStart);
+  return (plan.lineas || []).filter(function(L) {
+    return !L.status || L.status === 'programado' || L.status === 'reprogramado';
+  });
+}
+
+function pactosCxpFindCartLineByFac(facId) {
+  if (!facId) return null;
+  return pactosCxpCartLines().find(function(L) { return L.factura_id === facId; }) || null;
+}
+
+function pactosCxpFindCartLineByCuota(cuotaId) {
+  if (!cuotaId) return null;
+  return pactosCxpCartLines().find(function(L) { return L.cuota_id === cuotaId; }) || null;
+}
+
+function pactosCxpCartRemoveLineSilent(lineId) {
+  var plan = pactosCxpGetOrCreatePlan(_pcxWeekStart);
+  var L = (plan.lineas || []).find(function(x) { return x.id === lineId; });
+  if (!L) return false;
+  if (L.status && String(L.status).indexOf('confirmado_') === 0 && L.status !== 'confirmado_no_pagado') return false;
+  plan.lineas = plan.lineas.filter(function(x) { return x.id !== lineId; });
+  if (typeof markUnsaved === 'function') markUnsaved();
+  return true;
 }
 
 function pactosCxpRemovePlanLine(lineId) {
@@ -579,35 +610,21 @@ function pactosCxpRebateBalances(line, monto) {
   }
 }
 
-function pactosCxpConfirmLine(lineId, mode) {
-  // mode: 'pagado' | 'parcial' | 'no_pagado'
-  var plan = pactosCxpGetOrCreatePlan(_pcxWeekStart);
-  var line = plan.lineas.find(function(x) { return x.id === lineId; });
-  if (!line) return;
-  if (line.status && line.status.indexOf('confirmado_') === 0) {
-    if (!confirm('Esta línea ya está confirmada. ¿Re-confirmar? (puede duplicar pagos si no tienes cuidado)')) return;
-  }
-
+/** Aplica pago+aplicación+rebaja a una línea. opts: { paid, mode, silent, skipAlreadyPrompt }. */
+function pactosCxpApplyConfirmToLine(line, plan, opts) {
+  opts = opts || {};
+  if (!line || !plan) return null;
+  var mode = opts.mode || 'pagado';
   var planned = Number(line.monto_planificado) || 0;
-  var paid = 0;
-
+  var paid = opts.paid != null ? Number(opts.paid) : planned;
   if (mode === 'no_pagado') {
     line.status = 'confirmado_no_pagado';
     line.monto_pagado = 0;
-    pactosCxpTouch('Marcado no pagado');
-    pactosCxpRender();
-    return;
+    return { paid: 0, mode: mode };
   }
-
-  if (mode === 'parcial') {
-    var raw = prompt('Monto parcial pagado (CLP). Planificado: ' + (typeof fmt === 'function' ? fmt(planned) : planned), String(Math.round(planned / 2)));
-    if (raw === null) return;
-    paid = pactosCxpMoneyInput(raw);
-    if (paid <= 0) { if (typeof notify === 'function') notify('⚠ Monto inválido'); return; }
-    if (paid >= planned) mode = 'pagado';
-  } else {
-    paid = planned;
-  }
+  if (paid <= 0) return null;
+  if (paid >= planned) mode = 'pagado';
+  else mode = 'parcial';
 
   var pagoId = pactosCxpUid('PAG');
   var d = pactosCxpD();
@@ -637,7 +654,40 @@ function pactosCxpConfirmLine(lineId, mode) {
   line.monto_pagado = paid;
   line._pago_id = pagoId;
   line.status = (mode === 'parcial' || paid < planned) ? 'confirmado_parcial' : 'confirmado_pagado';
-  pactosCxpTouch('✓ Confirmado · pago ' + (typeof fmt === 'function' ? fmt(paid) : paid) + ' · saldos rebajados');
+  return { paid: paid, mode: mode, pagoId: pagoId };
+}
+
+function pactosCxpConfirmLine(lineId, mode) {
+  // mode: 'pagado' | 'parcial' | 'no_pagado'
+  var plan = pactosCxpGetOrCreatePlan(_pcxWeekStart);
+  var line = plan.lineas.find(function(x) { return x.id === lineId; });
+  if (!line) return;
+  if (line.status && line.status.indexOf('confirmado_') === 0) {
+    if (!confirm('Esta línea ya está confirmada. ¿Re-confirmar? (puede duplicar pagos si no tienes cuidado)')) return;
+  }
+
+  var planned = Number(line.monto_planificado) || 0;
+  var paid = 0;
+
+  if (mode === 'no_pagado') {
+    pactosCxpApplyConfirmToLine(line, plan, { mode: 'no_pagado' });
+    pactosCxpTouch('Marcado no pagado');
+    pactosCxpRender();
+    return;
+  }
+
+  if (mode === 'parcial') {
+    var raw = prompt('Monto parcial pagado (CLP). Planificado: ' + (typeof fmt === 'function' ? fmt(planned) : planned), String(Math.round(planned / 2)));
+    if (raw === null) return;
+    paid = pactosCxpMoneyInput(raw);
+    if (paid <= 0) { if (typeof notify === 'function') notify('⚠ Monto inválido'); return; }
+  } else {
+    paid = planned;
+  }
+
+  var res = pactosCxpApplyConfirmToLine(line, plan, { paid: paid, mode: mode });
+  if (!res) return;
+  pactosCxpTouch('✓ Confirmado · pago ' + (typeof fmt === 'function' ? fmt(res.paid) : res.paid) + ' · saldos rebajados');
   pactosCxpRender();
 }
 
@@ -693,7 +743,8 @@ function pactosCxpRender() {
   pactosCxpEnsureState();
   if (!_pcxWeekStart) _pcxWeekStart = pactosCxpMondayOf(pactosCxpTodayCL());
   pactosCxpRenderKpis();
-  if (_pcxView === 'semana') pactosCxpRenderSemana();
+  if (_pcxView === 'pagar') pactosCxpRenderPagar();
+  else if (_pcxView === 'semana') pactosCxpRenderSemana();
   else if (_pcxView === 'facturas') pactosCxpRenderFacturas();
   else if (_pcxView === 'por_prov') pactosCxpRenderPorProv();
   else if (_pcxView === 'proveedores') pactosCxpRenderProveedores();
@@ -701,6 +752,226 @@ function pactosCxpRender() {
   else if (_pcxView === 'pagos') pactosCxpRenderPagos();
   else if (_pcxView === 'faltantes') pactosCxpRenderFaltantes();
   try { if (typeof cerebrusScheduleTableCards === 'function') cerebrusScheduleTableCards(document.getElementById('pactos')); } catch (e) {}
+}
+
+/* ─── Dashboard Pagar / Carrito (mismo planes_semanales) ─── */
+
+function pactosCxpTogglePagadasSec() {
+  _pcxShowPagadas = !_pcxShowPagadas;
+  var box = document.getElementById('pcx-dash-pagadas');
+  if (box) box.style.display = _pcxShowPagadas ? 'block' : 'none';
+  var btn = document.getElementById('pcx-dash-toggle-pagadas');
+  if (btn) btn.textContent = _pcxShowPagadas ? 'Ocultar pagadas' : 'Ver pagadas (semana)';
+  if (_pcxShowPagadas) pactosCxpRenderPagar();
+}
+
+function pactosCxpToggleFacInCart(facId) {
+  if (!facId) return;
+  var existing = pactosCxpFindCartLineByFac(facId);
+  if (existing) {
+    pactosCxpCartRemoveLineSilent(existing.id);
+    if (typeof notify === 'function') notify('Quitado del carrito');
+  } else {
+    var f = pactosCxpFindFac(facId);
+    if (!f) return;
+    if ((Number(f.saldo) || 0) <= 0) {
+      if (typeof notify === 'function') notify('⚠ Esa factura ya no tiene saldo');
+      return;
+    }
+    pactosCxpAddLineToPlan({
+      proveedor_id: f.proveedor_id,
+      origen: 'factura',
+      factura_id: f.id,
+      concepto: (f.tipo_documento || 'factura') + ' ' + f.folio + ' · ' + (f.vencimiento || ''),
+      monto_planificado: Number(f.saldo) || 0,
+      clasificacion: f.clasificacion === 'pactada' ? 'pactada' : 'corriente',
+      silent: true
+    });
+    if (typeof notify === 'function') notify('✓ En carrito · ' + (f.folio || ''));
+  }
+  pactosCxpRender();
+}
+
+function pactosCxpCartRemoveItem(lineId) {
+  if (pactosCxpCartRemoveLineSilent(lineId)) {
+    if (typeof notify === 'function') notify('Quitado del carrito');
+    pactosCxpRender();
+  }
+}
+
+function pactosCxpClearCart() {
+  var lines = pactosCxpCartLines();
+  if (!lines.length) return;
+  if (!confirm('¿Vaciar el carrito (' + lines.length + ' ítems)? Solo quita líneas programadas; no toca confirmadas.')) return;
+  lines.forEach(function(L) { pactosCxpCartRemoveLineSilent(L.id); });
+  pactosCxpTouch('Carrito vacío');
+  pactosCxpRender();
+}
+
+function pactosCxpConfirmCartAll() {
+  var plan = pactosCxpGetOrCreatePlan(_pcxWeekStart);
+  var lines = pactosCxpCartLines();
+  if (!lines.length) {
+    if (typeof notify === 'function') notify('Carrito vacío');
+    return;
+  }
+  var total = lines.reduce(function(s, L) { return s + (Number(L.monto_planificado) || 0); }, 0);
+  var msg = '¿Confirmar pago del carrito?\n\n' +
+    lines.length + ' ítems · Total ' + (typeof fmt === 'function' ? fmt(total) : total) +
+    '\nSemana ' + plan.semana_inicio + ' → ' + (plan.semana_fin || '') +
+    '\n\nSe crean pagos + aplicaciones y se rebajan saldos (≠ voucher bancario).';
+  if (!confirm(msg)) return;
+  var n = 0;
+  var paidSum = 0;
+  lines.forEach(function(L) {
+    var res = pactosCxpApplyConfirmToLine(L, plan, { mode: 'pagado', paid: Number(L.monto_planificado) || 0 });
+    if (res) { n++; paidSum += res.paid; }
+  });
+  _pcxShowPagadas = true;
+  var box = document.getElementById('pcx-dash-pagadas');
+  if (box) box.style.display = 'block';
+  var btn = document.getElementById('pcx-dash-toggle-pagadas');
+  if (btn) btn.textContent = 'Ocultar pagadas';
+  pactosCxpTouch('✓ Carrito pagado · ' + n + ' ítems · ' + (typeof fmt === 'function' ? fmt(paidSum) : paidSum));
+  pactosCxpRender();
+}
+
+function pactosCxpPdfCart() {
+  var kindEl = document.getElementById('pcx-pdf-kind');
+  if (kindEl) kindEl.value = 'carrito';
+  pactosCxpPdfGenerate();
+}
+
+function pactosCxpRenderPagar() {
+  var plan = pactosCxpGetOrCreatePlan(_pcxWeekStart);
+  var pm = pactosCxpProvMap();
+  var startEl = document.getElementById('pcx-dash-week-start');
+  if (startEl) startEl.textContent = _pcxWeekStart;
+  var endEl = document.getElementById('pcx-dash-week-end');
+  if (endEl) endEl.textContent = plan.semana_fin || pactosCxpSundayOfMonday(_pcxWeekStart);
+  set('pcx-cart-week-lbl', (_pcxWeekStart || '—') + ' → ' + (plan.semana_fin || pactosCxpSundayOfMonday(_pcxWeekStart)));
+
+  var q = String((document.getElementById('pcx-dash-q') || {}).value || '').trim().toLowerCase();
+  var includePactadas = !!(document.getElementById('pcx-dash-pactadas') || {}).checked;
+  var cartByFac = {};
+  pactosCxpCartLines().forEach(function(L) {
+    if (L.factura_id) cartByFac[L.factura_id] = L;
+  });
+
+  var pending = (pactosCxpD().facturas || []).filter(function(f) {
+    if ((Number(f.saldo) || 0) <= 0) return false;
+    if (f.estado === 'saldada' || f.estado_lisa === 'Pagada') return false;
+    if (!includePactadas && f.clasificacion === 'pactada') return false;
+    if (q) {
+      var p = pm[f.proveedor_id];
+      var blob = [f.folio, f.rut_emisor, f.proveedor, p && p.alias, p && p.razon_social, f.tipo_documento].join(' ').toLowerCase();
+      if (blob.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+
+  var byProv = {};
+  pending.forEach(function(f) {
+    var pid = f.proveedor_id || f.rut_emisor || '_sin';
+    if (!byProv[pid]) byProv[pid] = { id: pid, facs: [], saldo: 0 };
+    byProv[pid].facs.push(f);
+    byProv[pid].saldo += Number(f.saldo) || 0;
+  });
+
+  var provIds = Object.keys(byProv).sort(function(a, b) {
+    var na = (pm[a] && pm[a].alias) || byProv[a].facs[0].proveedor || a;
+    var nb = (pm[b] && pm[b].alias) || byProv[b].facs[0].proveedor || b;
+    return String(na).localeCompare(String(nb), 'es');
+  });
+
+  var main = document.getElementById('pcx-dash-provs');
+  if (main) {
+    if (!provIds.length) {
+      main.innerHTML = '<div class="pcx-empty">Sin facturas pendientes' + (q ? ' para esa búsqueda' : '') + '. Importa semilla o revisa Documentos.</div>';
+    } else {
+      main.innerHTML = provIds.map(function(pid) {
+        var group = byProv[pid];
+        var p = pm[pid];
+        var nom = (p && p.alias) || (group.facs[0] && group.facs[0].proveedor) || pid;
+        var facs = group.facs.slice().sort(function(a, b) { return (b.saldo || 0) - (a.saldo || 0); });
+        var chips = facs.map(function(f) {
+          var sel = !!cartByFac[f.id];
+          var pact = f.clasificacion === 'pactada';
+          return '<button type="button" class="pcx-fac-chip' + (sel ? ' selected' : '') + (pact ? ' pactada' : '') +
+            '" onclick="pactosCxpToggleFacInCart(\'' + esc(f.id) + '\')" title="' + esc((f.tipo_documento || 'factura') + ' ' + f.folio) + '">' +
+            '<span class="pcx-chip-folio">' + esc((f.tipo_documento || 'Fac.') + ' ' + f.folio) + '</span>' +
+            '<span class="pcx-chip-amt">' + fmt(f.saldo || 0) + '</span>' +
+            '<span class="pcx-chip-sub">' + esc(pact ? 'Pactada' : (f.vencimiento || f.estado_lisa || 'Pendiente')) +
+            (sel ? ' · en carrito' : '') + '</span></button>';
+        }).join('');
+        return '<section class="pcx-prov-block">' +
+          '<div class="pcx-prov-block-head">' +
+          '<div><div class="pcx-prov-block-name">' + esc(nom) + '</div>' +
+          '<div class="pcx-prov-block-meta">' + facs.length + ' pendientes · ' + fmt(group.saldo) +
+          (p && p.rut ? ' · RUT ' + esc(p.rut) : '') + '</div></div>' +
+          '<button type="button" class="pcx-link-btn" onclick="pactosCxpOpenProvDetail(\'' + esc(pid) + '\')">Ficha →</button>' +
+          '</div><div class="pcx-fac-chips">' + chips + '</div></section>';
+      }).join('');
+    }
+  }
+
+  // Cart panel
+  var cart = pactosCxpCartLines();
+  var cartTotal = cart.reduce(function(s, L) { return s + (Number(L.monto_planificado) || 0); }, 0);
+  set('pcx-cart-grand', typeof fmt === 'function' ? fmt(cartTotal) : String(cartTotal));
+  set('pcx-cart-count', cart.length + (cart.length === 1 ? ' ítem' : ' ítems'));
+  var byProvCart = {};
+  cart.forEach(function(L) {
+    var k = L.proveedor_id || '?';
+    if (!byProvCart[k]) byProvCart[k] = 0;
+    byProvCart[k] += Number(L.monto_planificado) || 0;
+  });
+  var subEl = document.getElementById('pcx-cart-by-prov');
+  if (subEl) {
+    var parts = Object.keys(byProvCart).map(function(k) {
+      var p = pm[k];
+      return esc((p && p.alias) || k) + ': ' + fmt(byProvCart[k]);
+    });
+    subEl.textContent = parts.length ? ('Por proveedor · ' + parts.join(' · ')) : '';
+  }
+  var linesEl = document.getElementById('pcx-cart-lines');
+  if (linesEl) {
+    if (!cart.length) {
+      linesEl.innerHTML = '<div class="pcx-empty" style="padding:12px;">Toca facturas a la izquierda para armar el pago de la semana.</div>';
+    } else {
+      linesEl.innerHTML = cart.map(function(L) {
+        var p = pm[L.proveedor_id];
+        var nom = (p && p.alias) || L.proveedor_id || '—';
+        return '<div class="pcx-cart-line">' +
+          '<div><strong>' + esc(nom) + '</strong><span style="font-size:11px;color:#64748b;">' + esc(L.concepto || L.origen || '') + '</span></div>' +
+          '<div style="display:flex;align-items:center;gap:6px;">' +
+          '<span class="pcx-cart-amt">' + fmt(L.monto_planificado) + '</span>' +
+          '<button type="button" class="pcx-tap warn" style="min-height:36px;padding:6px 10px;" onclick="pactosCxpConfirmLine(\'' + esc(L.id) + '\',\'parcial\')" title="Pago parcial">◐</button>' +
+          '<button type="button" class="pcx-tap danger" style="min-height:36px;padding:6px 10px;" onclick="pactosCxpCartRemoveItem(\'' + esc(L.id) + '\')">✕</button>' +
+          '</div></div>';
+      }).join('');
+    }
+  }
+
+  // Pagadas section
+  var pagBox = document.getElementById('pcx-dash-pagadas');
+  if (pagBox) pagBox.style.display = _pcxShowPagadas ? 'block' : 'none';
+  var pagList = document.getElementById('pcx-dash-pagadas-list');
+  if (pagList && _pcxShowPagadas) {
+    var paidLines = (plan.lineas || []).filter(function(L) {
+      return L.status === 'confirmado_pagado' || L.status === 'confirmado_parcial';
+    });
+    if (!paidLines.length) {
+      pagList.innerHTML = '<div class="pcx-empty">Aún no hay confirmaciones en esta semana.</div>';
+    } else {
+      pagList.innerHTML = paidLines.map(function(L) {
+        var p = pm[L.proveedor_id];
+        return '<div class="pcx-pagada-row"><div><strong>' + esc((p && p.alias) || L.proveedor_id) + '</strong> · ' +
+          esc(L.concepto || '') + ' · <span class="pcx-badge">' + esc(pactosCxpLineStatusLabel(L.status)) + '</span></div>' +
+          '<strong>' + fmt(L.monto_pagado || L.monto_planificado || 0) + '</strong></div>';
+      }).join('');
+    }
+  }
 }
 
 function pactosCxpRenderKpis() {
@@ -1089,6 +1360,7 @@ function pactosCxpRenderProvDetail(provId) {
       '<button type="button" class="pcx-tap" onclick="pactosCxpEditProveedor(\'' + esc(provId) + '\')">✎ Editar datos</button>' +
       '<button type="button" class="pcx-tap" onclick="pactosCxpEditDocumento(\'' + esc(provId) + '\',null)">+ Documento</button>' +
       '<button type="button" class="pcx-tap" onclick="pactosCxpEditPacto(\'' + esc(provId) + '\',null)">+ Pacto</button>' +
+      '<button type="button" class="pcx-tap ok" onclick="pactosCxpSetView(\'pagar\')">🛒 Ir al carrito</button>' +
       '<button type="button" class="pcx-tap danger" onclick="pactosCxpDeleteProveedor(\'' + esc(provId) + '\')">Eliminar</button>' +
       '</div>' +
       '<div class="pcx-ficha-meta">' +
@@ -1096,7 +1368,7 @@ function pactosCxpRenderProvDetail(provId) {
       '<div><b>Razón</b> ' + esc(p.razon_social || '—') + '</div>' +
       '<div><b>RUT</b> ' + esc(p.rut || '—') + (p.rut_verificado ? ' ✓' : '') + '</div>' +
       '<div><b>Notas</b> ' + esc(p.notas || '—') + '</div>' +
-      '<div class="pcx-note">Corriente abiertas: ' + st.facsCorriente.length + ' · Pactadas c/ saldo: ' + st.facsPactada.length + ' (no sumar ambas en el mismo plan)</div>' +
+      '<div class="pcx-note">Corriente abiertas: ' + st.facsCorriente.length + ' · Pactadas c/ saldo: ' + st.facsPactada.length + ' (no sumar ambas en el mismo plan). Usa «+ Carrito» en cada folio o el dashboard global.</div>' +
       '</div>';
   }
 
@@ -1131,10 +1403,15 @@ function pactosCxpRenderProvDetail(provId) {
     var trunc = facs.length > lim;
     if (trunc) facs = facs.slice(0, lim);
     tbF.innerHTML = facs.map(function(f) {
-      return '<tr><td>' + esc(f.tipo_documento || 'factura') + '</td><td>' + esc(f.folio) + '</td><td>' + esc(f.emision) + '</td><td>' + esc(f.vencimiento) +
+      var inCart = !!pactosCxpFindCartLineByFac(f.id);
+      var cartBtn = (Number(f.saldo) || 0) > 0
+        ? (' <button type="button" class="pcx-link-btn" onclick="pactosCxpToggleFacInCart(\'' + esc(f.id) + '\')">' +
+          (inCart ? '✕ Carrito' : '+ Carrito') + '</button>')
+        : '';
+      return '<tr' + (inCart ? ' style="background:rgba(15,118,110,.06);"' : '') + '><td>' + esc(f.tipo_documento || 'factura') + '</td><td>' + esc(f.folio) + '</td><td>' + esc(f.emision) + '</td><td>' + esc(f.vencimiento) +
         '</td><td>' + esc(pactosCxpFacEstadoLabel(f)) + '</td><td style="text-align:right;">' + fmt(f.importe || 0) +
         '</td><td style="text-align:right;font-weight:700;">' + fmt(f.saldo || 0) + '</td><td>' + esc(f.clasificacion || '') +
-        '</td><td><button type="button" class="pcx-link-btn" onclick="pactosCxpEditDocumento(\'' + esc(provId) + '\',\'' + esc(f.id) + '\')">✎</button></td></tr>';
+        '</td><td><button type="button" class="pcx-link-btn" onclick="pactosCxpEditDocumento(\'' + esc(provId) + '\',\'' + esc(f.id) + '\')">✎</button>' + cartBtn + '</td></tr>';
     }).join('') || '<tr><td colspan="9" style="color:var(--text-faint);">Sin documentos</td></tr>';
     if (trunc) {
       tbF.innerHTML += '<tr><td colspan="9" style="font-size:10px;color:#64748b;">Mostrando ' + lim + ' de ' + st.facsAll.length + '</td></tr>';
@@ -1468,13 +1745,14 @@ function pactosCxpPdfCloseBg(e) {
 
 function pactosCxpPdfGenerate() {
   var kindEl = document.getElementById('pcx-pdf-kind');
-  var kind = kindEl ? kindEl.value : 'plan_semana';
+  var kind = kindEl ? kindEl.value : 'carrito';
   var provEl = document.getElementById('pcx-pdf-proveedor');
   var provId = provEl ? provEl.value : '';
   var d = pactosCxpD();
   var ts = new Date().toLocaleString('es-CL', { dateStyle: 'long', timeStyle: 'short' });
   var html = '';
-  if (kind === 'resultado_semana') html = pactosCxpPdfResultadoSemanaHtml(d, ts);
+  if (kind === 'carrito') html = pactosCxpPdfCarritoHtml(d, ts);
+  else if (kind === 'resultado_semana') html = pactosCxpPdfResultadoSemanaHtml(d, ts);
   else if (kind === 'semana') html = pactosCxpPdfSemanaLegacyHtml(d, ts);
   else if (kind === 'facturas' || kind === 'por_estado') html = pactosCxpPdfFacturasHtml(d, ts, provId);
   else if (kind === 'proveedor') html = pactosCxpPdfProveedorHtml(d, ts, provId);
@@ -1492,6 +1770,38 @@ function pactosCxpPdfGenerate() {
     }, 800);
   }, 200);
   if (typeof notify === 'function') notify('🖨 Informe Pactos/CxP → imprimir / PDF');
+}
+
+function pactosCxpPdfCarritoHtml(d, ts) {
+  var plan = pactosCxpGetOrCreatePlan(_pcxWeekStart);
+  var pm = pactosCxpProvMap();
+  var cart = pactosCxpCartLines();
+  var paid = (plan.lineas || []).filter(function(L) {
+    return L.status === 'confirmado_pagado' || L.status === 'confirmado_parcial';
+  });
+  var cartTotal = cart.reduce(function(s, L) { return s + (Number(L.monto_planificado) || 0); }, 0);
+  var paidTotal = paid.reduce(function(s, L) { return s + (Number(L.monto_pagado) || Number(L.monto_planificado) || 0); }, 0);
+  var cartRows = cart.map(function(L) {
+    var prov = pm[L.proveedor_id];
+    return '<tr><td>' + esc((prov && prov.alias) || L.proveedor_id) + '</td><td>' + esc(L.concepto || '') +
+      '</td><td>' + esc(L.origen || '') + '</td><td style="text-align:right;">' + fmt(L.monto_planificado) + '</td></tr>';
+  }).join('') || '<tr><td colspan="4">Carrito vacío</td></tr>';
+  var paidRows = paid.map(function(L) {
+    var prov = pm[L.proveedor_id];
+    return '<tr><td>' + esc((prov && prov.alias) || L.proveedor_id) + '</td><td>' + esc(L.concepto || '') +
+      '</td><td style="text-align:right;">' + fmt(L.monto_pagado || 0) +
+      '</td><td>' + esc(pactosCxpLineStatusLabel(L.status)) + '</td></tr>';
+  }).join('') || '<tr><td colspan="4">Sin confirmaciones aún</td></tr>';
+  return '<div class="print-page"><div class="print-header"><div class="print-title">Lista de pago / Carrito Pactos CxP</div>' +
+    '<div class="print-sub">Semana ' + esc(plan.semana_inicio) + ' → ' + esc(plan.semana_fin) + ' · ' + esc(ts) +
+    ' · Carrito ' + fmt(cartTotal) + ' · Ya confirmado ' + fmt(paidTotal) + '</div></div>' +
+    '<div class="print-sec"><div class="print-sec-title">Pendiente de confirmar (carrito) · ' + cart.length + ' ítems · ' + fmt(cartTotal) + '</div>' +
+    '<table class="print-table"><thead><tr><th>Proveedor</th><th>Concepto / folio</th><th>Origen</th><th>Monto</th></tr></thead><tbody>' +
+    cartRows + '</tbody></table></div>' +
+    '<div class="print-sec"><div class="print-sec-title">Confirmado esta semana · ' + paid.length + ' · ' + fmt(paidTotal) + '</div>' +
+    '<table class="print-table"><thead><tr><th>Proveedor</th><th>Concepto</th><th>Pagado</th><th>Status</th></tr></thead><tbody>' +
+    paidRows + '</tbody></table></div>' +
+    '<p style="font-size:10px;color:#64748b;">Confirmación Diego ≠ comprobante bancario. El carrito usa el mismo plan semanal (planes_semanales).</p></div>';
 }
 
 function pactosCxpPdfPlanSemanaHtml(d, ts) {
