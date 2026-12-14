@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.12.5",
-  "notes": "Pactos: nombres completos + RUT; cards Activo/Inactivo editables; propuesta semanal desde pactos activos."
+  "version": "2026.12.14.1",
+  "notes": "Lista maestra imprimible de cargas: casillas Semanal / De una vez / Quincenal / Mensual; freq 0 en Configuración; CSV alineado a nube."
 }

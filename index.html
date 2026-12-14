@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.12.5">
+<meta name="cerebrus-version" content="2026.12.14.1">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.12.5';
+  var bootVer = '2026.12.14.1';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -2790,6 +2790,13 @@ body.dark-mode .pi-page-title{color:#f5f5f7;}
   .print-table.fac-pdf-informe td:nth-child(5){text-align:right!important;font-weight:700!important;color:#2c3e50!important;}
   .print-table.cred-print-teoricas{page-break-inside:auto;}
   .print-table.cred-print-teoricas td:nth-child(2){font-weight:600;}
+  .print-table.lista-maestra th, .print-table.lista-maestra td{font-size:9px;padding:4px 5px;vertical-align:middle;}
+  .print-table.lista-maestra td:last-child{text-align:right;font-weight:700;}
+  .print-table.lista-maestra .lm-freq{white-space:nowrap;font-weight:400!important;text-align:left!important;letter-spacing:.01em;}
+  .print-table.lista-maestra .lm-freq .lm-mark{font-size:11px;margin-right:1px;}
+  .print-table.lista-maestra .lm-weekly{background:#eef6ff!important;}
+  .print-table.lista-maestra .lm-veces{display:inline-block;min-width:22px;border-bottom:1px solid #64748b;text-align:center;margin:0 2px;font-weight:700;}
+  .print-lm-note{font-size:9px;color:#64748b;margin:0 0 10px;}
   input, select {border:none!important;background:transparent!important;font-weight:600;}
 }
 
@@ -4092,6 +4099,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           <hr class="export-sep-line">
           <div class="export-menu-item" onclick="exportExcel()" role="button" tabindex="0"><span class="emi">📊</span> Excel (.xlsx)</div>
           <div class="export-menu-item" onclick="exportPDF()" role="button" tabindex="0"><span class="emi">🖨</span> PDF / Imprimir</div>
+          <div class="export-menu-item" onclick="exportListaMaestraPrint()" role="button" tabindex="0"><span class="emi">📋</span> Imprimir lista maestra <span style="font-size:10px;color:var(--text-faint);margin-left:auto;">cargas + freq</span></div>
         </div>
       </div>
     </div>
@@ -6161,6 +6169,9 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
         <div class="pi-page-kicker">Cerebrus · Configuración</div>
         <h2 class="pi-page-title">Configuración</h2>
         <p class="pi-page-sub">Ingresos, RRHH, operación, pasivos, socias y cargas de gestión.</p>
+        <div style="margin-top:10px;">
+          <button type="button" class="fac-btn" style="font-size:11px;" onclick="exportListaMaestraPrint()" title="Imprimir lista maestra con casillas de frecuencia">📋 Imprimir lista maestra</button>
+        </div>
       </div>
 <!-- BÚSQUEDA -->
       <div class="search-bar">
@@ -6576,7 +6587,7 @@ function exportExcel() {
     const rows = [[title,'','',''],['Ítem','Monto Unitario','Frecuencia','Impacto Mensual']];
     let tot = 0;
     (state[key]||[]).forEach(item => {
-      const imp = item.amount*item.freq; tot += imp;
+      const imp = itemMonthlyImpact(item); tot += imp;
       rows.push([item.name, item.amount, freqLabel(item.freq), imp]);
     });
     rows.push(['TOTAL','','',tot]);
@@ -6607,7 +6618,7 @@ function exportPDF() {
   const ts       = new Date().toLocaleDateString('es-CL',{year:'numeric',month:'long',day:'numeric'});
 
   const secTable = (key) => {
-    const rows = (state[key]||[]).filter(i => !/sebasti[aá]n/i.test(String(i.name||''))).map(i=>`<tr><td>${esc(i.name)}</td><td style="text-align:center">${i.freq===4?'Semanal':'Mensual'}</td><td>${fmt(i.amount*i.freq)}</td></tr>`).join('');
+    const rows = (state[key]||[]).filter(i => !/sebasti[aá]n/i.test(String(i.name||''))).map(i=>`<tr><td>${esc(i.name)}</td><td style="text-align:center">${freqLabel(i.freq)}</td><td>${fmt(itemMonthlyImpact(i))}</td></tr>`).join('');
     return `<table class="print-table"><thead><tr><th>Ítem</th><th>Frecuencia</th><th>Impacto Mensual</th></tr></thead>
       <tbody>${rows}</tbody>
       <tfoot><tr class="total-row"><td colspan="2">TOTAL</td><td>${fmt(secTotal(key))}</td></tr></tfoot></table>`;
@@ -6657,6 +6668,104 @@ function exportPDF() {
     setTimeout(() => { document.getElementById('pdf-print-area').style.display = 'none'; }, 800);
   }, 150);
   notify('🖨 Abriendo diálogo PDF / Imprimir…');
+}
+
+/** Lista maestra imprimible: secciones + casillas de frecuencia (Semanal / De una vez / Quincenal / Mensual). */
+function exportListaMaestraPrint() {
+  try { document.getElementById('exportList').classList.remove('open'); } catch (e) {}
+  const ts = new Date().toLocaleString('es-CL', { timeZone: 'America/Santiago' });
+  const keys = [
+    { key: 'ingresos', title: 'Ingresos e inyecciones' },
+    { key: 'mercaderia', title: 'Mercadería y materia prima' },
+    { key: 'rrhh', title: 'RRHH, bonos y turnos' },
+    { key: 'operacion', title: 'Operación, software y mantenciones' },
+    { key: 'pasivos', title: 'Pasivos empresa' },
+    { key: 'socias', title: 'Obligaciones socias' }
+  ];
+  let weeklyCount = 0, monthlyCount = 0, biCount = 0, onceCount = 0, dailyCount = 0;
+  let grand = 0;
+  const weeklyRows = [];
+
+  function countFreq(item) {
+    const f = +item.freq;
+    if (f === 4) weeklyCount++;
+    else if (f === 2) biCount++;
+    else if (f === 0) onceCount++;
+    else if (f === 30) dailyCount++;
+    else monthlyCount++;
+  }
+
+  const secHtml = keys.map(({ key, title }) => {
+    const items = state[key] || [];
+    let sub = 0;
+    const rows = items.map(item => {
+      countFreq(item);
+      const imp = itemMonthlyImpact(item);
+      sub += imp;
+      if (+item.freq === 4) weeklyRows.push({ sec: title, item: item });
+      const cls = +item.freq === 4 ? ' class="lm-weekly"' : '';
+      return `<tr${cls}><td>${esc(item.name || '')}</td>`
+        + `<td style="text-align:right;">${fmt(item.amount || 0)}</td>`
+        + `<td style="text-align:center;">${esc(dayLabelPrint(item))}</td>`
+        + `<td class="lm-freq">${listaMaestraFreqCells(item)}</td>`
+        + `<td>${fmt(imp)}</td></tr>`;
+    }).join('');
+    grand += sub;
+    return `<div class="print-sec"><div class="print-sec-title">${esc(title)} · Subtotal ${fmt(sub)}</div>`
+      + `<table class="print-table lista-maestra"><thead><tr>`
+      + `<th>Ítem</th><th>Monto</th><th>Día</th>`
+      + `<th>Frecuencia (● sistema · ○ marcar a mano) Sem · 1× · Qui+veces · Men+veces</th>`
+      + `<th>Impacto mes</th></tr></thead><tbody>${rows || '<tr><td colspan="5">Sin ítems</td></tr>'}</tbody>`
+      + `<tfoot><tr class="total-row"><td colspan="4">TOTAL ${esc(title)}</td><td>${fmt(sub)}</td></tr></tfoot></table></div>`;
+  }).join('');
+
+  const gestionN = (state.gestion || []).length;
+  const gestionNote = gestionN
+    ? `<p class="print-lm-note">Gestión Sebastián archivada: ${gestionN} ítems (excluidos del plan operativo; ver Configuración).</p>`
+    : '';
+
+  const weeklyHtml = weeklyRows.map(({ sec, item }) => {
+    return `<tr class="lm-weekly"><td>${esc(sec)}</td><td>${esc(item.name || '')}</td>`
+      + `<td style="text-align:right;">${fmt(item.amount || 0)}</td>`
+      + `<td style="text-align:center;">${esc(dayLabelPrint(item))}</td>`
+      + `<td class="lm-freq">${listaMaestraFreqCells(item)}</td>`
+      + `<td>${fmt(itemMonthlyImpact(item))}</td></tr>`;
+  }).join('');
+
+  const weeklySum = weeklyRows.reduce((s, r) => s + (Number(r.item.amount) || 0), 0);
+
+  document.getElementById('pdf-print-area').innerHTML = `
+  <div class="print-page">
+    <div class="print-header">
+      <div class="print-title">Lista maestra de cargas — Aquí Jaime / Cerebrus</div>
+      <div class="print-sub">Generado ${esc(ts)} · America/Santiago · CLP · Sin Gestión Sebastián en totales</div>
+    </div>
+    <p class="print-lm-note">Frecuencia: marque ○→● a mano. ● = valor actual en Configuración.
+      Semanal ×4 · De una vez (1 pago) · Quincenal ×2 (anote veces) · Mensual ×1 (anote veces) · Diario ×30.
+      Impacto mensual = monto × factor (de una vez = monto).</p>
+    ${gestionNote}
+    ${secHtml}
+    <div class="print-sec"><div class="print-sec-title">Totales</div>
+      <p class="print-lm-note">Ítems: ${weeklyCount} semanales · ${biCount} quincenales · ${monthlyCount} mensuales · ${onceCount} de una vez · ${dailyCount} diarios · Impacto mensual agregado ${fmt(grand)}</p>
+    </div>
+  </div>
+  <div class="print-page">
+    <div class="print-header">
+      <div class="print-title">Resumen: cargas semanales (semana a semana)</div>
+      <div class="print-sub">${weeklyRows.length} ítems · suma montos/semana ${fmt(weeklySum)} · impacto mes ${fmt(weeklySum * 4)}</div>
+    </div>
+    <table class="print-table lista-maestra"><thead><tr>
+      <th>Sección</th><th>Ítem</th><th>Monto</th><th>Día</th><th>Frecuencia</th><th>Impacto mes</th>
+    </tr></thead><tbody>${weeklyHtml || '<tr><td colspan="6">Sin cargas semanales</td></tr>'}</tbody>
+    <tfoot><tr class="total-row"><td colspan="5">TOTAL impacto mensual semanales</td><td>${fmt(weeklySum * 4)}</td></tr></tfoot></table>
+  </div>`;
+
+  document.getElementById('pdf-print-area').style.display = 'block';
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => { document.getElementById('pdf-print-area').style.display = 'none'; }, 800);
+  }, 150);
+  notify('📋 Imprimiendo lista maestra…');
 }
 
 // ============================================================
@@ -6994,7 +7103,9 @@ function renderSection(key) {
     const impLabel = isEsperado
       ? `<span style="font-size:10px;font-weight:700;color:var(--accent);margin-left:3px;">esperado</span>`
       : '';
-    const freqSub = item.freq===30
+    const freqSub = item.freq===0
+      ? `<div style="font-size:10px;color:var(--text-faint);">de una vez</div>`
+      : item.freq===30
       ? `<div style="font-size:10px;color:var(--text-faint);">×30 días/mes</div>`
       : item.freq===4
       ? `<div style="font-size:10px;color:var(--text-faint);">×4 semanas</div>`
@@ -7007,15 +7118,16 @@ function renderSection(key) {
       <td class="col-amt"><input type="text" inputmode="numeric" value="${item.amount}"
         oninput="handleAmountInput(this,'${key}',${item.id})"
         onblur="handleAmountBlur(this,'${key}',${item.id})"></td>
-      <td class="col-frq"><select onchange="setField('${key}',${item.id},'freq',+this.value);renderSection('${key}')">
-        <option value="30" ${item.freq===30?'selected':''}>Diario</option>
+      <td class="col-frq"><select onchange="setField('${key}',${item.id},'freq',+this.value);renderSection('${key}')" title="Semanal / De una vez / Quincenal / Mensual / Diario">
         <option value="4"  ${item.freq===4?'selected':''}>Semanal</option>
+        <option value="0"  ${item.freq===0?'selected':''}>De una vez</option>
         <option value="2"  ${item.freq===2?'selected':''}>Quincenal</option>
-        <option value="1"  ${item.freq===1?'selected':''}>Mensual</option>
+        <option value="1"  ${(+item.freq===1 || item.freq==null)?'selected':''}>Mensual</option>
+        <option value="30" ${item.freq===30?'selected':''}>Diario</option>
       </select></td>
       ${dayCellHtml}
       ${confirmedCol}
-      <td class="col-imp impact-cell" id="imp-${key}-${item.id}" style="${impStyle}">${fmt(item.amount*item.freq)}${impLabel}${freqSub}</td>
+      <td class="col-imp impact-cell" id="imp-${key}-${item.id}" style="${impStyle}">${fmt(itemMonthlyImpact(item))}${impLabel}${freqSub}</td>
       <td class="col-note"><button class="btn-note ${hasNote?'has-note':''}" onclick="openNote('${key}',${item.id},this)" title="${hasNote?esc(item.note):'Agregar nota'}">📝</button></td>
       <td class="col-dup"><button class="btn-dup" onclick="duplicateItem('${key}',${item.id})" title="Duplicar fila">⧉</button></td>
       <td class="col-del"><button class="btn-del" onclick="removeItem('${key}',${item.id})" title="Eliminar fila">✕</button></td>
@@ -7028,12 +7140,50 @@ function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').r
 
 function freqLabel(freq) {
   switch(+freq) {
+    case 0:  return 'De una vez';
     case 30: return 'Diario';
     case 4:  return 'Semanal';
     case 2:  return 'Quincenal';
     case 1:  return 'Mensual';
     default: return 'Mensual';
   }
+}
+
+/** Multiplicador mensual: freq 0 (de una vez) cuenta 1 vez sin romper totales. */
+function freqMultiplier(freq) {
+  const f = +freq;
+  if (f === 0) return 1;
+  if (!f || isNaN(f)) return 1;
+  return f;
+}
+
+function itemMonthlyImpact(item) {
+  if (!item) return 0;
+  return (Number(item.amount) || 0) * freqMultiplier(item.freq);
+}
+
+function dayLabelPrint(item) {
+  if (!item) return '—';
+  const f = +item.freq;
+  if (f === 4 && item.weekday) {
+    const W = {1:'Lun',2:'Mar',3:'Mié',4:'Jue',5:'Vie',6:'Sáb',7:'Dom'};
+    return W[item.weekday] || '—';
+  }
+  if (f === 2) return '15 y 30';
+  if (item.day > 0) return 'día ' + item.day;
+  return '—';
+}
+
+/** Casillas imprimibles: ● = valor actual del sistema; ○ = espacio para marcar a mano. */
+function listaMaestraFreqCells(item) {
+  const f = +item.freq;
+  const mark = (on) => '<span class="lm-mark">' + (on ? '●' : '○') + '</span>';
+  const vecesQui = f === 2 ? '2' : '&nbsp;&nbsp;';
+  const vecesMen = f === 30 ? '30' : (f === 1 ? '1' : '&nbsp;&nbsp;');
+  return mark(f === 4) + 'Sem '
+    + mark(f === 0) + '1× '
+    + mark(f === 2) + 'Qui<span class="lm-veces">' + vecesQui + '</span> '
+    + mark(f === 1 || f === 30) + 'Men<span class="lm-veces">' + vecesMen + '</span>';
 }
 
 // ============================================================
@@ -7050,7 +7200,7 @@ function handleAmountInput(inputEl, key, id) {
   if (!isNaN(parsed)) {
     item.amount = parsed;
     const el = document.getElementById(`imp-${key}-${id}`);
-    if (el) el.textContent = fmt(item.amount * item.freq);
+    if (el) el.textContent = fmt(itemMonthlyImpact(item));
     calc();
   }
   // Detección en vivo: caracteres fuera de formato Chile (miles . decimales ,)
@@ -7082,7 +7232,7 @@ function setField(key, id, field, value) {
   item[field] = value;
   if (field !== 'amount') {
     const el = document.getElementById(`imp-${key}-${id}`);
-    if (el) el.textContent = fmt(item.amount * item.freq);
+    if (el) el.textContent = fmt(itemMonthlyImpact(item));
     calc();
   }
 }
@@ -7498,13 +7648,13 @@ function secTotal(key) {
       if ((i.confirmed === 'partial' || i.confirmed === 'over') && i.realAmount > 0)
         return s + i.realAmount;
     }
-    return s + i.amount * i.freq;
+    return s + itemMonthlyImpact(i);
   }, 0);
 }
 
 function secTotalEsperado(key) {
   if (key !== 'ingresos') return 0;
-  return (state[key]||[]).filter(i => i.confirmed === false).reduce((s,i) => s + i.amount*i.freq, 0);
+  return (state[key]||[]).filter(i => i.confirmed === false).reduce((s,i) => s + itemMonthlyImpact(i), 0);
 }
 
 // ── MODAL CONFIRMAR INGRESO ──
@@ -7659,7 +7809,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.12.5';
+const APP_VERSION = '2026.12.14.1';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -27095,7 +27245,7 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.12.5"></script>
+<script src="js/sac.js?v=2026.12.14.1"></script>
 <script src="js/pactos-cxp.js?v=2026.12.12.5"></script>
 <script>
 
