@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.14.4",
-  "notes": "Plan 5 semanas fijos/flex en planMensual; FOGAPE chico cuota 11; Lavín payDate; proyección respeta periodo y flexPlacements."
+  "version": "2026.12.14.5",
+  "notes": "Plan mensual sincronizado con SAC: lo pagado aparece como pagado y sale del pendiente."
 }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.14.4">
+<meta name="cerebrus-version" content="2026.12.14.5">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.14.4';
+  var bootVer = '2026.12.14.5';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -2973,6 +2973,14 @@ body.dark-mode .sac-period-bar-title{color:#ffedd5;}
 #semanas .pm-item-actions{display:inline-flex;gap:4px;align-items:center;margin-left:4px;}
 #semanas .week-item{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center;}
 #semanas .week-item.is-override{background:rgba(124,58,237,.06);border-radius:8px;padding:4px 6px;}
+#semanas .week-item.is-paid{opacity:.55;}
+#semanas .week-item.is-paid .week-item-name{text-decoration:line-through;color:var(--text-faint);}
+#semanas .week-item.is-paid .week-item-amt{color:var(--success)!important;text-decoration:none;}
+#semanas .week-item.is-parcial .week-item-amt{color:#b45309!important;}
+#semanas .pm-sac-badge{font-size:9px;font-weight:700;margin-left:4px;padding:1px 5px;border-radius:4px;white-space:nowrap;}
+#semanas .pm-sac-badge.paid{background:rgba(5,150,105,.12);color:#047857;}
+#semanas .pm-sac-badge.parcial{background:rgba(217,119,6,.12);color:#b45309;}
+#semanas .pm-sac-badge.pausa{background:rgba(99,102,241,.12);color:#4338ca;}
 body.dark-mode #semanas .pm-mini{background:#1e293b;color:#e2e8f0;border-color:rgba(255,255,255,.12);}
 #sec-gestion.pcx-sebas-archived{opacity:.55;filter:grayscale(.3);}
 .nav-sec-gestion.pcx-sebas-archived{display:none!important;}
@@ -7878,7 +7886,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.14.4';
+const APP_VERSION = '2026.12.14.5';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -9087,7 +9095,242 @@ function calcWeeks() {
     });
   });
 
+  pmApplySacSync(weeks);
   return weeks;
+}
+
+/** Normaliza nombres plan ↔ SAC para matching. */
+function pmNormName(s) {
+  return String(s || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Rango de fechas de una key SAC: R|YYYY-MM-DD|YYYY-MM-DD o S|y|m|w. */
+function pmSacKeyRange(key) {
+  const parts = String(key || '').split('|');
+  if (parts[0] === 'R' && parts[1] && parts[2]) {
+    const a = pmYmdToDate(parts[1]);
+    const b = pmYmdToDate(parts[2]);
+    if (a && b) return { start: a, end: b, key: key };
+    return null;
+  }
+  if (parts[0] === 'S' && parts.length >= 4) {
+    const y = +parts[1], m = +parts[2], w = +parts[3];
+    if (!y || !m || !w) return null;
+    try {
+      const ranges = typeof getCalWeekRanges === 'function' ? getCalWeekRanges(y, m - 1) : [];
+      const r = ranges[w - 1];
+      if (!r) return null;
+      return {
+        start: new Date(y, m - 1, r.start),
+        end: new Date(y, m - 1, r.end),
+        key: key
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+  return null;
+}
+
+function pmRangesOverlap(a0, a1, b0, b1) {
+  return a0.getTime() <= b1.getTime() && b0.getTime() <= a1.getTime();
+}
+
+/** Cargas SAC (base, sin filas _esPago) que solapan el tramo del plan. */
+function pmCollectSacForWeek(week) {
+  const sac = state.sacCargas || {};
+  const seen = new Set();
+  const out = [];
+  Object.keys(sac).forEach(function(k) {
+    const range = pmSacKeyRange(k);
+    if (!range) return;
+    if (!pmRangesOverlap(week.startDate, week.endDate, range.start, range.end)) return;
+    (sac[k] || []).forEach(function(c) {
+      if (!c || c._esPago) return;
+      if (seen.has(c.id)) return;
+      seen.add(c.id);
+      out.push(c);
+    });
+  });
+  return out;
+}
+
+const PM_SAC_ALIASES = [
+  ['chilquinta', 'chilqunta', 'luz abono'],
+  ['abastible', 'gas'],
+  ['esval', 'agua'],
+  ['toteat'],
+  ['covermanager', 'cover manager'],
+  ['hdi', 'seguro restaurante'],
+  ['previred', 'cotizaciones'],
+  ['fogape principal', 'fogape empresa'],
+  ['fogape chico', 'linea de credito'],
+  ['bono locomocion', 'locomocion'],
+  ['bono comedor', 'comedor'],
+  ['bono chef', 'chef'],
+  ['turnos y dobles', 'turnos dobles', 'turnos'],
+  ['credito informal alberto', 'credito alberto', 'cr informal alberto'],
+  ['credito informal francisco', 'credito francisco'],
+  ['credito informal matias', 'credito matias', 'cr informal matis'],
+  ['retiro priscila', 'priscila retiro'],
+  ['retiro senora pati', 'retiro senora paty', 'sra paty', 'paty retiro'],
+  ['auto priscila'],
+  ['gastos comunes priscila', 'gastos comunes'],
+  ['mercaderia semanal', 'mercaderia', 'supermercado'],
+  ['lavin', 'abogados'],
+  ['ppm'],
+  ['masas'],
+  ['flores'],
+  ['brotes'],
+  ['desis', 'facturacion'],
+  ['inter trade', 'lavavajillas'],
+  ['movistar', 'internet'],
+  ['google workspace', 'google suite', 'suite'],
+  ['1 quincena', '1a quincena'],
+  ['2 quincena', '2a quincena']
+];
+
+function pmAliasGroup(norm) {
+  for (let i = 0; i < PM_SAC_ALIASES.length; i++) {
+    const g = PM_SAC_ALIASES[i];
+    for (let j = 0; j < g.length; j++) {
+      if (norm === g[j] || norm.indexOf(g[j]) >= 0 || g[j].indexOf(norm) >= 0) return i;
+    }
+  }
+  return -1;
+}
+
+function pmNameMatchScore(planName, sacName) {
+  const a = pmNormName(planName);
+  const b = pmNormName(sacName);
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  if (a.indexOf(b) >= 0 || b.indexOf(a) >= 0) return 0.92;
+  const ga = pmAliasGroup(a);
+  const gb = pmAliasGroup(b);
+  if (ga >= 0 && ga === gb) return 0.88;
+  const ta = a.split(' ').filter(Boolean);
+  const tb = b.split(' ').filter(Boolean);
+  if (!ta.length || !tb.length) return 0;
+  let inter = 0;
+  ta.forEach(function(t) { if (tb.indexOf(t) >= 0) inter++; });
+  const union = new Set(ta.concat(tb)).size;
+  const jacc = inter / union;
+  // tokens significativos (≥4) compartidos
+  const sig = ta.filter(function(t) { return t.length >= 4 && tb.indexOf(t) >= 0; });
+  if (sig.length && jacc >= 0.4) return 0.55 + jacc * 0.3;
+  return jacc >= 0.6 ? jacc : 0;
+}
+
+function pmBestSacMatch(planName, sacList, usedIds) {
+  let best = null;
+  let bestScore = 0;
+  sacList.forEach(function(c) {
+    if (!c || usedIds.has(c.id)) return;
+    const score = pmNameMatchScore(planName, c.nombre);
+    if (score > bestScore) {
+      bestScore = score;
+      best = c;
+    }
+  });
+  if (best && bestScore >= 0.55) {
+    usedIds.add(best.id);
+    return best;
+  }
+  return null;
+}
+
+function pmSacPagadoAcum(c) {
+  if (typeof sacCargaPagadoAcum === 'function') return sacCargaPagadoAcum(c);
+  if (!c) return 0;
+  if (c.estado === 'pagado') return Number(c.monto) || 0;
+  if (c.pagadoParcial != null && c.pagadoParcial > 0) return Number(c.pagadoParcial) || 0;
+  return 0;
+}
+
+function pmSacPendienteAcum(c) {
+  if (typeof sacCargaPendienteAcum === 'function') return sacCargaPendienteAcum(c);
+  if (!c) return 0;
+  if (c.estado === 'pagado' || c.estado === 'pausa') return 0;
+  return Math.max(0, (Number(c.monto) || 0) - pmSacPagadoAcum(c));
+}
+
+/**
+ * Cruza el plan con SAC: lo pagado aparece como pagado y no suma a compromisos pendientes.
+ * No muta sacCargas.
+ */
+function pmApplySacSync(weeks) {
+  if (!weeks || !weeks.length) return weeks;
+  let paidN = 0, partialN = 0, matchedN = 0;
+  weeks.forEach(function(w) {
+    const sacList = pmCollectSacForWeek(w);
+    const used = new Set();
+    let pending = 0;
+    let paid = 0;
+    let planned = 0;
+    (w.expense || []).forEach(function(item) {
+      const amt = Number(item.amount) || 0;
+      planned += amt;
+      const hit = pmBestSacMatch(item.name, sacList, used);
+      item.sacEstado = null;
+      item.sacId = null;
+      item.sacNombre = null;
+      item.paid = false;
+      item.partial = false;
+      item.amountPending = amt;
+      if (!hit) {
+        pending += amt;
+        return;
+      }
+      matchedN++;
+      item.sacEstado = hit.estado || 'nopagado';
+      item.sacId = hit.id;
+      item.sacNombre = hit.nombre;
+      if (hit.estado === 'pagado') {
+        item.paid = true;
+        item.amountPending = 0;
+        paid += amt;
+        paidN++;
+      } else if (hit.estado === 'parcial' || pmSacPagadoAcum(hit) > 0) {
+        item.partial = true;
+        const pend = Math.min(amt, pmSacPendienteAcum(hit));
+        item.amountPending = pend;
+        item.sacPagado = pmSacPagadoAcum(hit);
+        pending += pend;
+        paid += Math.max(0, amt - pend);
+        partialN++;
+      } else if (hit.estado === 'pausa') {
+        item.sacEstado = 'pausa';
+        pending += amt; // sigue comprometido salvo que se considere pausa = no sale
+      } else {
+        pending += amt;
+      }
+    });
+    w.totalOutPlanned = planned;
+    w.totalPaidFromSac = paid;
+    w.totalOut = pending; // compromisos pendientes (para rojo / neto)
+  });
+  weeks._sacSync = { paidN: paidN, partialN: partialN, matchedN: matchedN };
+  return weeks;
+}
+
+/** Llamar desde SAC al marcar/desmarcar pagos (solo refresca UI del plan). */
+function pmOnSacCargasChanged() {
+  try {
+    if (pmOnSacCargasChanged._timer) clearTimeout(pmOnSacCargasChanged._timer);
+    pmOnSacCargasChanged._timer = setTimeout(function() {
+      const el = document.getElementById('semanas');
+      if (!el) return;
+      // Refrescar siempre que exista el panel (aunque no esté visible: next open queda al día)
+      if (typeof renderWeeks === 'function') renderWeeks();
+    }, 80);
+  } catch (e) {}
 }
 
 function pmNavMonth(delta) {
@@ -9218,13 +9461,17 @@ function pmExportPdf() {
       '<div style="font-size:11px;margin-bottom:6px;">Entradas ' + fmt(w.totalIn) + ' · Compromisos ' + fmt(w.totalOut) + ' · Neto ' + fmt(n) + '</div>' +
       '<table class="print-table"><thead><tr><th></th><th>Ítem</th><th>Monto</th></tr></thead><tbody>' +
       (w.income || []).map(i => '<tr><td>💰</td><td>' + esc(i.name) + (i.mode === 'override' ? ' (manual)' : '') + '</td><td style="text-align:right;">' + fmt(i.amount) + '</td></tr>').join('') +
-      (w.expense || []).map(i => '<tr><td>📤</td><td>' + esc(i.name) + (i.mode === 'override' ? ' (manual)' : '') + '</td><td style="text-align:right;">' + fmt(i.amount) + '</td></tr>').join('') +
+      (w.expense || []).map(i => {
+        const st = i.paid ? ' · ✓ PAGADO SAC' : (i.partial ? ' · parcial SAC' : '');
+        const amt = i.paid ? '✓ Pagado' : (i.partial ? fmt(i.amountPending) + ' pend.' : fmt(i.amount));
+        return '<tr' + (i.paid ? ' style="opacity:.55;text-decoration:line-through"' : '') + '><td>📤</td><td>' + esc(i.name) + (i.mode === 'override' ? ' (manual)' : '') + st + '</td><td style="text-align:right;">' + amt + '</td></tr>';
+      }).join('') +
       '</tbody></table></div>';
   }).join('');
   const html = '<div class="print-page"><div class="print-header"><div class="print-title">' + esc(title) + '</div>' +
-    '<div class="print-sub">Aquí Jaime · sin Gestión/Sebastián · ' + new Date().toLocaleString('es-CL') + '</div></div>' +
+    '<div class="print-sub">Aquí Jaime · sin Gestión/Sebastián · sync SAC · ' + new Date().toLocaleString('es-CL') + '</div></div>' +
     '<div class="print-sec"><div class="print-sec-title">Resumen periodo</div>' +
-    '<p>Entradas <b>' + fmt(sumIn) + '</b> · Compromisos <b>' + fmt(sumOut) + '</b> · Neto <b>' + fmt(net) + '</b></p></div>' +
+    '<p>Entradas <b>' + fmt(sumIn) + '</b> · Compromisos pendientes <b>' + fmt(sumOut) + '</b> · Neto <b>' + fmt(net) + '</b></p></div>' +
     weekBlocks + pactHtml + '</div>';
   const area = document.getElementById('pdf-print-area');
   if (!area) { notify('⚠ Sin área de impresión'); return; }
@@ -9697,10 +9944,17 @@ function renderWeeks() {
     const overloaded = weeks.filter(w => w.totalOut > w.totalIn).length;
     const sumElBanner = document.getElementById('pm-month-summary');
     if (sumElBanner) {
-      sumElBanner.innerHTML = 'Entradas: <b>' + fmt(sumIn) + '</b> · Compromisos (sin Sebastián): <b>' + fmt(sumOut) +
+      const sync = weeks._sacSync || {};
+      const paidSum = weeks.reduce((s, w) => s + (w.totalPaidFromSac || 0), 0);
+      const syncNote = (sync.paidN || sync.partialN)
+        ? (' · SAC: <b style="color:#047857;">' + (sync.paidN || 0) + ' pagado(s)</b>' +
+          (sync.partialN ? ', ' + sync.partialN + ' parcial(es)' : '') +
+          (paidSum ? ' (−' + fmt(paidSum) + ' del pendiente)' : ''))
+        : ' · SAC sincronizado (sin pagos cruzados aún)';
+      sumElBanner.innerHTML = 'Entradas: <b>' + fmt(sumIn) + '</b> · Compromisos pendientes: <b>' + fmt(sumOut) +
         '</b> · Neto: <b style="color:' + (net >= 0 ? '#059669' : '#be123c') + '">' + fmt(net) + '</b>' +
         (overloaded ? ' · <span style="color:#be123c;font-weight:700;">' + overloaded + ' tramo(s) en rojo</span>' : ' · sin sobrecarga') +
-        '. Proveedores: <b>Facturas / Pactos → Plan semana</b>.';
+        syncNote + '. Proveedores: <b>Facturas / Pactos → Plan semana</b>.';
     }
     const pactBox = document.getElementById('pm-pactos-link');
     if (pactBox && typeof pactosCxpMonthPlanSummary === 'function') {
@@ -9727,7 +9981,7 @@ function renderWeeks() {
       return `<div class="week-sum-card" style="border-top:3px solid ${w.color}">
         <div class="week-sum-label">${w.label} · ${w.dates}</div>
         <div class="week-sum-val" style="color:${netColor}">${fmt(net)}</div>
-        <div class="week-sum-sub">Egresos: ${fmt(w.totalOut)}${net < 0 ? ' · 🔴' : ''}</div>
+        <div class="week-sum-sub">Pendiente: ${fmt(w.totalOut)}${(w.totalPaidFromSac ? ' · pagado SAC ' + fmt(w.totalPaidFromSac) : '')}${net < 0 ? ' · 🔴' : ''}</div>
         <div class="week-balance-bar" style="background:#f0f3f4;border-radius:3px;height:5px;overflow:hidden;margin-top:6px;">
           <div style="width:${barPct}%;height:100%;background:${w.color};border-radius:3px;"></div>
         </div>
@@ -9740,7 +9994,7 @@ function renderWeeks() {
 
   const modeIcon = m => m === 'fixed' ? '📌' : m === 'weekly' ? '🔄' : m === 'override' ? '✋' : '⚖️';
   const itemRow = (i, wi, side) => {
-    const canMove = i.key && String(i.key).indexOf('@') < 0;
+    const canMove = i.key && String(i.key).indexOf('@') < 0 && !i.paid;
     const lockBtn = canMove
       ? `<button type="button" class="pm-mini" onclick="pmToggleLock('${esc(i.key)}')" title="Candado">${i.locked ? '🔒' : '🔓'}</button>`
       : '';
@@ -9748,13 +10002,28 @@ function renderWeeks() {
       ? `<button type="button" class="pm-mini" onclick="pmMoveItem('${esc(i.key)}',${wi},-1)" ${wi === 0 ? 'disabled' : ''}>←</button>` +
         `<button type="button" class="pm-mini" onclick="pmMoveItem('${esc(i.key)}',${wi},1)" ${wi >= weeks.length - 1 ? 'disabled' : ''}>→</button>`
       : '';
+    let amtHtml = fmt(i.amount);
+    let amtColor = side === 'income' ? 'var(--success)' : 'var(--danger)';
+    let sacBadge = '';
+    if (side === 'expense' && i.paid) {
+      amtHtml = '✓ Pagado';
+      amtColor = 'var(--success)';
+      sacBadge = '<span class="pm-sac-badge paid" title="Pagado en SAC' + (i.sacNombre ? ': ' + esc(i.sacNombre) : '') + '">SAC</span>';
+    } else if (side === 'expense' && i.partial) {
+      amtHtml = fmt(i.amountPending) + ' pend.';
+      amtColor = '#b45309';
+      sacBadge = '<span class="pm-sac-badge parcial" title="Abono parcial en SAC">parcial</span>';
+    } else if (side === 'expense' && i.sacEstado === 'pausa') {
+      sacBadge = '<span class="pm-sac-badge pausa" title="En pausa en SAC">pausa</span>';
+    }
     const amtClick = canMove
-      ? `onclick="pmEditItemAmount('${esc(i.key)}','${esc(i.name)}',${Number(i.amount) || 0})" style="cursor:pointer;color:${side === 'income' ? 'var(--success)' : 'var(--danger)'}"`
-      : `style="color:${side === 'income' ? 'var(--success)' : 'var(--danger)'}"`;
-    return `<div class="week-item${i.mode === 'weekly' ? ' is-weekly' : ''}${i.mode === 'override' ? ' is-override' : ''}">
+      ? `onclick="pmEditItemAmount('${esc(i.key)}','${esc(i.name)}',${Number(i.amount) || 0})" style="cursor:pointer;color:${amtColor}"`
+      : `style="color:${amtColor}"`;
+    const paidCls = i.paid ? ' is-paid' : (i.partial ? ' is-parcial' : '');
+    return `<div class="week-item${i.mode === 'weekly' ? ' is-weekly' : ''}${i.mode === 'override' ? ' is-override' : ''}${paidCls}">
       <span class="week-item-pin">${modeIcon(i.mode)}</span>
-      <span class="week-item-name">${esc(i.name)}${i.day ? ` <em style="font-size:10px;color:var(--text-faint)">(día ${i.day})</em>` : ''}${i.mode === 'override' ? ' <em style="font-size:10px;color:#7c3aed;">manual</em>' : ''}</span>
-      <span class="week-item-amt" ${amtClick}>${fmt(i.amount)}</span>
+      <span class="week-item-name">${esc(i.name)}${i.day ? ` <em style="font-size:10px;color:var(--text-faint)">(día ${i.day})</em>` : ''}${i.mode === 'override' ? ' <em style="font-size:10px;color:#7c3aed;">manual</em>' : ''}${sacBadge}</span>
+      <span class="week-item-amt" ${amtClick}>${amtHtml}</span>
       <span class="pm-item-actions">${lockBtn}${moveBtns}</span>
     </div>`;
   };
@@ -9809,7 +10078,7 @@ function renderWeeks() {
       <div class="week-body">
         <div class="week-sec-label income">💰 Entradas · ${fmt(w.totalIn)}</div>
         ${incRows}
-        <div class="week-sec-label expense" style="margin-top:10px">📤 Compromisos · ${fmt(w.totalOut)}</div>
+        <div class="week-sec-label expense" style="margin-top:10px">📤 Compromisos pendientes · ${fmt(w.totalOut)}${w.totalPaidFromSac ? ` <span style="font-weight:600;color:var(--success);">· pagado SAC ${fmt(w.totalPaidFromSac)}</span>` : ''}</div>
         ${expRows}
         ${pactBlock}
       </div>
@@ -27427,7 +27696,7 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.14.4"></script>
+<script src="js/sac.js?v=2026.12.14.5"></script>
 <script src="js/pactos-cxp.js?v=2026.12.12.5"></script>
 <script>
 

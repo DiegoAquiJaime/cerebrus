@@ -1911,6 +1911,10 @@ function sacCalcBalance() {
   updateDashSac(disponible, porPagar, pagado, ventasEstPendientes, balance);
   sacUpdateFinPanelBalance();
   if (typeof updateTotalDisponible === 'function') updateTotalDisponible();
+  // Plan mensual / proyección: reflejar pagos SAC sin mutar cargas
+  try {
+    if (typeof pmOnSacCargasChanged === 'function') pmOnSacCargasChanged();
+  } catch (e) {}
 }
 
 function sacUpdateFinPanelBalance() {
