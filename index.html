@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.14.3">
+<meta name="cerebrus-version" content="2026.12.14.4">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.14.3';
+  var bootVer = '2026.12.14.4';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -7878,7 +7878,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.14.3';
+const APP_VERSION = '2026.12.14.4';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -8783,6 +8783,14 @@ function pmEnsureState() {
   if (!state.planMensual.overrides || typeof state.planMensual.overrides !== 'object') state.planMensual.overrides = {};
   if (!state.planMensual.locks || typeof state.planMensual.locks !== 'object') state.planMensual.locks = {};
   if (!state.planMensual.amountOverrides || typeof state.planMensual.amountOverrides !== 'object') state.planMensual.amountOverrides = {};
+  if (!state.planMensual.flexPlacements || typeof state.planMensual.flexPlacements !== 'object') state.planMensual.flexPlacements = {};
+  // Restaurar periodo guardado (plan 5 semanas / rango custom)
+  if (!_pmCustomRange && state.planMensual.periodo && state.planMensual.periodo.start && state.planMensual.periodo.end) {
+    _pmCustomRange = {
+      start: state.planMensual.periodo.start,
+      end: state.planMensual.periodo.end
+    };
+  }
   return state.planMensual;
 }
 
@@ -8925,6 +8933,33 @@ function calcWeeks() {
     }
   });
 
+  const flexPlacements = state.planMensual.flexPlacements || {};
+  const isCustom = !!( _pmCustomRange && _pmCustomRange.start && _pmCustomRange.end );
+
+  function pmPlaceFixedDayInPeriod(secKey, item, amount, key) {
+    const day = Number(item.day) || 0;
+    if (day < 1) return false;
+    let placed = false;
+    weeks.forEach((w, wi) => {
+      let cur = new Date(w.startDate.getFullYear(), w.startDate.getMonth(), w.startDate.getDate());
+      const end = w.endDate;
+      while (cur <= end) {
+        const last = new Date(cur.getFullYear(), cur.getMonth() + 1, 0).getDate();
+        if (day <= last && cur.getDate() === day) {
+          pmPushItem(weeks, wi, 'expense', {
+            name: item.name, amount, mode: 'fixed', day: day,
+            section: secKey, key: key + '@' + wi, locked: locks[key] !== false,
+            kind: 'fijo'
+          });
+          placed = true;
+          break;
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+    });
+    return placed;
+  }
+
   // ── EGRESOS (sin gestión/Sebastián) ──
   const expKeys = ['mercaderia', 'rrhh', 'operacion', 'pasivos', 'socias'];
   expKeys.forEach(secKey => {
@@ -8933,45 +8968,123 @@ function calcWeeks() {
       if (!amount) return;
       if (pmIsSebasItem(item.name)) return;
       const key = pmItemKey(secKey, item);
-      if (ov[key] != null && weeks[ov[key]]) {
-        pmPushItem(weeks, ov[key], 'expense', { name: item.name, amount, mode: 'override', day: item.day, key, locked: !!locks[key], section: secKey });
+
+      // Colocaciones flex explícitas del plan (p.ej. chef en S1/S2/S5)
+      if (Array.isArray(flexPlacements[key]) && flexPlacements[key].length) {
+        flexPlacements[key].forEach(wi => {
+          if (!weeks[wi]) return;
+          pmPushItem(weeks, wi, 'expense', {
+            name: item.name, amount, mode: 'auto', section: secKey,
+            key: key + '@' + wi, locked: false, kind: 'flex'
+          });
+        });
         return;
       }
+
+      if (ov[key] != null && weeks[ov[key]]) {
+        pmPushItem(weeks, ov[key], 'expense', {
+          name: item.name, amount, mode: 'override', day: item.day, key,
+          locked: !!locks[key], section: secKey, kind: 'flex'
+        });
+        return;
+      }
+
+      // De una vez con fecha (payDate YYYY-MM-DD) — p.ej. Lavín
+      const payDate = item.payDate || item.onceDate || '';
+      if ((item.once || item.freq === 0) && payDate) {
+        const d = pmYmdToDate(payDate);
+        const wi = pmBucketIndexForDate(d, weeks);
+        if (wi >= 0) {
+          pmPushItem(weeks, wi, 'expense', {
+            name: item.name, amount, mode: 'fixed', day: d.getDate(),
+            section: secKey, key, locked: true, kind: 'fijo', payDate: payDate
+          });
+        }
+        return;
+      }
+
       if (item.freq === 4) {
         weeks.forEach((w, wi) => {
-          pmPushItem(weeks, wi, 'expense', { name: item.name, amount, mode: 'weekly', section: secKey, key: key + '@' + wi, locked: true });
+          const isAnexo = /ANEXO/i.test(String(item.note || ''));
+          pmPushItem(weeks, wi, 'expense', {
+            name: item.name, amount, mode: 'weekly', section: secKey,
+            key: key + '@' + wi, locked: true,
+            kind: isAnexo ? 'anexo' : 'flex'
+          });
         });
       } else if (item.freq === 2) {
         [0, 2].forEach(wi => {
           if (!weeks[wi]) return;
-          pmPushItem(weeks, wi, 'expense', { name: item.name, amount, mode: 'fixed', day: wi === 0 ? 15 : 30, section: secKey, key: key + '@' + wi, locked: true });
+          pmPushItem(weeks, wi, 'expense', {
+            name: item.name, amount, mode: 'fixed', day: wi === 0 ? 15 : 30,
+            section: secKey, key: key + '@' + wi, locked: true, kind: 'flex'
+          });
         });
       } else if (item.freq === 30) {
         weeks.forEach((w, wi) => {
           const dias = Math.max(1, Math.round((w.endDate - w.startDate) / 86400000) + 1);
           const amt = Math.round(amount * dias);
-          pmPushItem(weeks, wi, 'expense', { name: item.name + ' (diario)', amount: amt, mode: 'weekly', section: secKey, key: key + '@' + wi, locked: true });
+          pmPushItem(weeks, wi, 'expense', {
+            name: item.name + ' (diario)', amount: amt, mode: 'weekly',
+            section: secKey, key: key + '@' + wi, locked: true, kind: 'flex'
+          });
         });
-      } else {
-        const wk = dayToWeek(item.day, _pmYear, _pmMonth);
-        if (wk > 0) {
-          pmPushItem(weeks, wk - 1, 'expense', { name: item.name, amount, mode: 'fixed', day: item.day, section: secKey, key, locked: locks[key] !== false });
+      } else if (item.day > 0) {
+        if (isCustom) {
+          pmPlaceFixedDayInPeriod(secKey, item, amount, key);
         } else {
-          autoQueue.push({ side: 'expense', item, section: secKey, amount, key, mode: 'auto' });
+          const wk = dayToWeek(item.day, _pmYear, _pmMonth);
+          if (wk > 0) {
+            pmPushItem(weeks, wk - 1, 'expense', {
+              name: item.name, amount, mode: 'fixed', day: item.day,
+              section: secKey, key, locked: locks[key] !== false, kind: 'fijo'
+            });
+          } else {
+            autoQueue.push({ side: 'expense', item, section: secKey, amount, key, mode: 'auto' });
+          }
         }
+      } else {
+        autoQueue.push({ side: 'expense', item, section: secKey, amount, key, mode: 'auto' });
       }
     });
   });
 
-  // Reparto greedy de movibles (menor totalOut); respetar override ya aplicado
+  // Reparto greedy de movibles: en periodo custom, 1× por mes calendario en la semana más liviana de ese mes
   autoQueue.sort((a, b) => b.amount - a.amount).forEach(q => {
     if (ov[q.key] != null && weeks[ov[q.key]]) {
-      pmPushItem(weeks, ov[q.key], q.side, { name: q.item.name, amount: q.amount, mode: 'override', key: q.key, locked: !!locks[q.key], section: q.section });
+      pmPushItem(weeks, ov[q.key], q.side, {
+        name: q.item.name, amount: q.amount, mode: 'override', key: q.key,
+        locked: !!locks[q.key], section: q.section, kind: 'flex'
+      });
+      return;
+    }
+    if (isCustom) {
+      // 1× por mes del startDate del tramo (evita duplicar en semanas que cruzan mes)
+      const months = {};
+      weeks.forEach((w, wi) => {
+        const mk = w.startDate.getFullYear() + '-' + w.startDate.getMonth();
+        if (!months[mk]) months[mk] = [];
+        months[mk].push(wi);
+      });
+      Object.keys(months).forEach(mk => {
+        const candidates = months[mk];
+        let best = candidates[0];
+        candidates.forEach(wi => {
+          if (weeks[wi].totalOut < weeks[best].totalOut) best = wi;
+        });
+        pmPushItem(weeks, best, q.side, {
+          name: q.item.name, amount: q.amount, mode: 'auto', key: q.key + '@' + best,
+          locked: false, section: q.section, kind: 'flex'
+        });
+      });
       return;
     }
     const minW = weeks.reduce((a, b) => (b.totalOut < a.totalOut ? b : a));
     const wi = weeks.indexOf(minW);
-    pmPushItem(weeks, wi, q.side, { name: q.item.name, amount: q.amount, mode: 'auto', key: q.key, locked: false, section: q.section });
+    pmPushItem(weeks, wi, q.side, {
+      name: q.item.name, amount: q.amount, mode: 'auto', key: q.key,
+      locked: false, section: q.section, kind: 'flex'
+    });
   });
 
   return weeks;
@@ -27314,7 +27427,7 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.14.3"></script>
+<script src="js/sac.js?v=2026.12.14.4"></script>
 <script src="js/pactos-cxp.js?v=2026.12.12.5"></script>
 <script>
 

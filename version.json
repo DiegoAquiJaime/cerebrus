@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.14.3",
-  "notes": "Lista maestra EN BLANCO: nombres del maestro + montos/días/freq vacíos; Mercadería solo «Mercadería semanal»; sin Gestión Sebastián."
+  "version": "2026.12.14.4",
+  "notes": "Plan 5 semanas fijos/flex en planMensual; FOGAPE chico cuota 11; Lavín payDate; proyección respeta periodo y flexPlacements."
 }
