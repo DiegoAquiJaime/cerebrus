@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.14.9">
+<meta name="cerebrus-version" content="2026.12.14.10">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.14.9';
+  var bootVer = '2026.12.14.10';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -2754,24 +2754,25 @@ body.dark-mode .pi-page-title{color:#f5f5f7;}
 
 
 @media print {
+  @page { size: letter; margin: 10mm 12mm; }
   body{display:block;height:auto;background:white;}
   nav, .topbar, .btn-group, .btn-add, .btn-del, .notif, .tab-content:not(#pdf-print-area){display:none!important;}
   #pdf-print-area{display:block!important;}
-  .print-page{page-break-after:always;padding:20px 30px;}
+  .print-page{page-break-after:always;padding:12px 8px;}
   .print-page:last-child{page-break-after:avoid;}
-  .print-header{border-bottom:3px solid #2c3e50;padding-bottom:12px;margin-bottom:20px;}
-  .print-title{font-size:20px;font-weight:800;color:#2c3e50;}
-  .print-sub{font-size:11px;color:#7f8c8d;margin-top:3px;}
-  .print-kpi-row{display:flex;gap:16px;margin-bottom:20px;}
-  .print-kpi{flex:1;border:1.5px solid #e2e8ec;border-radius:8px;padding:12px 14px;}
-  .print-kpi-label{font-size:var(--fs-xxs);font-weight:700;color:var(--text-faint);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;}
-  .print-kpi-val{font-size:18px;font-weight:800;color:#2c3e50;}
-  .print-kpi-sub{font-size:10px;color:var(--text-faint);margin-top:2px;}
-  .print-sec{margin-bottom:16px;}
-  .print-sec-title{font-size:10px;font-weight:700;background:#eef2f3;padding:7px 10px;border-left:4px solid #e67e22;margin-bottom:6px;}
-  .print-table{width:100%;border-collapse:collapse;font-size:10px;}
-  .print-table th{background:#f5f7f8;font-weight:700;color:#7f8c8d;font-size:var(--fs-xxs);text-transform:uppercase;padding:6px 8px;text-align:left;border-bottom:1.5px solid #e2e8ec;}
-  .print-table td{padding:5px 8px;border-bottom:1px solid #f0f2f3;}
+  .print-header{border-bottom:2.5px solid #2c3e50;padding-bottom:8px;margin-bottom:12px;}
+  .print-title{font-size:18px;font-weight:800;color:#2c3e50;letter-spacing:-.02em;}
+  .print-sub{font-size:10px;color:#7f8c8d;margin-top:2px;}
+  .print-kpi-row{display:flex;gap:8px;margin-bottom:12px;}
+  .print-kpi{flex:1;border:1.5px solid #e2e8ec;border-radius:6px;padding:8px 10px;}
+  .print-kpi-label{font-size:8px;font-weight:700;color:#7f8c8d;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px;}
+  .print-kpi-val{font-size:14px;font-weight:800;color:#2c3e50;}
+  .print-kpi-sub{font-size:9px;color:#7f8c8d;margin-top:1px;}
+  .print-sec{margin-bottom:10px;}
+  .print-sec-title{font-size:9px;font-weight:700;background:#eef2f3;padding:5px 8px;border-left:3px solid #e67e22;margin-bottom:4px;}
+  .print-table{width:100%;border-collapse:collapse;font-size:9px;}
+  .print-table th{background:#f5f7f8;font-weight:700;color:#7f8c8d;font-size:8px;text-transform:uppercase;padding:4px 6px;text-align:left;border-bottom:1.5px solid #e2e8ec;}
+  .print-table td{padding:3px 6px;border-bottom:1px solid #f0f2f3;}
   .print-table td:last-child{text-align:right;font-weight:700;}
   .print-table .total-row td{font-weight:800;background:#f9f9f9;border-top:2px solid #e2e8ec;}
   .print-bar-section{margin-bottom:16px;}
@@ -2801,6 +2802,25 @@ body.dark-mode .pi-page-title{color:#f5f5f7;}
   .print-table.lista-maestra.lm-blank-form td:last-child{text-align:left;font-weight:400;}
   .print-lm-note{font-size:9px;color:#64748b;margin:0 0 10px;}
   .print-lm-meta{font-size:10px;color:#334155;margin:0 0 10px;}
+  /* Informe proyección mensual — compacto carta */
+  .pm-informe.print-page{padding:4px 2px;}
+  .pm-informe .print-header{margin-bottom:8px;padding-bottom:6px;}
+  .pm-informe .print-title{font-size:16px;}
+  .pm-informe .print-kpi-val{font-size:13px;}
+  .pm-informe .print-table{font-size:8px;}
+  .pm-informe .print-table th{font-size:7.5px;padding:3px 4px;}
+  .pm-informe .print-table td{padding:2px 4px;line-height:1.25;}
+  .pm-informe .pm-week-block{page-break-inside:avoid;margin-bottom:8px;border:1px solid #e2e8ec;border-radius:4px;padding:5px 6px;}
+  .pm-informe .pm-week-head{font-size:9px;font-weight:800;color:#0f766e;margin-bottom:3px;display:flex;justify-content:space-between;gap:8px;}
+  .pm-informe .pm-week-meta{font-size:8px;color:#64748b;margin-bottom:4px;}
+  .pm-informe .pm-two-col{display:flex;gap:8px;align-items:flex-start;}
+  .pm-informe .pm-two-col > div{flex:1;min-width:0;}
+  .pm-informe .pm-col-title{font-size:7.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#64748b;margin-bottom:2px;}
+  .pm-informe .pm-net-pos{color:#047857;}
+  .pm-informe .pm-net-neg{color:#be123c;}
+  .pm-informe .pm-foot{font-size:8px;color:#64748b;margin-top:6px;border-top:1px solid #e2e8ec;padding-top:4px;}
+  .pm-informe .print-table td.pm-num, .pm-informe .print-table th.pm-num{text-align:right;}
+  .pm-informe .print-table td.pm-left{text-align:left;font-weight:400;}
   input, select {border:none!important;background:transparent!important;font-weight:600;}
 }
 
@@ -4736,7 +4756,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
           <button type="button" class="fac-btn primary" onclick="pmAutoRedistribute()" style="min-height:40px;">⚖️ Re-repartir movibles</button>
           <button type="button" class="fac-btn" onclick="pmClearOverrides()" style="min-height:40px;">↩ Limpiar overrides</button>
-          <button type="button" class="fac-btn" onclick="pmExportPdf()" style="min-height:40px;">📑 PDF plan mensual</button>
+          <button type="button" class="fac-btn" onclick="pmExportPdf()" style="min-height:40px;" title="Informe por mes · tamaño carta">📑 Informe proyección (carta)</button>
         </div>
         <p class="pcx-note" style="margin-top:8px;">📌 fecha fija · 🔄 semanal · ⚖️ auto. Usá ← → en ítems movibles para reasignar semana (queda guardado como override). Candado = no mover.</p>
       </div>
@@ -7889,7 +7909,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.14.9';
+const APP_VERSION = '2026.12.14.10';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -9600,47 +9620,175 @@ function pmClearOverrides() {
   notify('↩ Overrides limpiados');
 }
 
+/** Agrupa tramos de proyección por mes civil (YYYY-MM). */
+function pmGroupWeeksByMonth(weeks) {
+  const map = {};
+  const order = [];
+  (weeks || []).forEach(function(w, wi) {
+    let mk = w.monthKey;
+    if (!mk && w.startDate) {
+      const d = w.startDate;
+      mk = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+    if (!mk) mk = 'periodo';
+    if (!map[mk]) {
+      map[mk] = { monthKey: mk, weeks: [] };
+      order.push(mk);
+    }
+    map[mk].weeks.push({ w: w, wi: wi });
+  });
+  return order.map(function(mk) { return map[mk]; });
+}
+
+function pmMonthTitleFromKey(mk) {
+  const p = String(mk || '').split('-');
+  if (p.length >= 2) {
+    const y = parseInt(p[0], 10);
+    const m = parseInt(p[1], 10) - 1;
+    if (y && m >= 0 && m < 12) return (CAL_MONTHS_ES[m] || mk) + ' ' + y;
+  }
+  if (_pmCustomRange) return 'Periodo ' + _pmCustomRange.start + ' → ' + _pmCustomRange.end;
+  return (CAL_MONTHS_ES[_pmMonth] || '') + ' ' + _pmYear;
+}
+
+/** Informe proyección por mes · tamaño carta (Letter). */
 function pmExportPdf() {
   const weeks = calcWeeks();
-  const sumIn = weeks.reduce((s, w) => s + w.totalIn, 0);
-  const sumOut = weeks.reduce((s, w) => s + w.totalOut, 0);
-  const net = sumIn - sumOut;
-  const title = _pmCustomRange
-    ? ('Plan periodo ' + _pmCustomRange.start + ' → ' + _pmCustomRange.end)
-    : ('Plan mensual ' + (CAL_MONTHS_ES[_pmMonth] || '') + ' ' + _pmYear);
-  let pactHtml = '';
-  try {
-    if (typeof pactosCxpMonthPlanSummary === 'function' && !_pmCustomRange) {
-      const rows = pactosCxpMonthPlanSummary(_pmYear, _pmMonth);
-      if (rows.length) {
-        pactHtml = '<div class="print-sec"><div class="print-sec-title">Pactos/CxP (planes semanales)</div><table class="print-table"><thead><tr><th>Semana</th><th>Planificado</th><th>Confirmado</th><th>En plan</th></tr></thead><tbody>' +
-          rows.map(r => '<tr><td>' + esc(r.semana_inicio) + ' → ' + esc(r.semana_fin) + '</td><td style="text-align:right;">' + fmt(r.planificado) + '</td><td style="text-align:right;">' + fmt(r.pagado) + '</td><td style="text-align:right;">' + fmt(r.programado) + '</td></tr>').join('') +
-          '</tbody></table></div>';
-      }
-    }
-  } catch (e) {}
-  const weekBlocks = weeks.map(w => {
-    const n = w.totalIn - w.totalOut;
-    const flag = n < 0 ? ' 🔴 sobrecarga' : '';
-    return '<div class="print-sec"><div class="print-sec-title">' + esc(w.label) + ' · ' + esc(w.dates) + flag + '</div>' +
-      '<div style="font-size:11px;margin-bottom:6px;">Entradas ' + fmt(w.totalIn) + ' · Compromisos ' + fmt(w.totalOut) + ' · Neto ' + fmt(n) + '</div>' +
-      '<table class="print-table"><thead><tr><th></th><th>Ítem</th><th>Monto</th></tr></thead><tbody>' +
-      (w.income || []).map(i => '<tr><td>💰</td><td>' + esc(i.name) + (i.mode === 'override' ? ' (manual)' : '') + '</td><td style="text-align:right;">' + fmt(i.amount) + '</td></tr>').join('') +
-      (w.expense || []).map(i => {
-        const st = i.paid ? ' · ✓ PAGADO SAC' : (i.partial ? ' · parcial SAC' : '');
-        const amt = i.paid ? '✓ Pagado' : (i.partial ? fmt(i.amountPending) + ' pend.' : fmt(i.amount));
-        return '<tr' + (i.paid ? ' style="opacity:.55;text-decoration:line-through"' : '') + '><td>📤</td><td>' + esc(i.name) + (i.mode === 'override' ? ' (manual)' : '') + st + '</td><td style="text-align:right;">' + amt + '</td></tr>';
-      }).join('') +
-      '</tbody></table></div>';
+  if (!weeks.length) { notify('⚠ Sin tramos para imprimir'); return; }
+  const groups = pmGroupWeeksByMonth(weeks);
+  const pctLbl = Math.round(pmMercPct() * 1000) / 10;
+  const ts = new Date().toLocaleString('es-CL', { timeZone: 'America/Santiago' });
+
+  const rowAmt = function(i) {
+    if (i.paid) return '✓ Pagado';
+    if (i.partial) return fmt(i.amountPending) + ' pend.';
+    return fmt(i.amount);
+  };
+  const rowName = function(i) {
+    let n = String(i.name || '');
+    if (i.mode === 'override') n += ' (manual)';
+    if (i.paid) n += ' · SAC';
+    else if (i.partial) n += ' · parcial';
+    else if (i.fromSac) n += ' · SAC';
+    else if (i.mercDerived) n += ' · ⅓ venta';
+    if (i.day) n += ' · d' + i.day;
+    return n;
+  };
+
+  const pages = groups.map(function(g) {
+    const list = g.weeks;
+    const sumVenta = list.reduce(function(s, x) { return s + (x.w.ventaProyectada || 0); }, 0);
+    const sumMerc = list.reduce(function(s, x) { return s + (x.w.mercaderiaProyectada || 0); }, 0);
+    const sumIn = list.reduce(function(s, x) { return s + x.w.totalIn; }, 0);
+    const sumOut = list.reduce(function(s, x) { return s + x.w.totalOut; }, 0);
+    const net = sumIn - sumOut;
+    const netCls = net >= 0 ? 'pm-net-pos' : 'pm-net-neg';
+    const mesTitle = pmMonthTitleFromKey(g.monthKey);
+
+    const kpi = '<div class="print-kpi-row">' +
+      '<div class="print-kpi"><div class="print-kpi-label">Venta proyectada</div><div class="print-kpi-val">' + fmt(sumVenta) + '</div><div class="print-kpi-sub">' + list.length + ' tramo(s)</div></div>' +
+      '<div class="print-kpi"><div class="print-kpi-label">Mercadería (' + pctLbl + '%)</div><div class="print-kpi-val">' + fmt(sumMerc) + '</div><div class="print-kpi-sub">⅓ abastecimiento</div></div>' +
+      '<div class="print-kpi"><div class="print-kpi-label">Compromisos pend.</div><div class="print-kpi-val">' + fmt(sumOut) + '</div><div class="print-kpi-sub">Entradas ' + fmt(sumIn) + '</div></div>' +
+      '<div class="print-kpi"><div class="print-kpi-label">Balance mes</div><div class="print-kpi-val ' + netCls + '">' + fmt(net) + '</div><div class="print-kpi-sub">' + (net >= 0 ? 'Holgura' : 'Sobrecarga') + '</div></div>' +
+      '</div>';
+
+    const resumenRows = list.map(function(x) {
+      const w = x.w;
+      const n = w.totalIn - w.totalOut;
+      const cls = n >= 0 ? 'pm-net-pos' : 'pm-net-neg';
+      return '<tr>' +
+        '<td class="pm-left">' + esc(w.label) + '</td>' +
+        '<td class="pm-left">' + esc(w.dates) + '</td>' +
+        '<td class="pm-num">' + fmt(w.ventaProyectada || 0) + '</td>' +
+        '<td class="pm-num">' + fmt(w.mercaderiaProyectada || 0) + '</td>' +
+        '<td class="pm-num">' + fmt(w.totalIn) + '</td>' +
+        '<td class="pm-num">' + fmt(w.totalOut) + '</td>' +
+        '<td class="pm-num ' + cls + '">' + fmt(n) + '</td>' +
+        '</tr>';
+    }).join('') +
+      '<tr class="total-row">' +
+      '<td class="pm-left" colspan="2">Total ' + esc(mesTitle) + '</td>' +
+      '<td class="pm-num">' + fmt(sumVenta) + '</td>' +
+      '<td class="pm-num">' + fmt(sumMerc) + '</td>' +
+      '<td class="pm-num">' + fmt(sumIn) + '</td>' +
+      '<td class="pm-num">' + fmt(sumOut) + '</td>' +
+      '<td class="pm-num ' + netCls + '">' + fmt(net) + '</td>' +
+      '</tr>';
+
+    const resumen = '<div class="print-sec"><div class="print-sec-title">Resumen por tramo</div>' +
+      '<table class="print-table"><thead><tr>' +
+      '<th>Tramo</th><th>Fechas</th><th class="pm-num">Venta</th><th class="pm-num">Merc.</th><th class="pm-num">Entradas</th><th class="pm-num">Compromisos</th><th class="pm-num">Balance</th>' +
+      '</tr></thead><tbody>' + resumenRows + '</tbody></table></div>';
+
+    const weekBlocks = list.map(function(x) {
+      const w = x.w;
+      const n = w.totalIn - w.totalOut;
+      const cls = n >= 0 ? 'pm-net-pos' : 'pm-net-neg';
+      const inc = (w.income || []).map(function(i) {
+        return '<tr' + (i.paid ? ' style="opacity:.55"' : '') + '><td class="pm-left">' + esc(rowName(i)) + '</td><td class="pm-num">' + rowAmt(i) + '</td></tr>';
+      }).join('') || '<tr><td class="pm-left" colspan="2">Sin entradas</td></tr>';
+      const exp = (w.expense || []).map(function(i) {
+        return '<tr' + (i.paid ? ' style="opacity:.55;text-decoration:line-through"' : '') + '><td class="pm-left">' + esc(rowName(i)) + '</td><td class="pm-num">' + rowAmt(i) + '</td></tr>';
+      }).join('') || '<tr><td class="pm-left" colspan="2">Sin egresos</td></tr>';
+      return '<div class="pm-week-block">' +
+        '<div class="pm-week-head"><span>' + esc(w.label) + ' · ' + esc(w.dates) + '</span><span class="' + cls + '">Balance ' + fmt(n) + '</span></div>' +
+        '<div class="pm-week-meta">Venta ' + fmt(w.ventaProyectada || 0) + ' · Merc ' + fmt(w.mercaderiaProyectada || 0) +
+          ' · Entradas ' + fmt(w.totalIn) + ' · Compromisos ' + fmt(w.totalOut) +
+          (w.totalPaidFromSac ? ' · pagado SAC ' + fmt(w.totalPaidFromSac) : '') + '</div>' +
+        '<div class="pm-two-col">' +
+          '<div><div class="pm-col-title">Entradas</div><table class="print-table"><thead><tr><th>Ítem</th><th class="pm-num">Monto</th></tr></thead><tbody>' + inc + '</tbody></table></div>' +
+          '<div><div class="pm-col-title">Egresos / compromisos</div><table class="print-table"><thead><tr><th>Ítem</th><th class="pm-num">Monto</th></tr></thead><tbody>' + exp + '</tbody></table></div>' +
+        '</div></div>';
+    }).join('');
+
+    return '<div class="print-page pm-informe">' +
+      '<div class="print-header">' +
+        '<div class="print-title">Proyección mensual · ' + esc(mesTitle) + '</div>' +
+        '<div class="print-sub">Aquí Jaime · Cerebrus · sin Gestión/Sebastián · venta ficticia editable · mercadería ' + pctLbl + '% · ' + ts + '</div>' +
+      '</div>' +
+      kpi + resumen +
+      '<div class="print-sec"><div class="print-sec-title">Detalle por tramo</div>' + weekBlocks + '</div>' +
+      '<div class="pm-foot">Informe tamaño carta · un mes por hoja de resumen+detalle · balance = entradas − compromisos pendientes</div>' +
+      '</div>';
   }).join('');
-  const html = '<div class="print-page"><div class="print-header"><div class="print-title">' + esc(title) + '</div>' +
-    '<div class="print-sub">Aquí Jaime · sin Gestión/Sebastián · sync SAC · ' + new Date().toLocaleString('es-CL') + '</div></div>' +
-    '<div class="print-sec"><div class="print-sec-title">Resumen periodo</div>' +
-    '<p>Entradas <b>' + fmt(sumIn) + '</b> · Compromisos pendientes <b>' + fmt(sumOut) + '</b> · Neto <b>' + fmt(net) + '</b></p></div>' +
-    weekBlocks + pactHtml + '</div>';
+
+  // Portada multi-mes si hay más de un mes
+  let cover = '';
+  if (groups.length > 1) {
+    const allIn = weeks.reduce(function(s, w) { return s + w.totalIn; }, 0);
+    const allOut = weeks.reduce(function(s, w) { return s + w.totalOut; }, 0);
+    const allNet = allIn - allOut;
+    const coverRows = groups.map(function(g) {
+      const list = g.weeks;
+      const vin = list.reduce(function(s, x) { return s + x.w.totalIn; }, 0);
+      const vout = list.reduce(function(s, x) { return s + x.w.totalOut; }, 0);
+      const vv = list.reduce(function(s, x) { return s + (x.w.ventaProyectada || 0); }, 0);
+      const n = vin - vout;
+      return '<tr><td class="pm-left">' + esc(pmMonthTitleFromKey(g.monthKey)) + '</td>' +
+        '<td class="pm-num">' + list.length + '</td>' +
+        '<td class="pm-num">' + fmt(vv) + '</td>' +
+        '<td class="pm-num">' + fmt(vin) + '</td>' +
+        '<td class="pm-num">' + fmt(vout) + '</td>' +
+        '<td class="pm-num ' + (n >= 0 ? 'pm-net-pos' : 'pm-net-neg') + '">' + fmt(n) + '</td></tr>';
+    }).join('');
+    cover = '<div class="print-page pm-informe">' +
+      '<div class="print-header"><div class="print-title">Proyección · resumen multi-mes</div>' +
+      '<div class="print-sub">Aquí Jaime · Cerebrus · ' + ts + '</div></div>' +
+      '<div class="print-kpi-row">' +
+        '<div class="print-kpi"><div class="print-kpi-label">Meses</div><div class="print-kpi-val">' + groups.length + '</div></div>' +
+        '<div class="print-kpi"><div class="print-kpi-label">Entradas</div><div class="print-kpi-val">' + fmt(allIn) + '</div></div>' +
+        '<div class="print-kpi"><div class="print-kpi-label">Compromisos</div><div class="print-kpi-val">' + fmt(allOut) + '</div></div>' +
+        '<div class="print-kpi"><div class="print-kpi-label">Balance periodo</div><div class="print-kpi-val ' + (allNet >= 0 ? 'pm-net-pos' : 'pm-net-neg') + '">' + fmt(allNet) + '</div></div>' +
+      '</div>' +
+      '<div class="print-sec"><div class="print-sec-title">Por mes</div>' +
+      '<table class="print-table"><thead><tr><th>Mes</th><th class="pm-num">Tramos</th><th class="pm-num">Venta</th><th class="pm-num">Entradas</th><th class="pm-num">Compromisos</th><th class="pm-num">Balance</th></tr></thead>' +
+      '<tbody>' + coverRows + '</tbody></table></div>' +
+      '<div class="pm-foot">Siguen hojas por mes · tamaño carta</div></div>';
+  }
+
   const area = document.getElementById('pdf-print-area');
   if (!area) { notify('⚠ Sin área de impresión'); return; }
-  area.innerHTML = html;
+  area.innerHTML = cover + pages;
   area.style.display = 'block';
   setTimeout(function() {
     window.print();
@@ -9649,7 +9797,7 @@ function pmExportPdf() {
       area.innerHTML = '';
     }, 800);
   }, 200);
-  notify('🖨 PDF plan mensual → imprimir');
+  notify('🖨 Informe proyección · ' + groups.length + ' mes(es) · tamaño carta');
 }
 
 // ============================================================
@@ -27913,7 +28061,7 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.14.9"></script>
+<script src="js/sac.js?v=2026.12.14.10"></script>
 <script src="js/pactos-cxp.js?v=2026.12.12.5"></script>
 <script>
 
