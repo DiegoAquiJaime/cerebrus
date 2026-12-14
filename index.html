@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.14.6">
+<meta name="cerebrus-version" content="2026.12.14.7">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.14.6';
+  var bootVer = '2026.12.14.7';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -7888,7 +7888,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.14.6';
+const APP_VERSION = '2026.12.14.7';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -8794,12 +8794,16 @@ function pmEnsureState() {
   if (!state.planMensual.locks || typeof state.planMensual.locks !== 'object') state.planMensual.locks = {};
   if (!state.planMensual.amountOverrides || typeof state.planMensual.amountOverrides !== 'object') state.planMensual.amountOverrides = {};
   if (!state.planMensual.flexPlacements || typeof state.planMensual.flexPlacements !== 'object') state.planMensual.flexPlacements = {};
-  // Restaurar periodo guardado (plan 5 semanas / rango custom)
-  if (!_pmCustomRange && state.planMensual.periodo && state.planMensual.periodo.start && state.planMensual.periodo.end) {
-    _pmCustomRange = {
-      start: state.planMensual.periodo.start,
-      end: state.planMensual.periodo.end
-    };
+  // Restaurar periodo: meses civiles no usan _pmCustomRange (tramos = getCalWeekRanges)
+  if (state.planMensual.periodo && state.planMensual.periodo.start && state.planMensual.periodo.end) {
+    if (state.planMensual.periodo.mode === 'meses-civiles') {
+      _pmCustomRange = null;
+    } else if (!_pmCustomRange) {
+      _pmCustomRange = {
+        start: state.planMensual.periodo.start,
+        end: state.planMensual.periodo.end
+      };
+    }
   }
   return state.planMensual;
 }
@@ -8822,15 +8826,51 @@ function pmDateToYmd(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
-/** Buckets de tramos para el periodo activo (mes civil o rango custom). */
+/** Buckets de tramos para el periodo activo (mes civil, multi-mes civil, o rango custom). */
 function pmGetPeriodBuckets() {
+  const pm = (state && state.planMensual) || {};
+  const per = pm.periodo || {};
+  // Multi-mes con semanas civiles Cerebrus (4 tramos/mes, largo variable)
+  if (per.mode === 'meses-civiles' && per.start && per.end) {
+    const start = pmYmdToDate(per.start);
+    const end = pmYmdToDate(per.end);
+    if (!start || !end || end < start) return [];
+    const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    const buckets = [];
+    let y = start.getFullYear();
+    let m = start.getMonth();
+    const endY = end.getFullYear();
+    const endM = end.getMonth();
+    let n = 1;
+    while (y < endY || (y === endY && m <= endM)) {
+      const ranges = getCalWeekRanges(y, m);
+      ranges.forEach(function(r, i) {
+        buckets.push({
+          n: n,
+          label: MESES[m] + ' · S' + (i + 1),
+          dates: r.start + '–' + r.end + ' ' + MESES[m] + ' ' + y,
+          rangeStart: r.start,
+          rangeEnd: r.end,
+          startDate: new Date(y, m, r.start),
+          endDate: new Date(y, m, r.end),
+          color: WEEK_COLORS[(n - 1) % WEEK_COLORS.length],
+          monthKey: y + '-' + String(m + 1).padStart(2, '0'),
+          income: [], expense: [], totalIn: 0, totalOut: 0
+        });
+        n++;
+      });
+      m++;
+      if (m > 11) { m = 0; y++; }
+      if (n > 24) break;
+    }
+    return buckets;
+  }
   if (_pmCustomRange && _pmCustomRange.start && _pmCustomRange.end) {
     const start = pmYmdToDate(_pmCustomRange.start);
     const end = pmYmdToDate(_pmCustomRange.end);
     if (!start || !end || end < start) return [];
     const buckets = [];
     let cur = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-    // Align to Monday of containing week for first bucket start label, but clip to range
     let n = 1;
     while (cur <= end && n <= 12) {
       const bStart = new Date(cur);
@@ -9972,9 +10012,14 @@ function renderWeeks() {
 
   const lbl = document.getElementById('pm-period-label');
   if (lbl) {
-    lbl.textContent = _pmCustomRange
-      ? (_pmCustomRange.start + ' → ' + _pmCustomRange.end)
-      : ((CAL_MONTHS_ES[_pmMonth] || '') + ' ' + _pmYear);
+    const per = (state.planMensual && state.planMensual.periodo) || {};
+    if (per.mode === 'meses-civiles' && per.label) {
+      lbl.textContent = per.label + ' (' + (per.start || '') + ' → ' + (per.end || '') + ')';
+    } else if (_pmCustomRange) {
+      lbl.textContent = _pmCustomRange.start + ' → ' + _pmCustomRange.end;
+    } else {
+      lbl.textContent = (CAL_MONTHS_ES[_pmMonth] || '') + ' ' + _pmYear;
+    }
   }
 
   try {
@@ -27742,7 +27787,7 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.14.6"></script>
+<script src="js/sac.js?v=2026.12.14.7"></script>
 <script src="js/pactos-cxp.js?v=2026.12.12.5"></script>
 <script>
 
