@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.14.7">
+<meta name="cerebrus-version" content="2026.12.14.8">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.14.7';
+  var bootVer = '2026.12.14.8';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -7888,7 +7888,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.14.7';
+const APP_VERSION = '2026.12.14.8';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -8794,6 +8794,13 @@ function pmEnsureState() {
   if (!state.planMensual.locks || typeof state.planMensual.locks !== 'object') state.planMensual.locks = {};
   if (!state.planMensual.amountOverrides || typeof state.planMensual.amountOverrides !== 'object') state.planMensual.amountOverrides = {};
   if (!state.planMensual.flexPlacements || typeof state.planMensual.flexPlacements !== 'object') state.planMensual.flexPlacements = {};
+  if (!state.planMensual.proyeccion || typeof state.planMensual.proyeccion !== 'object') {
+    state.planMensual.proyeccion = {};
+  }
+  const proy = state.planMensual.proyeccion;
+  if (proy.ventaDefault == null || proy.ventaDefault === '') proy.ventaDefault = 60000000;
+  if (proy.mercPct == null || !(Number(proy.mercPct) > 0)) proy.mercPct = 1 / 3;
+  if (!proy.ventasPorSemana || typeof proy.ventasPorSemana !== 'object') proy.ventasPorSemana = {};
   // Restaurar periodo: meses civiles no usan _pmCustomRange (tramos = getCalWeekRanges)
   if (state.planMensual.periodo && state.planMensual.periodo.start && state.planMensual.periodo.end) {
     if (state.planMensual.periodo.mode === 'meses-civiles') {
@@ -8806,6 +8813,49 @@ function pmEnsureState() {
     }
   }
   return state.planMensual;
+}
+
+/** Venta proyectada (ficticia) de un tramo — editable en la vista. */
+function pmVentaSemana(wi) {
+  pmEnsureState();
+  const proy = state.planMensual.proyeccion || {};
+  const map = proy.ventasPorSemana || {};
+  const raw = map[wi] != null ? map[wi] : map[String(wi)];
+  if (raw != null && raw !== '') return Math.max(0, Number(raw) || 0);
+  return Math.max(0, Number(proy.ventaDefault) || 60000000);
+}
+
+/** % de la venta destinado a abastecimiento / Mercadería semanal (default 1/3). */
+function pmMercPct() {
+  pmEnsureState();
+  const pct = Number((state.planMensual.proyeccion || {}).mercPct);
+  return pct > 0 ? pct : (1 / 3);
+}
+
+function pmMercaderiaFromVenta(wi) {
+  return Math.round(pmVentaSemana(wi) * pmMercPct());
+}
+
+function pmIsMercaderiaSemanalItem(item) {
+  return /mercader[ií]a\s*semanal/i.test(String((item && item.name) || ''));
+}
+
+function pmEditVentaSemana(wi) {
+  pmEnsureState();
+  const cur = pmVentaSemana(wi);
+  const pct = pmMercPct();
+  const v = prompt(
+    'Venta proyectada — tramo ' + (Number(wi) + 1) + '\n\n' +
+    'Mercadería semanal = ' + Math.round(pct * 1000) / 10 + '% de la venta.\n' +
+    'Actual: ' + fmt(cur) + ' → mercadería ' + fmt(Math.round(cur * pct)),
+    (typeof fmtInputCL === 'function' ? fmtInputCL(cur) : String(cur))
+  );
+  if (v === null) return;
+  const n = (typeof parseNumCL === 'function' ? parseNumCL(v, false) : parseInt(String(v).replace(/[^\d]/g, ''), 10)) || 0;
+  state.planMensual.proyeccion.ventasPorSemana[String(wi)] = Math.max(0, n);
+  if (typeof markUnsaved === 'function') markUnsaved();
+  renderWeeks();
+  notify('✓ Venta tramo ' + (Number(wi) + 1) + ': ' + fmt(n) + ' · Mercadería ' + fmt(Math.round(n * pct)));
 }
 
 function pmItemKey(secKey, item) {
@@ -8949,6 +8999,25 @@ function calcWeeks() {
     return Number(item.amount) || 0;
   };
 
+  // ── Venta proyectada ficticia (editable por tramo) → ajusta Mercadería semanal ──
+  weeks.forEach(function(w, wi) {
+    const venta = pmVentaSemana(wi);
+    w.ventaProyectada = venta;
+    w.mercaderiaProyectada = Math.round(venta * pmMercPct());
+    if (venta > 0) {
+      pmPushItem(weeks, wi, 'income', {
+        name: 'Venta proyectada',
+        amount: venta,
+        mode: 'venta',
+        kind: 'venta',
+        key: 'proyeccion:venta@' + wi,
+        locked: false,
+        editableVenta: true,
+        section: 'proyeccion'
+      });
+    }
+  });
+
   // ── INGRESOS ──
   (state.ingresos || []).forEach(item => {
     const amount = resolveAmount('ingresos', item);
@@ -8984,7 +9053,8 @@ function calcWeeks() {
   });
 
   const flexPlacements = state.planMensual.flexPlacements || {};
-  const isCustom = !!( _pmCustomRange && _pmCustomRange.start && _pmCustomRange.end );
+  const isMesesCiviles = !!(state.planMensual.periodo && state.planMensual.periodo.mode === 'meses-civiles');
+  const isCustom = !!( _pmCustomRange && _pmCustomRange.start && _pmCustomRange.end ) || isMesesCiviles;
 
   function pmPlaceFixedDayInPeriod(secKey, item, amount, key) {
     const day = Number(item.day) || 0;
@@ -8995,14 +9065,20 @@ function calcWeeks() {
       const end = w.endDate;
       while (cur <= end) {
         const last = new Date(cur.getFullYear(), cur.getMonth() + 1, 0).getDate();
-        if (day <= last && cur.getDate() === day) {
-          pmPushItem(weeks, wi, 'expense', {
-            name: item.name, amount, mode: 'fixed', day: day,
-            section: secKey, key: key + '@' + wi, locked: locks[key] !== false,
-            kind: 'fijo'
-          });
-          placed = true;
-          break;
+        const target = day <= last ? day : last; // p.ej. día 30 en feb → 28
+        if (cur.getDate() === target && (day <= last || target === last)) {
+          // Evitar duplicar el "último día" en varias semanas: solo si target cae en este tramo
+          const isShortMonthFallback = day > last;
+          if (!isShortMonthFallback || cur.getDate() === last) {
+            pmPushItem(weeks, wi, 'expense', {
+              name: item.name, amount, mode: 'fixed', day: target,
+              section: secKey, key: key + '@' + wi, locked: locks[key] !== false,
+              kind: 'fijo',
+              dayException: isShortMonthFallback ? ('día ' + day + ' → ' + last) : null
+            });
+            placed = true;
+            break;
+          }
         }
         cur.setDate(cur.getDate() + 1);
       }
@@ -9056,10 +9132,18 @@ function calcWeeks() {
       if (item.freq === 4) {
         weeks.forEach((w, wi) => {
           const isAnexo = /ANEXO/i.test(String(item.note || ''));
+          let amt = amount;
+          let mercDerived = false;
+          if (secKey === 'mercaderia' && pmIsMercaderiaSemanalItem(item)) {
+            amt = pmMercaderiaFromVenta(wi);
+            mercDerived = true;
+          }
           pmPushItem(weeks, wi, 'expense', {
-            name: item.name, amount, mode: 'weekly', section: secKey,
+            name: item.name, amount: amt, mode: 'weekly', section: secKey,
             key: key + '@' + wi, locked: true,
-            kind: isAnexo ? 'anexo' : 'flex'
+            kind: isAnexo ? 'anexo' : 'flex',
+            mercDerived: mercDerived,
+            ventaBase: mercDerived ? pmVentaSemana(wi) : null
           });
         });
       } else if (item.freq === 2) {
@@ -10025,6 +10109,8 @@ function renderWeeks() {
   try {
     const sumIn = weeks.reduce((s, w) => s + w.totalIn, 0);
     const sumOut = weeks.reduce((s, w) => s + w.totalOut, 0);
+    const sumVenta = weeks.reduce((s, w) => s + (w.ventaProyectada || 0), 0);
+    const sumMerc = weeks.reduce((s, w) => s + (w.mercaderiaProyectada || 0), 0);
     const net = sumIn - sumOut;
     const overloaded = weeks.filter(w => w.totalOut > w.totalIn).length;
     const sumElBanner = document.getElementById('pm-month-summary');
@@ -10039,10 +10125,33 @@ function renderWeeks() {
       const syncNote = syncBits.length
         ? (' · SAC: ' + syncBits.join(' · '))
         : ' · SAC sincronizado';
-      sumElBanner.innerHTML = 'Entradas: <b>' + fmt(sumIn) + '</b> · Compromisos pendientes: <b>' + fmt(sumOut) +
-        '</b> · Neto: <b style="color:' + (net >= 0 ? '#059669' : '#be123c') + '">' + fmt(net) + '</b>' +
-        (overloaded ? ' · <span style="color:#be123c;font-weight:700;">' + overloaded + ' tramo(s) en rojo</span>' : ' · sin sobrecarga') +
-        syncNote + '. Proveedores: <b>Facturas / Pactos → Plan semana</b>.';
+      const pctLbl = Math.round(pmMercPct() * 1000) / 10;
+      // Totales por mes si hay monthKey
+      let mesBits = '';
+      try {
+        const byMes = {};
+        weeks.forEach(function(w) {
+          const mk = w.monthKey || 'periodo';
+          if (!byMes[mk]) byMes[mk] = { in: 0, out: 0, venta: 0 };
+          byMes[mk].in += w.totalIn;
+          byMes[mk].out += w.totalOut;
+          byMes[mk].venta += (w.ventaProyectada || 0);
+        });
+        const keys = Object.keys(byMes);
+        if (keys.length > 1 || (keys.length === 1 && keys[0] !== 'periodo')) {
+          mesBits = ' · ' + keys.map(function(mk) {
+            const b = byMes[mk];
+            const n = b.in - b.out;
+            return mk + ' balance <b style="color:' + (n >= 0 ? '#059669' : '#be123c') + '">' + fmt(n) + '</b>';
+          }).join(' · ');
+        }
+      } catch (e2) {}
+      sumElBanner.innerHTML = 'Venta proy.: <b>' + fmt(sumVenta) + '</b> · Mercadería (' + pctLbl + '%): <b>' + fmt(sumMerc) + '</b>' +
+        ' · Entradas: <b>' + fmt(sumIn) + '</b> · Compromisos pend.: <b>' + fmt(sumOut) +
+        '</b> · Balance: <b style="color:' + (net >= 0 ? '#059669' : '#be123c') + '">' + fmt(net) + '</b>' +
+        mesBits +
+        (overloaded ? ' · <span style="color:#be123c;font-weight:700;">' + overloaded + ' tramo(s) en rojo</span>' : '') +
+        syncNote + '. Click en <b>Venta proyectada</b> para editar por semana.';
     }
     const pactBox = document.getElementById('pm-pactos-link');
     if (pactBox && typeof pactosCxpMonthPlanSummary === 'function') {
@@ -10062,14 +10171,16 @@ function renderWeeks() {
 
   const sumEl = document.getElementById('week-summary');
   if (sumEl) {
-    sumEl.innerHTML = weeks.map(w => {
+    sumEl.innerHTML = weeks.map((w, wi) => {
       const net = w.totalIn - w.totalOut;
       const netColor = net >= 0 ? 'var(--success)' : 'var(--danger)';
       const barPct = Math.min(w.totalOut / maxOut * 100, 100).toFixed(1);
       return `<div class="week-sum-card" style="border-top:3px solid ${w.color}">
         <div class="week-sum-label">${w.label} · ${w.dates}</div>
         <div class="week-sum-val" style="color:${netColor}">${fmt(net)}</div>
+        <div class="week-sum-sub">Venta ${fmt(w.ventaProyectada || 0)} · Merc ${fmt(w.mercaderiaProyectada || 0)}</div>
         <div class="week-sum-sub">Pendiente: ${fmt(w.totalOut)}${(w.totalPaidFromSac ? ' · pagado SAC ' + fmt(w.totalPaidFromSac) : '')}${net < 0 ? ' · 🔴' : ''}</div>
+        <button type="button" class="pm-mini" style="margin-top:6px;width:100%;" onclick="pmEditVentaSemana(${wi})">Editar venta</button>
         <div class="week-balance-bar" style="background:#f0f3f4;border-radius:3px;height:5px;overflow:hidden;margin-top:6px;">
           <div style="width:${barPct}%;height:100%;background:${w.color};border-radius:3px;"></div>
         </div>
@@ -10080,8 +10191,16 @@ function renderWeeks() {
   const gridEl = document.getElementById('week-grid');
   if (!gridEl) return;
 
-  const modeIcon = m => m === 'fixed' ? '📌' : m === 'weekly' ? '🔄' : m === 'override' ? '✋' : m === 'sac' ? '🧾' : '⚖️';
+  const modeIcon = m => m === 'fixed' ? '📌' : m === 'weekly' ? '🔄' : m === 'override' ? '✋' : m === 'sac' ? '🧾' : m === 'venta' ? '💵' : '⚖️';
   const itemRow = (i, wi, side) => {
+    if (side === 'income' && i.editableVenta) {
+      return `<div class="week-item is-venta" style="cursor:pointer;" onclick="pmEditVentaSemana(${wi})" title="Click para editar venta de este tramo">
+        <span class="week-item-pin">${modeIcon('venta')}</span>
+        <span class="week-item-name">${esc(i.name)} <em style="font-size:10px;color:var(--text-faint);">(editable · merc=${Math.round(pmMercPct()*1000)/10}%)</em></span>
+        <span class="week-item-amt" style="color:var(--success)">${fmt(i.amount)}</span>
+        <span class="pm-item-actions"></span>
+      </div>`;
+    }
     const canMove = i.key && String(i.key).indexOf('@') < 0 && !i.paid && !i.fromSac;
     const lockBtn = canMove
       ? `<button type="button" class="pm-mini" onclick="pmToggleLock('${esc(i.key)}')" title="Candado">${i.locked ? '🔒' : '🔓'}</button>`
@@ -10105,6 +10224,8 @@ function renderWeeks() {
       sacBadge = '<span class="pm-sac-badge pausa" title="En pausa en SAC">pausa</span>';
     } else if (side === 'expense' && i.fromSac) {
       sacBadge = '<span class="pm-sac-badge nueva" title="Carga agregada en SAC (no está en el maestro)">SAC</span>';
+    } else if (side === 'expense' && i.mercDerived) {
+      sacBadge = '<span class="pm-sac-badge nueva" title="1/3 de venta proyectada ' + fmt(i.ventaBase || 0) + '">⅓ venta</span>';
     }
     const amtClick = canMove
       ? `onclick="pmEditItemAmount('${esc(i.key)}','${esc(i.name)}',${Number(i.amount) || 0})" style="cursor:pointer;color:${amtColor}"`
@@ -10175,8 +10296,12 @@ function renderWeeks() {
       </div>
       <div class="week-foot">
         <div class="week-net">
-          <span class="week-net-label">Resultado tramo</span>
+          <span class="week-net-label">Balance proy. (venta − compromisos)</span>
           <span class="week-net-val" style="color:${netColor}">${fmt(net)}</span>
+        </div>
+        <div style="font-size:10px;color:var(--text-faint);margin:4px 0 6px;">
+          Venta ${fmt(w.ventaProyectada || 0)} · Mercadería ⅓ ${fmt(w.mercaderiaProyectada || 0)}
+          · <button type="button" class="pcx-link-btn" onclick="pmEditVentaSemana(${wi})">editar venta</button>
         </div>
         <div class="week-bar-track">
           <div class="week-bar-fill" style="width:${barPct}%;background:${netColor}"></div>
@@ -27787,7 +27912,7 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.14.7"></script>
+<script src="js/sac.js?v=2026.12.14.8"></script>
 <script src="js/pactos-cxp.js?v=2026.12.12.5"></script>
 <script>
 
