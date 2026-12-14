@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.14.1",
-  "notes": "Lista maestra imprimible de cargas: casillas Semanal / De una vez / Quincenal / Mensual; freq 0 en Configuración; CSV alineado a nube."
+  "version": "2026.12.14.2",
+  "notes": "Lista maestra EN BLANCO para rellenar a mano (secciones + filas vacías + ○ frecuencia); opción con datos del sistema aparte."
 }

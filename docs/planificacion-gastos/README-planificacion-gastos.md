@@ -1,14 +1,16 @@
 # Planificación de gastos semanales — Aquí Jaime / Cerebrus
 
-**Lista maestra vigente (nube Configuración):** regenerar con:
+**Lista maestra EN BLANCO (rellenar a mano):** regenerar con:
 
 ```bash
 python3 docs/planificacion-gastos/generar_lista_maestra_cargas_pdf.py
+# opcional CSV desde nube (no afecta el PDF en blanco):
+python3 docs/planificacion-gastos/generar_lista_maestra_cargas_pdf.py --csv
 ```
 
-- `Lista-maestra-cargas-Cerebrus.pdf` — imprimible por sección + casillas Semanal / De una vez / Quincenal(veces) / Mensual(veces); también en Escritorio.
-- `01-gastos-recurrentes-maestro.csv` — alineado al `getState` de la nube.
-- En la app: **Exportar → Imprimir lista maestra** o botón en Configuración (v2026.12.14.1+).
+- `Lista-maestra-cargas-EN-BLANCO.pdf` — plantilla por sección: filas vacías + ○ Semanal / De una vez / Quincenal(veces) / Mensual(veces); también en Escritorio (y alias `Lista-maestra-cargas-Cerebrus.pdf`).
+- `01-gastos-recurrentes-maestro.csv` — solo con `--csv`, alineado al `getState` de la nube.
+- En la app (v2026.12.14.2+): **Exportar → Imprimir lista maestra (EN BLANCO)**; opcional «Con datos sistema».
 
 **Fuente histórica abajo:** respaldo Cerebrus 22-jun-2026 · **Horizonte:** 27-jul → 13-sep-2026.
 

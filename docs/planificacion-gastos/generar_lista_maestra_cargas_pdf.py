@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Lista maestra imprimible de cargas Cerebrus (Configuración).
+"""Lista maestra EN BLANCO para rellenar a mano (Configuración / plan de cargas).
 
-Fuente: nube getState (fallback: JSON local).
+Plantilla imprimible: títulos de sección + filas vacías (líneas) + casillas ○
+de frecuencia. Sin montos, días ni ● premarcados del sistema.
+
 Salida:
-  - Desktop/Lista-maestra-cargas-Cerebrus.pdf
+  - Desktop/Lista-maestra-cargas-EN-BLANCO.pdf
+  - Desktop/Lista-maestra-cargas-Cerebrus.pdf  (misma plantilla en blanco)
+  - docs/planificacion-gastos/Lista-maestra-cargas-EN-BLANCO.pdf
   - docs/planificacion-gastos/Lista-maestra-cargas-Cerebrus.pdf
-  - docs/planificacion-gastos/01-gastos-recurrentes-maestro.csv (alineado a nube)
 
-Cada fila incluye casillas para marcar a mano:
-  Semanal | De una vez | Quincenal (veces __) | Mensual (veces __)
-y marca la frecuencia actual del sistema (●).
+Opcional: --csv regenera 01-gastos-recurrentes-maestro.csv desde la nube
+(no afecta el PDF en blanco).
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import sys
@@ -23,7 +26,7 @@ from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 from reportlab.lib.pagesizes import letter
-from reportlab.lib.units import inch, mm
+from reportlab.lib.units import inch
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
@@ -34,10 +37,15 @@ API = (
     "https://script.google.com/macros/s/"
     "AKfycbzuICFPRwtELyBL4oOmcQXfc_JuFpulUF0MhaeCDrEw2q1IwnmyxkeCe40AtnleVNkZgQ/exec"
 )
+OUT_DOCS_BLANK = HERE / "Lista-maestra-cargas-EN-BLANCO.pdf"
 OUT_DOCS = HERE / "Lista-maestra-cargas-Cerebrus.pdf"
+OUT_DESKTOP_BLANK = Path.home() / "Desktop" / "Lista-maestra-cargas-EN-BLANCO.pdf"
 OUT_DESKTOP = Path.home() / "Desktop" / "Lista-maestra-cargas-Cerebrus.pdf"
 CSV_OUT = HERE / "01-gastos-recurrentes-maestro.csv"
 TZ = ZoneInfo("America/Santiago")
+
+# Filas vacías por sección (relleno a mano).
+BLANK_ROWS = 10
 
 SECTIONS = [
     ("ingresos", "Ingresos e inyecciones"),
@@ -47,8 +55,15 @@ SECTIONS = [
     ("pasivos", "Pasivos empresa"),
     ("socias", "Obligaciones socias"),
 ]
-GESTION_KEY = "gestion"
-GESTION_LABEL = "Gestión Sebastián (archivado — no entra al plan)"
+
+SECTION_COLORS = {
+    "ingresos": (0.15, 0.55, 0.35),
+    "mercaderia": (0.70, 0.30, 0.25),
+    "rrhh": (0.45, 0.25, 0.55),
+    "operacion": (0.15, 0.40, 0.65),
+    "pasivos": (0.65, 0.20, 0.20),
+    "socias": (0.10, 0.50, 0.45),
+}
 
 FREQ_META = {
     0: ("una", "De una vez"),
@@ -86,6 +101,16 @@ def clp(n: float | int | None) -> str:
     return "$" + f"{int(round(n)):,}".replace(",", ".")
 
 
+def circle(c: canvas.Canvas, x: float, y: float, filled: bool = False, r: float = 3.2) -> None:
+    c.setStrokeColorRGB(0.2, 0.22, 0.26)
+    c.setLineWidth(0.9)
+    c.setFillColorRGB(1, 1, 1)
+    c.circle(x, y, r, stroke=1, fill=1 if not filled else 1)
+    if filled:
+        c.setFillColorRGB(0.12, 0.35, 0.55)
+        c.circle(x, y, r, stroke=1, fill=1)
+
+
 def fetch_state() -> tuple[dict[str, Any], str]:
     url = API + "?action=getState"
     try:
@@ -106,7 +131,6 @@ def fetch_state() -> tuple[dict[str, Any], str]:
             key=lambda p: p.stat().st_mtime,
             reverse=True,
         )
-        # also try tmp
         candidates = list(backups) + [
             Path("/tmp/cerebrus-state.json"),
             Path("/tmp/cerebrus-master-cargas.json"),
@@ -137,7 +161,7 @@ def item_impact(item: dict[str, Any]) -> float:
     amt = float(item.get("amount") or 0)
     f = item_freq(item)
     if f == 0:
-        return amt  # de una vez: impacta una vez
+        return amt
     return amt * f
 
 
@@ -163,17 +187,6 @@ def day_label(item: dict[str, Any]) -> str:
     return "—"
 
 
-def circle(c: canvas.Canvas, x: float, y: float, filled: bool, r: float = 3.2) -> None:
-    c.setStrokeColorRGB(0.2, 0.22, 0.26)
-    c.setLineWidth(0.9)
-    if filled:
-        c.setFillColorRGB(0.12, 0.35, 0.55)
-        c.circle(x, y, r, stroke=1, fill=1)
-    else:
-        c.setFillColorRGB(1, 1, 1)
-        c.circle(x, y, r, stroke=1, fill=1)
-
-
 def write_csv(state: dict[str, Any], generated: str) -> None:
     rows: list[dict[str, Any]] = []
     n = 0
@@ -181,7 +194,7 @@ def write_csv(state: dict[str, Any], generated: str) -> None:
         for item in state.get(key) or []:
             n += 1
             f = item_freq(item)
-            code, fname = FREQ_META.get(f, ("men", "Mensual"))
+            _code, fname = FREQ_META.get(f, ("men", "Mensual"))
             rows.append(
                 {
                     "id": f"{key[:3].upper()}{n:02d}",
@@ -216,7 +229,9 @@ def write_csv(state: dict[str, Any], generated: str) -> None:
         w.writerows(rows)
 
 
-class PdfBuilder:
+class BlankPdfBuilder:
+    """Plantilla en blanco: secciones + filas vacías + ○ frecuencia."""
+
     def __init__(self, path: Path, body: str, bold: str):
         self.path = path
         self.body = body
@@ -257,26 +272,27 @@ class PdfBuilder:
         if self.y - need < self.m + 18:
             self.new_page(title, subtitle + "  ·  (cont.)")
 
-    def legend(self) -> None:
+    def meta_line(self) -> None:
         c = self.c
-        c.setFont(self.body, 7.5)
-        c.setFillColorRGB(0.30, 0.32, 0.36)
-        msg = (
-            "Frecuencia en papel: marque ○ → ●.  "
-            "Sistema actual = círculo relleno.  "
-            "Semanal=×4 · Quincenal=×2 · Mensual=×1 · De una vez=1 pago · Diario=×30.  "
-            "Impacto mensual = monto × factor (una vez = monto)."
+        c.setFont(self.body, 9)
+        c.setFillColorRGB(0.20, 0.22, 0.26)
+        c.drawString(self.m, self.y, "Semana: _______________  al  _______________")
+        c.drawRightString(
+            self.W - self.m, self.y, "Quién llena: ____________________"
         )
-        c.drawString(self.m, self.y, msg)
+        self.y -= 14
+        c.setFont(self.body, 7.5)
+        c.setFillColorRGB(0.35, 0.37, 0.42)
+        c.drawString(
+            self.m,
+            self.y,
+            "Plantilla en blanco — rellenar a mano.  "
+            "Marque ○ frecuencia.  Sin Gestión Sebastián.  "
+            "Semanal · De una vez · Quincenal (veces __) · Mensual (veces __).",
+        )
         self.y -= 12
-        # mini legend boxes
         x = self.m
-        for label, key in (
-            ("Semanal", "sem"),
-            ("De una vez", "una"),
-            ("Quincenal + veces", "qui"),
-            ("Mensual + veces", "men"),
-        ):
+        for label in ("Semanal", "De una vez", "Quincenal + veces", "Mensual + veces"):
             circle(c, x + 4, self.y + 2, False, 2.8)
             c.setFont(self.body, 7)
             c.setFillColorRGB(0.25, 0.27, 0.30)
@@ -284,8 +300,8 @@ class PdfBuilder:
             x += 118
         self.y -= 14
 
-    def section_header(self, label: str, subtotal: float, color=(0.12, 0.35, 0.55)) -> None:
-        self.ensure(36, "Lista maestra de cargas", "")
+    def section_header(self, label: str, color: tuple[float, float, float]) -> None:
+        self.ensure(40, "Lista maestra de cargas (EN BLANCO)", "rellenar a mano")
         c = self.c
         c.setFillColorRGB(*color)
         c.roundRect(self.m, self.y - 4, self.W - 2 * self.m, 16, 3, stroke=0, fill=1)
@@ -293,16 +309,30 @@ class PdfBuilder:
         c.setFont(self.bold, 9)
         c.drawString(self.m + 8, self.y, label.upper())
         c.setFont(self.body, 8)
-        c.drawRightString(self.W - self.m - 8, self.y, f"Subtotal impacto: {clp(subtotal)}")
+        c.drawRightString(self.W - self.m - 8, self.y, "rellenar a mano")
         self.y -= 18
+
+    def _cols(self) -> dict[str, float]:
+        left = self.m
+        right = self.W - self.m
+        return {
+            "name": left,
+            "amt": left + 200,
+            "day": left + 248,
+            "sem": left + 290,
+            "una": left + 318,
+            "qui": left + 350,
+            "men": left + 420,
+            "notes": right,
+        }
 
     def col_headers(self) -> None:
         c = self.c
         c.setFont(self.bold, 7)
         c.setFillColorRGB(0.45, 0.47, 0.52)
         xs = self._cols()
-        c.drawString(xs["name"], self.y, "ÍTEM")
-        c.drawRightString(xs["amt"], self.y, "MONTO")
+        c.drawString(xs["name"], self.y, "ÍTEM (opcional)")
+        c.drawCentredString(xs["amt"] - 20, self.y, "MONTO")
         c.drawCentredString(xs["day"], self.y, "DÍA")
         c.drawCentredString(xs["sem"], self.y, "SEM")
         c.drawCentredString(xs["una"], self.y, "1×")
@@ -310,267 +340,121 @@ class PdfBuilder:
         c.drawString(xs["qui"] + 10, self.y, "veces")
         c.drawCentredString(xs["men"], self.y, "MEN")
         c.drawString(xs["men"] + 10, self.y, "veces")
-        c.drawRightString(xs["imp"], self.y, "IMPACTO MES")
+        c.drawRightString(xs["notes"], self.y, "NOTAS")
         self.y -= 4
         c.setStrokeColorRGB(0.85, 0.86, 0.88)
         c.setLineWidth(0.5)
         c.line(self.m, self.y, self.W - self.m, self.y)
         self.y -= 10
 
-    def _cols(self) -> dict[str, float]:
-        # layout tuned for letter + checkboxes
-        left = self.m
-        right = self.W - self.m
-        return {
-            "name": left,
-            "amt": left + 228,
-            "day": left + 262,
-            "sem": left + 300,
-            "una": left + 328,
-            "qui": left + 360,
-            "men": left + 430,
-            "imp": right,
-        }
-
-    def draw_row(
-        self,
-        item: dict[str, Any],
-        zebra: bool,
-        highlight_weekly: bool,
-    ) -> None:
-        self.ensure(22, "Lista maestra de cargas", "")
+    def blank_row(self, zebra: bool) -> None:
+        self.ensure(22, "Lista maestra de cargas (EN BLANCO)", "rellenar a mano")
         c = self.c
         xs = self._cols()
-        row_h = 18
+        row_h = 20
         y0 = self.y - 4
         if zebra:
             c.setFillColorRGB(0.97, 0.975, 0.98)
             c.rect(self.m, y0 - 2, self.W - 2 * self.m, row_h, stroke=0, fill=1)
-        if highlight_weekly and item_freq(item) == 4:
-            c.setFillColorRGB(0.93, 0.96, 1.0)
-            c.rect(self.m, y0 - 2, self.W - 2 * self.m, row_h, stroke=0, fill=1)
 
-        name = str(item.get("name") or "").strip() or "(sin nombre)"
-        amt = float(item.get("amount") or 0)
-        f = item_freq(item)
-        imp = item_impact(item)
+        # Ruled underlines for hand writing
+        c.setStrokeColorRGB(0.72, 0.74, 0.78)
+        c.setLineWidth(0.55)
+        baseline = self.y - 1
 
-        c.setFillColorRGB(0.12, 0.14, 0.18)
-        c.setFont(self.bold if f == 4 else self.body, 8)
-        # truncate name
-        max_w = xs["amt"] - xs["name"] - 8
-        while c.stringWidth(name, c._fontname, 8) > max_w and len(name) > 4:
-            name = name[:-2] + "…"
-        c.drawString(xs["name"], self.y, name)
+        # ítem
+        c.line(xs["name"], baseline, xs["amt"] - 28, baseline)
+        # monto
+        c.line(xs["amt"] - 24, baseline, xs["day"] - 14, baseline)
+        # día
+        c.line(xs["day"] - 10, baseline, xs["sem"] - 12, baseline)
 
-        c.setFont(self.body, 8)
-        c.setFillColorRGB(0.15, 0.17, 0.20)
-        c.drawRightString(xs["amt"], self.y, clp(amt) if amt else "—")
-        c.setFillColorRGB(0.35, 0.37, 0.42)
-        c.drawCentredString(xs["day"], self.y, day_label(item))
+        # empty frequency circles
+        for cx in (xs["sem"], xs["una"], xs["qui"], xs["men"]):
+            circle(c, cx, self.y + 2.2, False)
 
-        # frequency circles — filled = current system value
-        for key, cx in (
-            ("sem", xs["sem"]),
-            ("una", xs["una"]),
-            ("qui", xs["qui"]),
-            ("men", xs["men"]),
-        ):
-            filled = (
-                (key == "sem" and f == 4)
-                or (key == "una" and f == 0)
-                or (key == "qui" and f == 2)
-                or (key == "men" and f in (1, 30))
-            )
-            # diario maps to mensual checkbox with note in veces
-            circle(c, cx, self.y + 2.2, filled)
-
-        # blank "veces" underlines for hand fill (pre-fill system times)
+        # veces blanks
         c.setStrokeColorRGB(0.55, 0.57, 0.62)
         c.setLineWidth(0.6)
-        # quincenal veces
-        qx1, qx2 = xs["qui"] + 10, xs["qui"] + 42
-        c.line(qx1, self.y - 1, qx2, self.y - 1)
-        c.setFont(self.body, 7)
-        c.setFillColorRGB(0.45, 0.47, 0.52)
-        if f == 2:
-            c.drawCentredString((qx1 + qx2) / 2, self.y + 1, "2")
-        # mensual veces
-        mx1, mx2 = xs["men"] + 10, xs["men"] + 42
-        c.line(mx1, self.y - 1, mx2, self.y - 1)
-        if f == 1:
-            c.drawCentredString((mx1 + mx2) / 2, self.y + 1, "1")
-        elif f == 30:
-            c.drawCentredString((mx1 + mx2) / 2, self.y + 1, "30")
-        elif f == 4:
-            # also show 4 as hint under sem? optional blank for override
-            pass
+        c.line(xs["qui"] + 10, baseline, xs["qui"] + 42, baseline)
+        c.line(xs["men"] + 10, baseline, xs["men"] + 42, baseline)
 
-        c.setFillColorRGB(0.10, 0.12, 0.16)
-        c.setFont(self.bold, 8)
-        c.drawRightString(xs["imp"], self.y, clp(imp) if (amt or f == 0) else "—")
+        # notas
+        c.setStrokeColorRGB(0.72, 0.74, 0.78)
+        c.setLineWidth(0.55)
+        c.line(xs["men"] + 48, baseline, xs["notes"], baseline)
+
         self.y -= row_h
-
-    def footnote_gestion(self, items: list[dict[str, Any]]) -> None:
-        if not items:
-            return
-        self.ensure(40, "Lista maestra de cargas", "")
-        c = self.c
-        tot = sum(item_impact(i) for i in items)
-        c.setFont(self.body, 7.5)
-        c.setFillColorRGB(0.45, 0.35, 0.20)
-        c.drawString(
-            self.m,
-            self.y,
-            f"Nota: {GESTION_LABEL} — {len(items)} ítems · impacto ref. {clp(tot)} (excluido del plan operativo).",
-        )
-        self.y -= 12
 
     def save(self) -> None:
         self.c.save()
 
 
-def build_pdf(state: dict[str, Any], source: str, out: Path) -> dict[str, Any]:
+def build_blank_pdf(out: Path, rows_per_section: int = BLANK_ROWS) -> None:
     body, bold = try_fonts()
     now = datetime.now(TZ)
     gen = now.strftime("%d-%m-%Y %H:%M")
     subtitle = (
-        f"Generado {gen} (America/Santiago)  ·  Fuente: {source}  ·  Montos CLP"
+        f"Plantilla EN BLANCO · rellenar a mano · Generado {gen} (America/Santiago)"
     )
 
-    stats = {
-        "weekly": 0,
-        "monthly": 0,
-        "biweekly": 0,
-        "once": 0,
-        "daily": 0,
-        "sections": {},
-        "total_impact": 0.0,
-        "weekly_impact": 0.0,
-    }
-
-    pdf = PdfBuilder(out, body, bold)
-    pdf.new_page("Lista maestra de cargas (Configuración)", subtitle)
-    pdf.legend()
+    pdf = BlankPdfBuilder(out, body, bold)
+    pdf.new_page("Lista maestra de cargas — EN BLANCO", subtitle)
+    pdf.meta_line()
 
     for key, label in SECTIONS:
-        items = list(state.get(key) or [])
-        sub = sum(item_impact(i) for i in items)
-        stats["sections"][key] = {"label": label, "count": len(items), "subtotal": sub}
-        stats["total_impact"] += sub
-        color = {
-            "ingresos": (0.15, 0.55, 0.35),
-            "mercaderia": (0.70, 0.30, 0.25),
-            "rrhh": (0.45, 0.25, 0.55),
-            "operacion": (0.15, 0.40, 0.65),
-            "pasivos": (0.65, 0.20, 0.20),
-            "socias": (0.10, 0.50, 0.45),
-        }.get(key, (0.20, 0.30, 0.45))
-        pdf.section_header(label, sub, color)
+        color = SECTION_COLORS.get(key, (0.20, 0.30, 0.45))
+        pdf.section_header(label, color)
         pdf.col_headers()
-        for idx, item in enumerate(items):
-            f = item_freq(item)
-            if f == 4:
-                stats["weekly"] += 1
-                stats["weekly_impact"] += float(item.get("amount") or 0)
-            elif f == 1:
-                stats["monthly"] += 1
-            elif f == 2:
-                stats["biweekly"] += 1
-            elif f == 0:
-                stats["once"] += 1
-            elif f == 30:
-                stats["daily"] += 1
-            pdf.draw_row(item, zebra=idx % 2 == 1, highlight_weekly=True)
+        for i in range(rows_per_section):
+            pdf.blank_row(zebra=i % 2 == 1)
 
-    gestion = list(state.get(GESTION_KEY) or [])
-    pdf.footnote_gestion(gestion)
-
-    # Page 2: only week-to-week recurrents
-    weekly_rows: list[tuple[str, dict[str, Any]]] = []
-    for key, label in SECTIONS:
-        for item in state.get(key) or []:
-            if item_freq(item) == 4:
-                weekly_rows.append((label, item))
-
-    pdf.new_page(
-        "Resumen: cargas semanales (semana a semana)",
-        subtitle
-        + f"  ·  {len(weekly_rows)} ítems · suma semanal {clp(stats['weekly_impact'])}",
-    )
-    pdf.c.setFont(body, 8)
-    pdf.c.setFillColorRGB(0.30, 0.32, 0.36)
+    pdf.ensure(28, "Lista maestra de cargas (EN BLANCO)", "rellenar a mano")
+    pdf.c.setFont(body, 7.5)
+    pdf.c.setFillColorRGB(0.40, 0.42, 0.46)
     pdf.c.drawString(
         pdf.m,
         pdf.y,
-        "Solo freq Semanal (×4). Use las casillas para confirmar o cambiar a mano.",
+        "Nota: Gestión Sebastián no se incluye en esta plantilla (excluida del plan operativo).",
     )
-    pdf.y -= 14
-
-    cur_sec = None
-    for idx, (label, item) in enumerate(weekly_rows):
-        if label != cur_sec:
-            cur_sec = label
-            sub = sum(
-                float(i.get("amount") or 0)
-                for lab, i in weekly_rows
-                if lab == label
-            )
-            pdf.section_header(label + " · semanales", sub * 4, (0.12, 0.35, 0.55))
-            pdf.col_headers()
-        pdf.draw_row(item, zebra=idx % 2 == 1, highlight_weekly=True)
-
-    # totals footer box on last page
-    pdf.ensure(70, "Resumen semanal", subtitle)
-    pdf.y -= 6
-    pdf.c.setStrokeColorRGB(0.20, 0.30, 0.45)
-    pdf.c.setLineWidth(1)
-    box_h = 52
-    pdf.c.roundRect(pdf.m, pdf.y - box_h, pdf.W - 2 * pdf.m, box_h, 4, stroke=1, fill=0)
-    pdf.c.setFont(bold, 9)
-    pdf.c.setFillColorRGB(0.12, 0.14, 0.18)
-    pdf.c.drawString(pdf.m + 10, pdf.y - 14, "Totales de referencia (sin Gestión Sebastián)")
-    pdf.c.setFont(body, 8)
-    pdf.c.drawString(
-        pdf.m + 10,
-        pdf.y - 28,
-        f"Ítems: {stats['weekly']} semanales · {stats['biweekly']} quincenales · "
-        f"{stats['monthly']} mensuales · {stats['once']} de una vez · {stats['daily']} diarios",
-    )
-    pdf.c.drawString(
-        pdf.m + 10,
-        pdf.y - 42,
-        f"Impacto mensual agregado: {clp(stats['total_impact'])}  ·  "
-        f"Suma montos semanales (por semana): {clp(stats['weekly_impact'])}",
-    )
-
     pdf.save()
-    return stats
 
 
 def main() -> None:
-    state, source = fetch_state()
-    now = datetime.now(TZ).strftime("%d-%m-%Y %H:%M")
-    write_csv(state, f"{source} · {now}")
-    stats = build_pdf(state, source, OUT_DOCS)
-    OUT_DESKTOP.write_bytes(OUT_DOCS.read_bytes())
-    print(f"PDF docs:     {OUT_DOCS}")
-    print(f"PDF Desktop:  {OUT_DESKTOP}")
-    print(f"CSV:          {CSV_OUT}")
-    print(f"Fuente:       {source}")
-    print(
-        "Conteos:",
-        f"semanal={stats['weekly']}",
-        f"quincenal={stats['biweekly']}",
-        f"mensual={stats['monthly']}",
-        f"una_vez={stats['once']}",
-        f"diario={stats['daily']}",
+    ap = argparse.ArgumentParser(description="PDF lista maestra EN BLANCO")
+    ap.add_argument(
+        "--csv",
+        action="store_true",
+        help="También regenerar CSV desde nube (no afecta el PDF en blanco)",
     )
-    print("Subtotales por sección:")
-    for key, info in stats["sections"].items():
-        print(f"  {info['label']}: {clp(info['subtotal'])} ({info['count']} ítems)")
-    print(f"Impacto mensual total: {clp(stats['total_impact'])}")
-    print(f"Suma semanal (montos freq 4): {clp(stats['weekly_impact'])}")
+    ap.add_argument(
+        "--rows",
+        type=int,
+        default=BLANK_ROWS,
+        help=f"Filas vacías por sección (default {BLANK_ROWS})",
+    )
+    args = ap.parse_args()
+
+    rows = args.rows if args.rows and args.rows > 0 else BLANK_ROWS
+    build_blank_pdf(OUT_DOCS_BLANK, rows_per_section=rows)
+    OUT_DOCS.write_bytes(OUT_DOCS_BLANK.read_bytes())
+    OUT_DESKTOP_BLANK.write_bytes(OUT_DOCS_BLANK.read_bytes())
+    OUT_DESKTOP.write_bytes(OUT_DOCS_BLANK.read_bytes())
+
+    print(f"PDF EN BLANCO docs:     {OUT_DOCS_BLANK}")
+    print(f"PDF docs (alias):       {OUT_DOCS}")
+    print(f"PDF Desktop EN BLANCO:  {OUT_DESKTOP_BLANK}")
+    print(f"PDF Desktop (alias):    {OUT_DESKTOP}")
+    print(f"Filas por sección:      {rows}")
+    print("Secciones:", ", ".join(lab for _, lab in SECTIONS))
+    print("(Sin montos / días / ● del sistema — rellenar a mano)")
+
+    if args.csv:
+        state, source = fetch_state()
+        now = datetime.now(TZ).strftime("%d-%m-%Y %H:%M")
+        write_csv(state, f"{source} · {now}")
+        print(f"CSV:                    {CSV_OUT}")
+        print(f"Fuente CSV:             {source}")
 
 
 if __name__ == "__main__":
