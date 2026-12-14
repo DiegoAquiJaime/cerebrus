@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.14.10">
+<meta name="cerebrus-version" content="2026.12.14.11">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.14.10';
+  var bootVer = '2026.12.14.11';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -7909,7 +7909,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.14.10';
+const APP_VERSION = '2026.12.14.11';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -9111,6 +9111,8 @@ function calcWeeks() {
   const expKeys = ['mercaderia', 'rrhh', 'operacion', 'pasivos', 'socias'];
   expKeys.forEach(secKey => {
     (state[secKey] || []).forEach(item => {
+      // No proyectar ítems sintéticos (p.ej. suma vieja de mercaderiaSemanasSimple)
+      if (item && item._synthetic) return;
       const amount = resolveAmount(secKey, item);
       if (!amount) return;
       if (pmIsSebasItem(item.name)) return;
@@ -27153,20 +27155,30 @@ function mercRenderSemanas() {
 }
 
 function mercSyncTotal() {
-  // Sync state.mercaderia (used by calc()) with the simple semanas
+  // Las semanas simples son solo referencia histórica.
+  // Si ya hay «Mercadería semanal» en el maestro, NO inyectar un sintético
+  // (eso duplicaba el ítem en Proyección con ⚖️ y el monto sumado viejo).
   mercInit();
-  const total = state.mercaderiaSemanasSimple.reduce((s,it)=>s+(it.monto||0),0);
-  // Replace all mercaderia items with a single synthetic one for calc()
+  const total = state.mercaderiaSemanasSimple.reduce((s,it)=>s+(Number(it.monto)||0),0);
   if (!state.mercaderia) state.mercaderia = [];
-  // Remove old synthetic items, keep any manually added legacy ones that are NOT synthetic
-  state.mercaderia = state.mercaderia.filter(m=>!m._synthetic);
-  if (total > 0) {
-    state.mercaderia.push({ id:99999, _synthetic:true, name:'Mercadería semanal', amount:total, freq:1, day:0, weekday:0, note:'' });
+  state.mercaderia = state.mercaderia.filter(m => !m._synthetic);
+  const hasMaestro = state.mercaderia.some(function(m) {
+    return /mercader[ií]a\s*semanal/i.test(String(m.name || ''));
+  });
+  if (!hasMaestro && total > 0) {
+    state.mercaderia.push({
+      id: 99999, _synthetic: true, name: 'Mercadería semanal',
+      amount: total, freq: 4, day: 0, weekday: 0,
+      note: 'Sintético desde semanas simples (sin maestro)'
+    });
   }
   calc();
-  // Update section total display
   const totEl = document.getElementById('tot-mercaderia');
-  if (totEl) totEl.textContent = total > 0 ? ('$'+Math.round(total).toLocaleString('es-CL')) : '$0';
+  const maestroAmt = (state.mercaderia || []).reduce(function(s, m) {
+    return s + (Number(m.amount) || 0);
+  }, 0);
+  const show = hasMaestro ? maestroAmt : total;
+  if (totEl) totEl.textContent = show > 0 ? ('$' + Math.round(show).toLocaleString('es-CL')) : '$0';
 }
 
 function mercAgregarSemana() {
@@ -28061,7 +28073,7 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.14.10"></script>
+<script src="js/sac.js?v=2026.12.14.11"></script>
 <script src="js/pactos-cxp.js?v=2026.12.12.5"></script>
 <script>
 
