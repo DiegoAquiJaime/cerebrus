@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.14.2">
+<meta name="cerebrus-version" content="2026.12.14.3">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.14.2';
+  var bootVer = '2026.12.14.3';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -6676,7 +6676,22 @@ function exportPDF() {
   notify('🖨 Abriendo diálogo PDF / Imprimir…');
 }
 
-/** Lista maestra imprimible. Por defecto EN BLANCO (rellenar a mano). Pass false para datos del sistema. */
+/** Ítems para lista maestra: mercadería = solo «Mercadería semanal»; sin Gestión. */
+function listaMaestraItemsForPrint(key, forBlank) {
+  if (key === 'mercaderia') {
+    if (forBlank) return [{ name: 'Mercadería semanal' }];
+    let amt = 0;
+    if (state.mercaderiaSemanasSimple && state.mercaderiaSemanasSimple.length) {
+      amt = state.mercaderiaSemanasSimple.reduce((s, it) => s + (Number(it.monto) || 0), 0);
+    } else {
+      amt = (state.mercaderia || []).reduce((s, it) => s + (Number(it.amount) || 0), 0);
+    }
+    return [{ name: 'Mercadería semanal', amount: amt, freq: 1, day: 0, weekday: 0, note: '' }];
+  }
+  return (state[key] || []).filter(it => (it.name || '').trim());
+}
+
+/** Lista maestra imprimible. Por defecto EN BLANCO (nombres + campos vacíos). Pass false para datos del sistema. */
 function exportListaMaestraPrint(enBlanco) {
   try { document.getElementById('exportList').classList.remove('open'); } catch (e) {}
   if (enBlanco === undefined || enBlanco === null) enBlanco = true;
@@ -6689,34 +6704,41 @@ function exportListaMaestraPrint(enBlanco) {
     { key: 'pasivos', title: 'Pasivos empresa' },
     { key: 'socias', title: 'Obligaciones socias' }
   ];
-  const BLANK_ROWS = 10;
+  const EXTRA_BLANK = 3;
 
   if (enBlanco) {
     const blankFreq = listaMaestraFreqCells(null);
-    const secHtml = keys.map(({ title }) => {
-      const rows = Array.from({ length: BLANK_ROWS }, () =>
+    const secHtml = keys.map(({ key, title }) => {
+      const items = listaMaestraItemsForPrint(key, true);
+      const named = items.map(item =>
+        `<tr><td>${esc(item.name || '')}</td><td></td><td></td>`
+        + `<td class="lm-freq">${blankFreq}</td>`
+        + `<td></td></tr>`
+      ).join('');
+      const extrasN = key === 'mercaderia' ? 2 : EXTRA_BLANK;
+      const extras = Array.from({ length: extrasN }, () =>
         `<tr><td></td><td></td><td></td>`
         + `<td class="lm-freq">${blankFreq}</td>`
         + `<td></td></tr>`
       ).join('');
       return `<div class="print-sec"><div class="print-sec-title">${esc(title)} · rellenar a mano</div>`
         + `<table class="print-table lista-maestra lm-blank-form"><thead><tr>`
-        + `<th>Ítem (opcional)</th><th>Monto</th><th>Día</th>`
+        + `<th>Ítem</th><th>Monto</th><th>Día</th>`
         + `<th>○ Semanal · ○ De una vez · ○ Quincenal veces __ · ○ Mensual veces __</th>`
-        + `<th>Notas</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        + `<th>Notas</th></tr></thead><tbody>${named}${extras}</tbody></table></div>`;
     }).join('');
 
     document.getElementById('pdf-print-area').innerHTML = `
     <div class="print-page">
       <div class="print-header">
         <div class="print-title">Lista maestra de cargas — EN BLANCO</div>
-        <div class="print-sub">Aquí Jaime / Cerebrus · Generado ${esc(ts)} · Plantilla para rellenar a mano · Sin Gestión Sebastián</div>
+        <div class="print-sub">Aquí Jaime / Cerebrus · Generado ${esc(ts)} · Nombres del maestro · montos/días/freq vacíos · Sin Gestión Sebastián</div>
       </div>
       <p class="print-lm-meta">Semana: _______________ al _______________ &nbsp;&nbsp; Quién llena: ____________________</p>
-      <p class="print-lm-note">Nada prellenado del sistema. Escriba ítem, monto y día; marque ○ frecuencia a mano.
-        Semanal · De una vez · Quincenal (anote veces) · Mensual (anote veces).</p>
+      <p class="print-lm-note">Nombres puestos; monto, día y frecuencia vacíos para rellenar a mano.
+        Mercadería = solo «Mercadería semanal». Semanal · De una vez · Quincenal (veces) · Mensual (veces).</p>
       ${secHtml}
-      <p class="print-lm-note">Nota: Gestión Sebastián no se incluye en esta plantilla (excluida del plan operativo).</p>
+      <p class="print-lm-note">Nota: Gestión Sebastián no se incluye. Mercadería no se divide en carnes/lácteos/etc.</p>
     </div>`;
 
     document.getElementById('pdf-print-area').style.display = 'block';
@@ -6742,7 +6764,7 @@ function exportListaMaestraPrint(enBlanco) {
   }
 
   const secHtml = keys.map(({ key, title }) => {
-    const items = state[key] || [];
+    const items = listaMaestraItemsForPrint(key, false);
     let sub = 0;
     const rows = items.map(item => {
       countFreq(item);
@@ -7856,7 +7878,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.14.2';
+const APP_VERSION = '2026.12.14.3';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -27292,7 +27314,7 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.14.2"></script>
+<script src="js/sac.js?v=2026.12.14.3"></script>
 <script src="js/pactos-cxp.js?v=2026.12.12.5"></script>
 <script>
 

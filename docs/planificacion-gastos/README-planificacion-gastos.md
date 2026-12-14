@@ -8,9 +8,9 @@ python3 docs/planificacion-gastos/generar_lista_maestra_cargas_pdf.py
 python3 docs/planificacion-gastos/generar_lista_maestra_cargas_pdf.py --csv
 ```
 
-- `Lista-maestra-cargas-EN-BLANCO.pdf` — plantilla por sección: filas vacías + ○ Semanal / De una vez / Quincenal(veces) / Mensual(veces); también en Escritorio (y alias `Lista-maestra-cargas-Cerebrus.pdf`).
-- `01-gastos-recurrentes-maestro.csv` — solo con `--csv`, alineado al `getState` de la nube.
-- En la app (v2026.12.14.2+): **Exportar → Imprimir lista maestra (EN BLANCO)**; opcional «Con datos sistema».
+- `Lista-maestra-cargas-EN-BLANCO.pdf` — nombres del maestro por sección + monto/día/○ frecuencia vacíos; Mercadería = solo «Mercadería semanal»; también en Escritorio (y alias `Lista-maestra-cargas-Cerebrus.pdf`).
+- `01-gastos-recurrentes-maestro.csv` — solo con `--csv`, nombres desde `getState` (montos/freq vacíos en plantilla).
+- En la app (v2026.12.14.3+): **Exportar → Imprimir lista maestra (EN BLANCO)**; opcional «Con datos sistema».
 
 **Fuente histórica abajo:** respaldo Cerebrus 22-jun-2026 · **Horizonte:** 27-jul → 13-sep-2026.
 

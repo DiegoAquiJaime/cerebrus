@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.14.2",
-  "notes": "Lista maestra EN BLANCO para rellenar a mano (secciones + filas vacías + ○ frecuencia); opción con datos del sistema aparte."
+  "version": "2026.12.14.3",
+  "notes": "Lista maestra EN BLANCO: nombres del maestro + montos/días/freq vacíos; Mercadería solo «Mercadería semanal»; sin Gestión Sebastián."
 }

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Lista maestra EN BLANCO para rellenar a mano (Configuración / plan de cargas).
 
-Plantilla imprimible: títulos de sección + filas vacías (líneas) + casillas ○
-de frecuencia. Sin montos, días ni ● premarcados del sistema.
+Plantilla imprimible: nombres de cargas desde la nube + campos vacíos
+(monto / día / ○ frecuencia). Mercadería = solo «Mercadería semanal».
+Sin Gestión Sebastián. Sin montos, días ni ● premarcados del sistema.
 
 Salida:
   - Desktop/Lista-maestra-cargas-EN-BLANCO.pdf
@@ -10,8 +11,7 @@ Salida:
   - docs/planificacion-gastos/Lista-maestra-cargas-EN-BLANCO.pdf
   - docs/planificacion-gastos/Lista-maestra-cargas-Cerebrus.pdf
 
-Opcional: --csv regenera 01-gastos-recurrentes-maestro.csv desde la nube
-(no afecta el PDF en blanco).
+Opcional: --csv regenera 01-gastos-recurrentes-maestro.csv desde la nube.
 """
 from __future__ import annotations
 
@@ -44,8 +44,8 @@ OUT_DESKTOP = Path.home() / "Desktop" / "Lista-maestra-cargas-Cerebrus.pdf"
 CSV_OUT = HERE / "01-gastos-recurrentes-maestro.csv"
 TZ = ZoneInfo("America/Santiago")
 
-# Filas vacías por sección (relleno a mano).
-BLANK_ROWS = 10
+# Filas vacías extra al final de cada sección (además de los nombres).
+EXTRA_BLANK_ROWS = 3
 
 SECTIONS = [
     ("ingresos", "Ingresos e inyecciones"),
@@ -72,6 +72,8 @@ FREQ_META = {
     4: ("sem", "Semanal"),
     30: ("dia", "Diario"),
 }
+
+MERCADERIA_SOLO = "Mercadería semanal"
 
 
 def try_fonts() -> tuple[str, str]:
@@ -187,24 +189,54 @@ def day_label(item: dict[str, Any]) -> str:
     return "—"
 
 
+def section_names(state: dict[str, Any], key: str) -> list[str]:
+    """Nombres a imprimir: mercadería = un solo ítem; resto desde nube."""
+    if key == "mercaderia":
+        return [MERCADERIA_SOLO]
+    names: list[str] = []
+    seen: set[str] = set()
+    for item in state.get(key) or []:
+        name = (item.get("name") or "").strip()
+        if not name or name in seen:
+            continue
+        seen.add(name)
+        names.append(name)
+    return names
+
+
 def write_csv(state: dict[str, Any], generated: str) -> None:
     rows: list[dict[str, Any]] = []
     n = 0
     for key, label in SECTIONS:
+        if key == "mercaderia":
+            n += 1
+            rows.append(
+                {
+                    "id": f"{key[:3].upper()}{n:02d}",
+                    "seccion": label,
+                    "nombre": MERCADERIA_SOLO,
+                    "monto_clp": "",
+                    "frecuencia": "",
+                    "freq_code": "",
+                    "dia": "",
+                    "impacto_mensual_clp": "",
+                    "notas": "solo nombre — rellenar a mano",
+                    "fuente": generated,
+                }
+            )
+            continue
         for item in state.get(key) or []:
             n += 1
-            f = item_freq(item)
-            _code, fname = FREQ_META.get(f, ("men", "Mensual"))
             rows.append(
                 {
                     "id": f"{key[:3].upper()}{n:02d}",
                     "seccion": label,
                     "nombre": item.get("name") or "",
-                    "monto_clp": int(round(float(item.get("amount") or 0))),
-                    "frecuencia": fname,
-                    "freq_code": f,
-                    "dia": day_label(item),
-                    "impacto_mensual_clp": int(round(item_impact(item))),
+                    "monto_clp": "",
+                    "frecuencia": "",
+                    "freq_code": "",
+                    "dia": "",
+                    "impacto_mensual_clp": "",
                     "notas": (item.get("note") or "").strip(),
                     "fuente": generated,
                 }
@@ -230,7 +262,7 @@ def write_csv(state: dict[str, Any], generated: str) -> None:
 
 
 class BlankPdfBuilder:
-    """Plantilla en blanco: secciones + filas vacías + ○ frecuencia."""
+    """Plantilla: nombres de cargas + monto/día/○ frecuencia vacíos."""
 
     def __init__(self, path: Path, body: str, bold: str):
         self.path = path
@@ -272,7 +304,7 @@ class BlankPdfBuilder:
         if self.y - need < self.m + 18:
             self.new_page(title, subtitle + "  ·  (cont.)")
 
-    def meta_line(self) -> None:
+    def meta_line(self, source: str) -> None:
         c = self.c
         c.setFont(self.body, 9)
         c.setFillColorRGB(0.20, 0.22, 0.26)
@@ -286,10 +318,13 @@ class BlankPdfBuilder:
         c.drawString(
             self.m,
             self.y,
-            "Plantilla en blanco — rellenar a mano.  "
-            "Marque ○ frecuencia.  Sin Gestión Sebastián.  "
-            "Semanal · De una vez · Quincenal (veces __) · Mensual (veces __).",
+            "Nombres desde maestro · montos / días / frecuencia vacíos (a mano).  "
+            "Mercadería = solo «Mercadería semanal».  Sin Gestión Sebastián.",
         )
+        self.y -= 11
+        c.setFont(self.body, 7)
+        c.setFillColorRGB(0.42, 0.44, 0.48)
+        c.drawString(self.m, self.y, f"Fuente nombres: {source}")
         self.y -= 12
         x = self.m
         for label in ("Semanal", "De una vez", "Quincenal + veces", "Mensual + veces"):
@@ -331,7 +366,7 @@ class BlankPdfBuilder:
         c.setFont(self.bold, 7)
         c.setFillColorRGB(0.45, 0.47, 0.52)
         xs = self._cols()
-        c.drawString(xs["name"], self.y, "ÍTEM (opcional)")
+        c.drawString(xs["name"], self.y, "ÍTEM")
         c.drawCentredString(xs["amt"] - 20, self.y, "MONTO")
         c.drawCentredString(xs["day"], self.y, "DÍA")
         c.drawCentredString(xs["sem"], self.y, "SEM")
@@ -347,7 +382,7 @@ class BlankPdfBuilder:
         c.line(self.m, self.y, self.W - self.m, self.y)
         self.y -= 10
 
-    def blank_row(self, zebra: bool) -> None:
+    def named_row(self, name: str | None, zebra: bool) -> None:
         self.ensure(22, "Lista maestra de cargas (EN BLANCO)", "rellenar a mano")
         c = self.c
         xs = self._cols()
@@ -357,29 +392,36 @@ class BlankPdfBuilder:
             c.setFillColorRGB(0.97, 0.975, 0.98)
             c.rect(self.m, y0 - 2, self.W - 2 * self.m, row_h, stroke=0, fill=1)
 
-        # Ruled underlines for hand writing
         c.setStrokeColorRGB(0.72, 0.74, 0.78)
         c.setLineWidth(0.55)
         baseline = self.y - 1
 
-        # ítem
-        c.line(xs["name"], baseline, xs["amt"] - 28, baseline)
-        # monto
+        if name:
+            c.setFillColorRGB(0.12, 0.14, 0.18)
+            c.setFont(self.body, 8)
+            # Truncate long names to fit name column
+            max_w = xs["amt"] - 32 - xs["name"]
+            shown = name
+            while c.stringWidth(shown, self.body, 8) > max_w and len(shown) > 3:
+                shown = shown[:-2]
+            if shown != name:
+                shown = shown.rstrip() + "…"
+            c.drawString(xs["name"], self.y, shown)
+        else:
+            c.line(xs["name"], baseline, xs["amt"] - 28, baseline)
+
+        # monto / día vacíos
         c.line(xs["amt"] - 24, baseline, xs["day"] - 14, baseline)
-        # día
         c.line(xs["day"] - 10, baseline, xs["sem"] - 12, baseline)
 
-        # empty frequency circles
         for cx in (xs["sem"], xs["una"], xs["qui"], xs["men"]):
             circle(c, cx, self.y + 2.2, False)
 
-        # veces blanks
         c.setStrokeColorRGB(0.55, 0.57, 0.62)
         c.setLineWidth(0.6)
         c.line(xs["qui"] + 10, baseline, xs["qui"] + 42, baseline)
         c.line(xs["men"] + 10, baseline, xs["men"] + 42, baseline)
 
-        # notas
         c.setStrokeColorRGB(0.72, 0.74, 0.78)
         c.setLineWidth(0.55)
         c.line(xs["men"] + 48, baseline, xs["notes"], baseline)
@@ -390,24 +432,36 @@ class BlankPdfBuilder:
         self.c.save()
 
 
-def build_blank_pdf(out: Path, rows_per_section: int = BLANK_ROWS) -> None:
+def build_blank_pdf(
+    out: Path,
+    state: dict[str, Any],
+    source: str,
+    extra_blank: int = EXTRA_BLANK_ROWS,
+) -> None:
     body, bold = try_fonts()
     now = datetime.now(TZ)
     gen = now.strftime("%d-%m-%Y %H:%M")
     subtitle = (
-        f"Plantilla EN BLANCO · rellenar a mano · Generado {gen} (America/Santiago)"
+        f"Nombres del maestro · montos/días/freq vacíos · Generado {gen} (America/Santiago)"
     )
 
     pdf = BlankPdfBuilder(out, body, bold)
     pdf.new_page("Lista maestra de cargas — EN BLANCO", subtitle)
-    pdf.meta_line()
+    pdf.meta_line(source)
 
     for key, label in SECTIONS:
         color = SECTION_COLORS.get(key, (0.20, 0.30, 0.45))
         pdf.section_header(label, color)
         pdf.col_headers()
-        for i in range(rows_per_section):
-            pdf.blank_row(zebra=i % 2 == 1)
+        names = section_names(state, key)
+        i = 0
+        for name in names:
+            pdf.named_row(name, zebra=i % 2 == 1)
+            i += 1
+        extras = extra_blank if key != "mercaderia" else max(1, min(extra_blank, 2))
+        for _ in range(extras):
+            pdf.named_row(None, zebra=i % 2 == 1)
+            i += 1
 
     pdf.ensure(28, "Lista maestra de cargas (EN BLANCO)", "rellenar a mano")
     pdf.c.setFont(body, 7.5)
@@ -415,28 +469,32 @@ def build_blank_pdf(out: Path, rows_per_section: int = BLANK_ROWS) -> None:
     pdf.c.drawString(
         pdf.m,
         pdf.y,
-        "Nota: Gestión Sebastián no se incluye en esta plantilla (excluida del plan operativo).",
+        "Nota: Gestión Sebastián no se incluye. Mercadería = un solo ítem «Mercadería semanal».",
     )
     pdf.save()
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="PDF lista maestra EN BLANCO")
+    ap = argparse.ArgumentParser(
+        description="PDF lista maestra EN BLANCO (nombres + campos vacíos)"
+    )
     ap.add_argument(
         "--csv",
         action="store_true",
-        help="También regenerar CSV desde nube (no afecta el PDF en blanco)",
+        help="También regenerar CSV (nombres; montos/freq vacíos)",
     )
     ap.add_argument(
-        "--rows",
+        "--extra",
         type=int,
-        default=BLANK_ROWS,
-        help=f"Filas vacías por sección (default {BLANK_ROWS})",
+        default=EXTRA_BLANK_ROWS,
+        help=f"Filas vacías extra por sección (default {EXTRA_BLANK_ROWS})",
     )
     args = ap.parse_args()
 
-    rows = args.rows if args.rows and args.rows > 0 else BLANK_ROWS
-    build_blank_pdf(OUT_DOCS_BLANK, rows_per_section=rows)
+    state, source = fetch_state()
+    extra = args.extra if args.extra is not None and args.extra >= 0 else EXTRA_BLANK_ROWS
+
+    build_blank_pdf(OUT_DOCS_BLANK, state, source, extra_blank=extra)
     OUT_DOCS.write_bytes(OUT_DOCS_BLANK.read_bytes())
     OUT_DESKTOP_BLANK.write_bytes(OUT_DOCS_BLANK.read_bytes())
     OUT_DESKTOP.write_bytes(OUT_DOCS_BLANK.read_bytes())
@@ -445,16 +503,17 @@ def main() -> None:
     print(f"PDF docs (alias):       {OUT_DOCS}")
     print(f"PDF Desktop EN BLANCO:  {OUT_DESKTOP_BLANK}")
     print(f"PDF Desktop (alias):    {OUT_DESKTOP}")
-    print(f"Filas por sección:      {rows}")
-    print("Secciones:", ", ".join(lab for _, lab in SECTIONS))
-    print("(Sin montos / días / ● del sistema — rellenar a mano)")
+    print(f"Fuente nombres:         {source}")
+    print(f"Extra blank rows:       {extra}")
+    for key, lab in SECTIONS:
+        names = section_names(state, key)
+        print(f"  {lab}: {len(names)} ítem(s) — {', '.join(names[:6])}{'…' if len(names) > 6 else ''}")
+    print("(Nombres sí · montos / días / ○ freq vacíos · sin Gestión)")
 
     if args.csv:
-        state, source = fetch_state()
         now = datetime.now(TZ).strftime("%d-%m-%Y %H:%M")
         write_csv(state, f"{source} · {now}")
         print(f"CSV:                    {CSV_OUT}")
-        print(f"Fuente CSV:             {source}")
 
 
 if __name__ == "__main__":
