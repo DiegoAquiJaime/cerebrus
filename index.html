@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.14.5">
+<meta name="cerebrus-version" content="2026.12.14.6">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.14.5';
+  var bootVer = '2026.12.14.6';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -2981,6 +2981,8 @@ body.dark-mode .sac-period-bar-title{color:#ffedd5;}
 #semanas .pm-sac-badge.paid{background:rgba(5,150,105,.12);color:#047857;}
 #semanas .pm-sac-badge.parcial{background:rgba(217,119,6,.12);color:#b45309;}
 #semanas .pm-sac-badge.pausa{background:rgba(99,102,241,.12);color:#4338ca;}
+#semanas .pm-sac-badge.nueva{background:rgba(14,165,233,.12);color:#0369a1;}
+#semanas .week-item.is-sac{background:rgba(14,165,233,.05);border-radius:8px;padding:4px 6px;}
 body.dark-mode #semanas .pm-mini{background:#1e293b;color:#e2e8f0;border-color:rgba(255,255,255,.12);}
 #sec-gestion.pcx-sebas-archived{opacity:.55;filter:grayscale(.3);}
 .nav-sec-gestion.pcx-sebas-archived{display:none!important;}
@@ -7886,7 +7888,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.14.5';
+const APP_VERSION = '2026.12.14.6';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -9262,33 +9264,22 @@ function pmSacPendienteAcum(c) {
 }
 
 /**
- * Cruza el plan con SAC: lo pagado aparece como pagado y no suma a compromisos pendientes.
+ * Cruza el plan con SAC:
+ * - maestro pagado en SAC → ✓ pagado (sale del pendiente)
+ * - carga NUEVA solo en SAC → aparece en el tramo como ítem SAC
  * No muta sacCargas.
  */
 function pmApplySacSync(weeks) {
   if (!weeks || !weeks.length) return weeks;
-  let paidN = 0, partialN = 0, matchedN = 0;
+  let paidN = 0, partialN = 0, matchedN = 0, addedN = 0;
   weeks.forEach(function(w) {
     const sacList = pmCollectSacForWeek(w);
     const used = new Set();
     let pending = 0;
     let paid = 0;
     let planned = 0;
-    (w.expense || []).forEach(function(item) {
-      const amt = Number(item.amount) || 0;
-      planned += amt;
-      const hit = pmBestSacMatch(item.name, sacList, used);
-      item.sacEstado = null;
-      item.sacId = null;
-      item.sacNombre = null;
-      item.paid = false;
-      item.partial = false;
-      item.amountPending = amt;
-      if (!hit) {
-        pending += amt;
-        return;
-      }
-      matchedN++;
+
+    function applySacEstado(item, hit, amt) {
       item.sacEstado = hit.estado || 'nopagado';
       item.sacId = hit.id;
       item.sacNombre = hit.nombre;
@@ -9307,16 +9298,65 @@ function pmApplySacSync(weeks) {
         partialN++;
       } else if (hit.estado === 'pausa') {
         item.sacEstado = 'pausa';
-        pending += amt; // sigue comprometido salvo que se considere pausa = no sale
+        pending += amt;
       } else {
         pending += amt;
       }
+    }
+
+    (w.expense || []).forEach(function(item) {
+      const amt = Number(item.amount) || 0;
+      planned += amt;
+      const hit = pmBestSacMatch(item.name, sacList, used);
+      item.sacEstado = null;
+      item.sacId = null;
+      item.sacNombre = null;
+      item.paid = false;
+      item.partial = false;
+      item.fromSac = false;
+      item.amountPending = amt;
+      if (!hit) {
+        pending += amt;
+        return;
+      }
+      matchedN++;
+      applySacEstado(item, hit, amt);
     });
+
+    // Cargas SAC sin match en el maestro → entrar al planificador del tramo
+    sacList.forEach(function(c) {
+      if (!c || used.has(c.id)) return;
+      if (c._esPago) return;
+      const nombre = (c.nombre || '').trim();
+      if (!nombre) return;
+      const amt = Number(c.monto) || 0;
+      if (amt <= 0 && c.estado !== 'pagado') return;
+      used.add(c.id);
+      addedN++;
+      const item = {
+        name: nombre,
+        amount: amt,
+        mode: 'sac',
+        kind: 'sac',
+        fromSac: true,
+        section: 'sac',
+        key: 'sac:' + c.id,
+        locked: true,
+        paid: false,
+        partial: false,
+        amountPending: amt
+      };
+      planned += amt;
+      applySacEstado(item, c, amt);
+      if (!w.expense) w.expense = [];
+      w.expense.push(item);
+    });
+
     w.totalOutPlanned = planned;
     w.totalPaidFromSac = paid;
-    w.totalOut = pending; // compromisos pendientes (para rojo / neto)
+    w.totalOut = pending;
   });
-  weeks._sacSync = { paidN: paidN, partialN: partialN, matchedN: matchedN };
+  weeks._sacSync = { paidN: paidN, partialN: partialN, matchedN: matchedN, addedN: addedN };
   return weeks;
 }
 
@@ -9946,11 +9986,14 @@ function renderWeeks() {
     if (sumElBanner) {
       const sync = weeks._sacSync || {};
       const paidSum = weeks.reduce((s, w) => s + (w.totalPaidFromSac || 0), 0);
-      const syncNote = (sync.paidN || sync.partialN)
-        ? (' · SAC: <b style="color:#047857;">' + (sync.paidN || 0) + ' pagado(s)</b>' +
-          (sync.partialN ? ', ' + sync.partialN + ' parcial(es)' : '') +
-          (paidSum ? ' (−' + fmt(paidSum) + ' del pendiente)' : ''))
-        : ' · SAC sincronizado (sin pagos cruzados aún)';
+      const syncBits = [];
+      if (sync.paidN) syncBits.push('<b style="color:#047857;">' + sync.paidN + ' pagado(s)</b>');
+      if (sync.partialN) syncBits.push(sync.partialN + ' parcial(es)');
+      if (sync.addedN) syncBits.push('<b style="color:#0369a1;">' + sync.addedN + ' carga(s) SAC</b>');
+      if (paidSum) syncBits.push('−' + fmt(paidSum) + ' del pendiente');
+      const syncNote = syncBits.length
+        ? (' · SAC: ' + syncBits.join(' · '))
+        : ' · SAC sincronizado';
       sumElBanner.innerHTML = 'Entradas: <b>' + fmt(sumIn) + '</b> · Compromisos pendientes: <b>' + fmt(sumOut) +
         '</b> · Neto: <b style="color:' + (net >= 0 ? '#059669' : '#be123c') + '">' + fmt(net) + '</b>' +
         (overloaded ? ' · <span style="color:#be123c;font-weight:700;">' + overloaded + ' tramo(s) en rojo</span>' : ' · sin sobrecarga') +
@@ -9992,9 +10035,9 @@ function renderWeeks() {
   const gridEl = document.getElementById('week-grid');
   if (!gridEl) return;
 
-  const modeIcon = m => m === 'fixed' ? '📌' : m === 'weekly' ? '🔄' : m === 'override' ? '✋' : '⚖️';
+  const modeIcon = m => m === 'fixed' ? '📌' : m === 'weekly' ? '🔄' : m === 'override' ? '✋' : m === 'sac' ? '🧾' : '⚖️';
   const itemRow = (i, wi, side) => {
-    const canMove = i.key && String(i.key).indexOf('@') < 0 && !i.paid;
+    const canMove = i.key && String(i.key).indexOf('@') < 0 && !i.paid && !i.fromSac;
     const lockBtn = canMove
       ? `<button type="button" class="pm-mini" onclick="pmToggleLock('${esc(i.key)}')" title="Candado">${i.locked ? '🔒' : '🔓'}</button>`
       : '';
@@ -10015,12 +10058,15 @@ function renderWeeks() {
       sacBadge = '<span class="pm-sac-badge parcial" title="Abono parcial en SAC">parcial</span>';
     } else if (side === 'expense' && i.sacEstado === 'pausa') {
       sacBadge = '<span class="pm-sac-badge pausa" title="En pausa en SAC">pausa</span>';
+    } else if (side === 'expense' && i.fromSac) {
+      sacBadge = '<span class="pm-sac-badge nueva" title="Carga agregada en SAC (no está en el maestro)">SAC</span>';
     }
     const amtClick = canMove
       ? `onclick="pmEditItemAmount('${esc(i.key)}','${esc(i.name)}',${Number(i.amount) || 0})" style="cursor:pointer;color:${amtColor}"`
       : `style="color:${amtColor}"`;
     const paidCls = i.paid ? ' is-paid' : (i.partial ? ' is-parcial' : '');
-    return `<div class="week-item${i.mode === 'weekly' ? ' is-weekly' : ''}${i.mode === 'override' ? ' is-override' : ''}${paidCls}">
+    const sacCls = i.fromSac ? ' is-sac' : '';
+    return `<div class="week-item${i.mode === 'weekly' ? ' is-weekly' : ''}${i.mode === 'override' ? ' is-override' : ''}${paidCls}${sacCls}">
       <span class="week-item-pin">${modeIcon(i.mode)}</span>
       <span class="week-item-name">${esc(i.name)}${i.day ? ` <em style="font-size:10px;color:var(--text-faint)">(día ${i.day})</em>` : ''}${i.mode === 'override' ? ' <em style="font-size:10px;color:#7c3aed;">manual</em>' : ''}${sacBadge}</span>
       <span class="week-item-amt" ${amtClick}>${amtHtml}</span>
@@ -27696,7 +27742,7 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.14.5"></script>
+<script src="js/sac.js?v=2026.12.14.6"></script>
 <script src="js/pactos-cxp.js?v=2026.12.12.5"></script>
 <script>
 

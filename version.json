@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.14.5",
-  "notes": "Plan mensual sincronizado con SAC: lo pagado aparece como pagado y sale del pendiente."
+  "version": "2026.12.14.6",
+  "notes": "Plan mensual: cargas nuevas del SAC aparecen en el tramo; pagos siguen sincronizados."
 }
