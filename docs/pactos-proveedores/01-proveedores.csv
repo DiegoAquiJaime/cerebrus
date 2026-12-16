@@ -1,5 +1,6 @@
 id,razon_social,alias,rut,rut_verificado,notas
 PRV-LISA-767253508,AGROLMUE S.A.,AGROLMUE,76.725.350-8,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
+PRV-LISA-118261496,JUAN CARLOS ARAYA TORRES,Araya Torres,11.826.149-6,True,Alta 16/12/2026: faltaba en seed/pMisc. En bodega/OC: Distribuidora Torres (mismo RUT). Solo facturas corrientes (sin pacto CxP).
 PRV-ASE,Distribuidora de Artículos de Aseo,Aseo,,False,RUT no documentado en fuentes adjuntas.
 PRV-LISA-71234231,BERNARDO ADOLFO CACERES OYANEDER,BERNARDO,7.123.423-1,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
 PRV-LISA-64372521,CARLOS ANTONIO SEBASTIAN SAAVEDRA BAEZA,CARLOS,6.437.252-1,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
