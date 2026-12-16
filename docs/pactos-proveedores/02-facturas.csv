@@ -648,3 +648,9 @@ FAC-780990988-3857,PRV-MPS,Marpesca,78.099.098-8,factura,3857,24/10/2026,08/11/2
 FAC-780990988-3872,PRV-MPS,Marpesca,78.099.098-8,factura,3872,28/10/2026,12/11/2026,92820,92820,pactada,,pactada,Excel Marpesca convenio,780990988|factura|3872
 FAC-780990988-4109,PRV-MPS,Marpesca,78.099.098-8,factura,4109,19/11/2026,26/11/2026,319515,319515,pactada,,pactada,Excel Marpesca convenio,780990988|factura|4109
 FAC-77222754K-2647,PRV-EBI,Ebisu,77.222.754-K,factura,2647,,,576198,367752,pactada,,pactada,Excel Ebisu nuevo pacto,77222754K|factura|2647
+FAC-784760898-20,PRV-LISA-784760898,Lepe,78.476.089-8,factura,20,10/11/2026,17/11/2026,85918,85918,vencida,Vencida,corriente,Alta manual 16/12/2026 (usuario) · Lisa RUT 78.476.089-8,784760898|factura|20
+FAC-784760898-22,PRV-LISA-784760898,Lepe,78.476.089-8,factura,22,19/11/2026,26/11/2026,224291,224291,vencida,Vencida,corriente,Alta manual 16/12/2026 (usuario) · Lisa RUT 78.476.089-8,784760898|factura|22
+FAC-784760898-24,PRV-LISA-784760898,Lepe,78.476.089-8,factura,24,26/11/2026,25/01/2027,236263,236263,no_pagada,Por vencer,corriente,Alta manual 16/12/2026 (usuario) · Lisa RUT 78.476.089-8,784760898|factura|24
+FAC-784760898-25,PRV-LISA-784760898,Lepe,78.476.089-8,factura,25,02/12/2026,31/01/2027,191828,191828,no_pagada,Por vencer,corriente,Alta manual 16/12/2026 (usuario) · Lisa RUT 78.476.089-8,784760898|factura|25
+FAC-784760898-26,PRV-LISA-784760898,Lepe,78.476.089-8,factura,26,06/12/2026,04/02/2027,194720,194720,no_pagada,Por vencer,corriente,Alta manual 16/12/2026 (usuario) · Lisa RUT 78.476.089-8,784760898|factura|26
+FAC-784760898-27,PRV-LISA-784760898,Lepe,78.476.089-8,factura,27,10/12/2026,08/02/2027,353692,353692,no_pagada,Por vencer,corriente,Alta manual 16/12/2026 (usuario) · Lisa RUT 78.476.089-8,784760898|factura|27

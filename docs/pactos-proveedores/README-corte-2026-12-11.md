@@ -6,8 +6,8 @@ Base privada editable. Moneda CLP. No modifica Lisa ni ejecuta pagos.
 **Índice de la carpeta:** [README.md](./README.md)
 
 ## Conteos
-- Proveedores: 35
-- Facturas: 649
+- Proveedores: 36 (incluye alta 16/12/2026: **Lepe** / COMERCIAL SCHELE & LEPE SPA · RUT 78.476.089-8)
+- Facturas: 655 (+6 pendientes Lepe: F°20, 22, 24, 25, 26, 27)
 - Pactos: 19
 - Cuotas: 264
 - Pagos: 144

@@ -17,116 +17,19 @@
     ],
     "alcance_lisa": "PDF Lisa importado y parseado (~630 facturas). No se declara exportación completa Lisa.",
     "no_modifica_lisa": true,
-    "no_ejecuta_pagos": true
+    "no_ejecuta_pagos": true,
+    "actualizado": "16/12/2026",
+    "nota_lepe": "Alta COMERCIAL SCHELE & LEPE SPA (Lepe) + 6 facturas pendientes"
   },
   "proveedores": [
     {
-      "id": "PRV-KHA",
-      "razon_social": "Khater Sharif",
-      "alias": "Khater",
-      "rut": "77.273.175-2",
-      "rut_key": "772731752",
-      "rut_verificado": false,
-      "notas": "RUT según SEMANA Excel. Conflicto documentado vs 77.754.733-K (RUT SEVEN). Confirmar beneficiario."
-    },
-    {
-      "id": "PRV-VIN",
-      "razon_social": "La Vinoteca SpA",
-      "alias": "Vinoteca",
-      "rut": "78.766.490-3",
-      "rut_key": "787664903",
+      "id": "PRV-LISA-767253508",
+      "razon_social": "AGROLMUE S.A.",
+      "alias": "AGROLMUE",
+      "rut": "76.725.350-8",
+      "rut_key": "767253508",
       "rut_verificado": true,
-      "notas": "RUT verificado en Lisa y Excel."
-    },
-    {
-      "id": "PRV-EBI",
-      "razon_social": "Ebisu Congelados de Juan Fernández SpA",
-      "alias": "Ebisu",
-      "rut": "77.222.754-K",
-      "rut_key": "77222754K",
-      "rut_verificado": true,
-      "notas": ""
-    },
-    {
-      "id": "PRV-MAZ",
-      "razon_social": "Distribuidora Mar Azul Ltda.",
-      "alias": "Mar Azul",
-      "rut": "76.157.309-8",
-      "rut_key": "761573098",
-      "rut_verificado": true,
-      "notas": ""
-    },
-    {
-      "id": "PRV-COS",
-      "razon_social": "Logística Costera SpA",
-      "alias": "Costera",
-      "rut": "77.988.186-5",
-      "rut_key": "779881865",
-      "rut_verificado": true,
-      "notas": ""
-    },
-    {
-      "id": "PRV-VEI",
-      "razon_social": "Veit",
-      "alias": "Veit",
-      "rut": "11.476.883-9",
-      "rut_key": "114768839",
-      "rut_verificado": false,
-      "notas": "RUT del Excel; no aparece en informe Lisa adjunto."
-    },
-    {
-      "id": "PRV-REC",
-      "razon_social": "Recuperos S.A.",
-      "alias": "Recuperos",
-      "rut": "96.643.410-4",
-      "rut_key": "966434104",
-      "rut_verificado": false,
-      "notas": "RUT del Excel; no aparece en Lisa adjunto. Pacto saldado 30/11."
-    },
-    {
-      "id": "PRV-ICB",
-      "razon_social": "Importadora y Alimentos ICB Food Service SpA",
-      "alias": "ICB",
-      "rut": "77.965.620-9",
-      "rut_key": "779656209",
-      "rut_verificado": true,
-      "notas": ""
-    },
-    {
-      "id": "PRV-GAL",
-      "razon_social": "José Gallina",
-      "alias": "Gallina",
-      "rut": "",
-      "rut_key": "",
-      "rut_verificado": false,
-      "notas": "RUT no documentado en fuentes adjuntas."
-    },
-    {
-      "id": "PRV-MPS",
-      "razon_social": "Marpesca SpA",
-      "alias": "Marpesca",
-      "rut": "78.099.098-8",
-      "rut_key": "780990988",
-      "rut_verificado": true,
-      "notas": ""
-    },
-    {
-      "id": "PRV-SEV",
-      "razon_social": "SEVEN SpA",
-      "alias": "SEVEN",
-      "rut": "77.754.733-K",
-      "rut_key": "77754733K",
-      "rut_verificado": true,
-      "notas": "Pan. No confundir RUT con Khater."
-    },
-    {
-      "id": "PRV-VAL",
-      "razon_social": "Valea Internacional",
-      "alias": "Valea",
-      "rut": "",
-      "rut_key": "",
-      "rut_verificado": false,
-      "notas": "RUT no documentado en fuentes adjuntas."
+      "notas": "Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte."
     },
     {
       "id": "PRV-ASE",
@@ -136,42 +39,6 @@
       "rut_key": "",
       "rut_verificado": false,
       "notas": "RUT no documentado en fuentes adjuntas."
-    },
-    {
-      "id": "PRV-HIE",
-      "razon_social": "Hielo Escalona",
-      "alias": "Escalona",
-      "rut": "",
-      "rut_key": "",
-      "rut_verificado": false,
-      "notas": "RUT no documentado en fuentes adjuntas."
-    },
-    {
-      "id": "PRV-OJE",
-      "razon_social": "Luis Ojeda",
-      "alias": "Ojeda",
-      "rut": "",
-      "rut_key": "",
-      "rut_verificado": false,
-      "notas": "Propuesta cheques; RUT no documentado."
-    },
-    {
-      "id": "PRV-TOS",
-      "razon_social": "Toso",
-      "alias": "Toso",
-      "rut": "",
-      "rut_key": "",
-      "rut_verificado": false,
-      "notas": "Abono sin fecha fija ni importe verificado."
-    },
-    {
-      "id": "PRV-LISA-767253508",
-      "razon_social": "AGROLMUE S.A.",
-      "alias": "AGROLMUE",
-      "rut": "76.725.350-8",
-      "rut_key": "767253508",
-      "rut_verificado": true,
-      "notas": "Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte."
     },
     {
       "id": "PRV-LISA-71234231",
@@ -246,6 +113,15 @@
       "notas": "Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte."
     },
     {
+      "id": "PRV-COS",
+      "razon_social": "Logística Costera SpA",
+      "alias": "Costera",
+      "rut": "77.988.186-5",
+      "rut_key": "779881865",
+      "rut_verificado": true,
+      "notas": ""
+    },
+    {
       "id": "PRV-LISA-772237715",
       "razon_social": "DSC SPA",
       "alias": "DSC",
@@ -253,6 +129,15 @@
       "rut_key": "772237715",
       "rut_verificado": true,
       "notas": "Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte."
+    },
+    {
+      "id": "PRV-EBI",
+      "razon_social": "Ebisu Congelados de Juan Fernández SpA",
+      "alias": "Ebisu",
+      "rut": "77.222.754-K",
+      "rut_key": "77222754K",
+      "rut_verificado": true,
+      "notas": ""
     },
     {
       "id": "PRV-LISA-766565794",
@@ -273,6 +158,15 @@
       "notas": "Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte."
     },
     {
+      "id": "PRV-HIE",
+      "razon_social": "Hielo Escalona",
+      "alias": "Escalona",
+      "rut": "",
+      "rut_key": "",
+      "rut_verificado": false,
+      "notas": "RUT no documentado en fuentes adjuntas."
+    },
+    {
       "id": "PRV-LISA-766914322",
       "razon_social": "FÁBRICA DE HELADOS FRUTTATO SPA ·",
       "alias": "FÁBRICA",
@@ -280,6 +174,15 @@
       "rut_key": "766914322",
       "rut_verificado": true,
       "notas": "Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte."
+    },
+    {
+      "id": "PRV-GAL",
+      "razon_social": "José Gallina",
+      "alias": "Gallina",
+      "rut": "",
+      "rut_key": "",
+      "rut_verificado": false,
+      "notas": "RUT no documentado en fuentes adjuntas."
     },
     {
       "id": "PRV-LISA-781077577",
@@ -291,6 +194,24 @@
       "notas": "Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte."
     },
     {
+      "id": "PRV-ICB",
+      "razon_social": "Importadora y Alimentos ICB Food Service SpA",
+      "alias": "ICB",
+      "rut": "77.965.620-9",
+      "rut_key": "779656209",
+      "rut_verificado": true,
+      "notas": ""
+    },
+    {
+      "id": "PRV-KHA",
+      "razon_social": "Khater Sharif",
+      "alias": "Khater",
+      "rut": "77.273.175-2",
+      "rut_key": "772731752",
+      "rut_verificado": false,
+      "notas": "RUT según SEMANA Excel. Conflicto documentado vs 77.754.733-K (RUT SEVEN). Confirmar beneficiario."
+    },
+    {
       "id": "PRV-LISA-781853445",
       "razon_social": "LA CHACRA SPA",
       "alias": "LA",
@@ -298,6 +219,42 @@
       "rut_key": "781853445",
       "rut_verificado": true,
       "notas": "Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte."
+    },
+    {
+      "id": "PRV-LISA-784760898",
+      "razon_social": "COMERCIAL SCHELE & LEPE SPA",
+      "alias": "Lepe",
+      "rut": "78.476.089-8",
+      "rut_key": "784760898",
+      "rut_verificado": true,
+      "notas": "Alta 16/12/2026: faltaba en corte Lisa→seed. Alias UI «Lepe». Solo facturas corrientes (sin pacto CxP)."
+    },
+    {
+      "id": "PRV-MAZ",
+      "razon_social": "Distribuidora Mar Azul Ltda.",
+      "alias": "Mar Azul",
+      "rut": "76.157.309-8",
+      "rut_key": "761573098",
+      "rut_verificado": true,
+      "notas": ""
+    },
+    {
+      "id": "PRV-MPS",
+      "razon_social": "Marpesca SpA",
+      "alias": "Marpesca",
+      "rut": "78.099.098-8",
+      "rut_key": "780990988",
+      "rut_verificado": true,
+      "notas": ""
+    },
+    {
+      "id": "PRV-OJE",
+      "razon_social": "Luis Ojeda",
+      "alias": "Ojeda",
+      "rut": "",
+      "rut_key": "",
+      "rut_verificado": false,
+      "notas": "Propuesta cheques; RUT no documentado."
     },
     {
       "id": "PRV-LISA-775226897",
@@ -334,6 +291,60 @@
       "rut_key": "760672696",
       "rut_verificado": true,
       "notas": "Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte."
+    },
+    {
+      "id": "PRV-REC",
+      "razon_social": "Recuperos S.A.",
+      "alias": "Recuperos",
+      "rut": "96.643.410-4",
+      "rut_key": "966434104",
+      "rut_verificado": false,
+      "notas": "RUT del Excel; no aparece en Lisa adjunto. Pacto saldado 30/11."
+    },
+    {
+      "id": "PRV-SEV",
+      "razon_social": "SEVEN SpA",
+      "alias": "SEVEN",
+      "rut": "77.754.733-K",
+      "rut_key": "77754733K",
+      "rut_verificado": true,
+      "notas": "Pan. No confundir RUT con Khater."
+    },
+    {
+      "id": "PRV-TOS",
+      "razon_social": "Toso",
+      "alias": "Toso",
+      "rut": "",
+      "rut_key": "",
+      "rut_verificado": false,
+      "notas": "Abono sin fecha fija ni importe verificado."
+    },
+    {
+      "id": "PRV-VAL",
+      "razon_social": "Valea Internacional",
+      "alias": "Valea",
+      "rut": "",
+      "rut_key": "",
+      "rut_verificado": false,
+      "notas": "RUT no documentado en fuentes adjuntas."
+    },
+    {
+      "id": "PRV-VEI",
+      "razon_social": "Veit",
+      "alias": "Veit",
+      "rut": "11.476.883-9",
+      "rut_key": "114768839",
+      "rut_verificado": false,
+      "notas": "RUT del Excel; no aparece en informe Lisa adjunto."
+    },
+    {
+      "id": "PRV-VIN",
+      "razon_social": "La Vinoteca SpA",
+      "alias": "Vinoteca",
+      "rut": "78.766.490-3",
+      "rut_key": "787664903",
+      "rut_verificado": true,
+      "notas": "RUT verificado en Lisa y Excel."
     }
   ],
   "facturas": [
@@ -11369,6 +11380,108 @@
       "clasificacion": "pactada",
       "fuente": "Excel Ebisu nuevo pacto",
       "clave": "77222754K|factura|2647"
+    },
+    {
+      "id": "FAC-784760898-20",
+      "proveedor_id": "PRV-LISA-784760898",
+      "proveedor": "Lepe",
+      "rut_emisor": "78.476.089-8",
+      "tipo_documento": "factura",
+      "folio": "20",
+      "emision": "10/11/2026",
+      "vencimiento": "17/11/2026",
+      "importe": 85918,
+      "saldo": 85918,
+      "estado": "vencida",
+      "estado_lisa": "Vencida",
+      "clasificacion": "corriente",
+      "fuente": "Alta manual 16/12/2026 (usuario) · Lisa RUT 78.476.089-8",
+      "clave": "784760898|factura|20"
+    },
+    {
+      "id": "FAC-784760898-22",
+      "proveedor_id": "PRV-LISA-784760898",
+      "proveedor": "Lepe",
+      "rut_emisor": "78.476.089-8",
+      "tipo_documento": "factura",
+      "folio": "22",
+      "emision": "19/11/2026",
+      "vencimiento": "26/11/2026",
+      "importe": 224291,
+      "saldo": 224291,
+      "estado": "vencida",
+      "estado_lisa": "Vencida",
+      "clasificacion": "corriente",
+      "fuente": "Alta manual 16/12/2026 (usuario) · Lisa RUT 78.476.089-8",
+      "clave": "784760898|factura|22"
+    },
+    {
+      "id": "FAC-784760898-24",
+      "proveedor_id": "PRV-LISA-784760898",
+      "proveedor": "Lepe",
+      "rut_emisor": "78.476.089-8",
+      "tipo_documento": "factura",
+      "folio": "24",
+      "emision": "26/11/2026",
+      "vencimiento": "25/01/2027",
+      "importe": 236263,
+      "saldo": 236263,
+      "estado": "no_pagada",
+      "estado_lisa": "Por vencer",
+      "clasificacion": "corriente",
+      "fuente": "Alta manual 16/12/2026 (usuario) · Lisa RUT 78.476.089-8",
+      "clave": "784760898|factura|24"
+    },
+    {
+      "id": "FAC-784760898-25",
+      "proveedor_id": "PRV-LISA-784760898",
+      "proveedor": "Lepe",
+      "rut_emisor": "78.476.089-8",
+      "tipo_documento": "factura",
+      "folio": "25",
+      "emision": "02/12/2026",
+      "vencimiento": "31/01/2027",
+      "importe": 191828,
+      "saldo": 191828,
+      "estado": "no_pagada",
+      "estado_lisa": "Por vencer",
+      "clasificacion": "corriente",
+      "fuente": "Alta manual 16/12/2026 (usuario) · Lisa RUT 78.476.089-8",
+      "clave": "784760898|factura|25"
+    },
+    {
+      "id": "FAC-784760898-26",
+      "proveedor_id": "PRV-LISA-784760898",
+      "proveedor": "Lepe",
+      "rut_emisor": "78.476.089-8",
+      "tipo_documento": "factura",
+      "folio": "26",
+      "emision": "06/12/2026",
+      "vencimiento": "04/02/2027",
+      "importe": 194720,
+      "saldo": 194720,
+      "estado": "no_pagada",
+      "estado_lisa": "Por vencer",
+      "clasificacion": "corriente",
+      "fuente": "Alta manual 16/12/2026 (usuario) · Lisa RUT 78.476.089-8",
+      "clave": "784760898|factura|26"
+    },
+    {
+      "id": "FAC-784760898-27",
+      "proveedor_id": "PRV-LISA-784760898",
+      "proveedor": "Lepe",
+      "rut_emisor": "78.476.089-8",
+      "tipo_documento": "factura",
+      "folio": "27",
+      "emision": "10/12/2026",
+      "vencimiento": "08/02/2027",
+      "importe": 353692,
+      "saldo": 353692,
+      "estado": "no_pagada",
+      "estado_lisa": "Por vencer",
+      "clasificacion": "corriente",
+      "fuente": "Alta manual 16/12/2026 (usuario) · Lisa RUT 78.476.089-8",
+      "clave": "784760898|factura|27"
     }
   ],
   "pactos": [
