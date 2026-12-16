@@ -66,3 +66,8 @@ Base privada editable. Moneda CLP. No modifica Lisa ni ejecuta pagos.
 - `Pactos_CxP_base_corte_2026-12-11.xlsx`
 - `01-proveedores.csv` … `06-faltantes.csv`
 - `seed-pactos-cxp.json`
+
+## Corrección 16/12/2026
+- F°44758/45412/45450 reasignados de SEVEN → **Sociedad Bravo y Hermanos SPA** (alias Beef and Fish, RUT 76.520.024-5).
+- Altas Lisa faltantes con saldo: 8 proveedores (ver seed).
+- Conteos seed ahora: 45 proveedores · 650 facturas.
