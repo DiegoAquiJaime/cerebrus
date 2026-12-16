@@ -395,21 +395,12 @@
     },
     {
       "id": "PRV-VAL",
-      "razon_social": "Valea Internacional",
-      "alias": "Valea",
-      "rut": "",
-      "rut_key": "",
-      "rut_verificado": false,
-      "notas": "RUT no documentado en fuentes adjuntas."
-    },
-    {
-      "id": "PRV-LISA-767089112",
       "razon_social": "VALEA INTERNACIONAL LIMITADA",
-      "alias": "VALEA INTERNACIONAL",
+      "alias": "Valea",
       "rut": "76.708.911-2",
       "rut_key": "767089112",
       "rut_verificado": true,
-      "notas": "Alta 16/12/2026 desde Lisa (faltaba en seed/pMisc). Solo facturas corrientes (sin pacto)."
+      "notas": "RUT no documentado en fuentes adjuntas. | RUT Lisa 16/12/2026; unificado con alta PRV-LISA."
     },
     {
       "id": "PRV-VEI",
@@ -11466,8 +11457,8 @@
     },
     {
       "id": "FAC-767089112-4124",
-      "proveedor_id": "PRV-LISA-767089112",
-      "proveedor": "VALEA INTERNACIONAL",
+      "proveedor_id": "PRV-VAL",
+      "proveedor": "Valea",
       "rut_emisor": "76.708.911-2",
       "tipo_documento": "factura",
       "folio": "4124",

@@ -40,7 +40,6 @@ PRV-LISA-76687732K,COMERCIAL RIO SUR SPA,RIO SUR,76.687.732-K,True,Alta 16/12/20
 PRV-LISA-767205805,Segafredo Zanetti Chile S.A.,Segafredo Zanetti,76.720.580-5,True,Alta 16/12/2026 desde Lisa (faltaba en seed/pMisc). Solo facturas corrientes (sin pacto).
 PRV-SEV,SEVEN SpA,SEVEN,77.754.733-K,True,Pan. No confundir RUT con Khater.
 PRV-TOS,Toso,Toso,,False,Abono sin fecha fija ni importe verificado.
-PRV-VAL,Valea Internacional,Valea,,False,RUT no documentado en fuentes adjuntas.
-PRV-LISA-767089112,VALEA INTERNACIONAL LIMITADA,VALEA INTERNACIONAL,76.708.911-2,True,Alta 16/12/2026 desde Lisa (faltaba en seed/pMisc). Solo facturas corrientes (sin pacto).
+PRV-VAL,VALEA INTERNACIONAL LIMITADA,Valea,76.708.911-2,True,RUT no documentado en fuentes adjuntas. | RUT Lisa 16/12/2026; unificado con alta PRV-LISA.
 PRV-VEI,Veit,Veit,11.476.883-9,False,RUT del Excel; no aparece en informe Lisa adjunto.
 PRV-VIN,La Vinoteca SpA,Vinoteca,78.766.490-3,True,RUT verificado en Lisa y Excel.
