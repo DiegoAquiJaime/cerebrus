@@ -20,6 +20,134 @@ var PCX_FAC_SORT_PROV_KEY = 'cerebrus_pcx_fac_sort_by_prov';
 var _pcxFacSort = 'amt_desc'; // age_asc | age_desc | amt_desc | amt_asc
 var _pcxFacSortByProv = {}; // proveedor_id → sort mode (override)
 var _pcxFacSortLoaded = false;
+/* Filtros de documentos en ficha proveedor (DOM ids pcx-det-fac-*) */
+
+function pactosCxpOptionalMoney(raw) {
+  var s = String(raw || '').trim();
+  if (!s) return null;
+  var n = parseInt(s.replace(/[^\d]/g, ''), 10);
+  return isNaN(n) ? null : n;
+}
+
+function pactosCxpReadDetFacFilt() {
+  return {
+    estado: String((document.getElementById('pcx-det-fac-estado') || {}).value || 'todas'),
+    q: String((document.getElementById('pcx-det-fac-q') || {}).value || '').trim().toLowerCase(),
+    fechaCampo: String((document.getElementById('pcx-det-fac-fecha-campo') || {}).value || 'emision'),
+    desde: String((document.getElementById('pcx-det-fac-desde') || {}).value || '').trim(),
+    hasta: String((document.getElementById('pcx-det-fac-hasta') || {}).value || '').trim(),
+    montoMin: pactosCxpOptionalMoney((document.getElementById('pcx-det-fac-monto-min') || {}).value),
+    montoMax: pactosCxpOptionalMoney((document.getElementById('pcx-det-fac-monto-max') || {}).value)
+  };
+}
+
+function pactosCxpDetFacFiltActive(filt) {
+  if (!filt) return false;
+  if (filt.estado && filt.estado !== 'todas') return true;
+  if (filt.q) return true;
+  if (filt.desde && pactosCxpParseDate(filt.desde)) return true;
+  if (filt.hasta && pactosCxpParseDate(filt.hasta)) return true;
+  if (filt.montoMin != null) return true;
+  if (filt.montoMax != null) return true;
+  return false;
+}
+
+function pactosCxpFilterDetFacs(facs, filt) {
+  filt = filt || pactosCxpReadDetFacFilt();
+  var list = (facs || []).slice();
+  var est = filt.estado || 'todas';
+  if (est === 'corriente') list = list.filter(function(f) { return f.clasificacion !== 'pactada'; });
+  else if (est === 'pactada') list = list.filter(function(f) { return f.clasificacion === 'pactada'; });
+  else if (est === 'pagadas') list = list.filter(function(f) { return pactosCxpFacGrupo(f) === 'pagadas'; });
+  else if (est === 'parciales') list = list.filter(function(f) { return pactosCxpFacGrupo(f) === 'parciales'; });
+  else if (est === 'vencidas') list = list.filter(function(f) { return pactosCxpFacGrupo(f) === 'vencidas' || f.estado_lisa === 'Vencida'; });
+  else if (est === 'no_pagadas') list = list.filter(function(f) { return (Number(f.saldo) || 0) > 0; });
+
+  if (filt.q) {
+    list = list.filter(function(f) {
+      var blob = [f.folio, f.tipo_documento, f.estado_lisa, f.estado, f.clasificacion, f.emision, f.vencimiento].join(' ').toLowerCase();
+      return blob.indexOf(filt.q) >= 0;
+    });
+  }
+
+  var desdeOk = filt.desde && pactosCxpParseDate(filt.desde) ? filt.desde : '';
+  var hastaOk = filt.hasta && pactosCxpParseDate(filt.hasta) ? filt.hasta : '';
+  if (desdeOk || hastaOk) {
+    var campo = filt.fechaCampo === 'vencimiento' ? 'vencimiento' : 'emision';
+    list = list.filter(function(f) {
+      return pactosCxpPdfInDateRange(f[campo], desdeOk, hastaOk);
+    });
+  }
+
+  if (filt.montoMin != null || filt.montoMax != null) {
+    list = list.filter(function(f) {
+      var sal = Number(f.saldo);
+      if (isNaN(sal)) sal = 0;
+      if (filt.montoMin != null && sal < filt.montoMin) return false;
+      if (filt.montoMax != null && sal > filt.montoMax) return false;
+      return true;
+    });
+  }
+  return list;
+}
+
+function pactosCxpClearDetFacFilt() {
+  var ids = ['pcx-det-fac-estado', 'pcx-det-fac-q', 'pcx-det-fac-fecha-campo', 'pcx-det-fac-desde', 'pcx-det-fac-hasta', 'pcx-det-fac-monto-min', 'pcx-det-fac-monto-max'];
+  ids.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (id === 'pcx-det-fac-estado') el.value = 'todas';
+    else if (id === 'pcx-det-fac-fecha-campo') el.value = 'emision';
+    else el.value = '';
+  });
+  pactosCxpApplyDetFacFilt();
+}
+
+function pactosCxpApplyDetFacFilt() {
+  if (!_pcxProvDetailId) return;
+  pactosCxpRenderProvDetailFacs(_pcxProvDetailId);
+}
+
+function pactosCxpRenderProvDetailFacs(provId) {
+  var tbF = document.getElementById('pcx-det-facs');
+  if (!tbF) return;
+  var st = pactosCxpProvStats(provId);
+  var filt = pactosCxpReadDetFacFilt();
+  var matched = pactosCxpFilterDetFacs(st.facsAll, filt);
+  matched.sort(function(a, b) { return (b.saldo || 0) - (a.saldo || 0); });
+  var totalMatch = matched.length;
+  var sumSaldo = matched.reduce(function(s, f) { return s + (Number(f.saldo) || 0); }, 0);
+  var lim = 120;
+  var trunc = matched.length > lim;
+  var facs = trunc ? matched.slice(0, lim) : matched;
+  tbF.innerHTML = facs.map(function(f) {
+    var inCart = !!pactosCxpFindCartLineByFac(f.id);
+    var cartBtn = (Number(f.saldo) || 0) > 0
+      ? (' <button type="button" class="pcx-link-btn" onclick="pactosCxpToggleFacInCart(\'' + esc(f.id) + '\')">' +
+        (inCart ? '✕ Carrito' : '+ Carrito') + '</button>')
+      : '';
+    return '<tr' + (inCart ? ' style="background:rgba(15,118,110,.06);"' : '') + '><td>' + esc(f.tipo_documento || 'factura') + '</td><td>' + esc(f.folio) + '</td><td>' + esc(f.emision) + '</td><td>' + esc(f.vencimiento) +
+      '</td><td>' + esc(pactosCxpFacEstadoLabel(f)) + '</td><td style="text-align:right;">' + fmt(f.importe || 0) +
+      '</td><td style="text-align:right;font-weight:700;">' + fmt(f.saldo || 0) + '</td><td>' + esc(f.clasificacion || '') +
+      '</td><td><button type="button" class="pcx-link-btn" onclick="pactosCxpEditDocumento(\'' + esc(provId) + '\',\'' + esc(f.id) + '\')">✎</button>' + cartBtn + '</td></tr>';
+  }).join('') || '<tr><td colspan="9" style="color:var(--text-faint);">' +
+    (st.facsAll.length ? 'Ningún documento con estos filtros' : 'Sin documentos') + '</td></tr>';
+  if (trunc) {
+    tbF.innerHTML += '<tr><td colspan="9" style="font-size:10px;color:#64748b;">Mostrando ' + lim + ' de ' + totalMatch + '</td></tr>';
+  }
+  var foot = document.getElementById('pcx-det-fac-foot');
+  if (foot) {
+    var parts = [];
+    if (pactosCxpDetFacFiltActive(filt)) {
+      parts.push(totalMatch + ' de ' + st.facsAll.length + ' docs');
+    } else {
+      parts.push(st.facsAll.length + ' docs');
+    }
+    parts.push('Saldo filtrado: ' + (typeof fmt === 'function' ? fmt(sumSaldo) : sumSaldo));
+    if (trunc) parts.push('vista limitada a ' + lim);
+    foot.textContent = parts.join(' · ');
+  }
+}
 
 /* ─── State / seed / cloud ─── */
 
@@ -1728,27 +1856,7 @@ function pactosCxpRenderProvDetail(provId) {
     }).join('') || '<tr><td colspan="7" style="color:var(--text-faint);">Sin cuotas</td></tr>';
   }
 
-  var tbF = document.getElementById('pcx-det-facs');
-  if (tbF) {
-    var facs = st.facsAll.slice().sort(function(a, b) { return (b.saldo || 0) - (a.saldo || 0); });
-    var lim = 120;
-    var trunc = facs.length > lim;
-    if (trunc) facs = facs.slice(0, lim);
-    tbF.innerHTML = facs.map(function(f) {
-      var inCart = !!pactosCxpFindCartLineByFac(f.id);
-      var cartBtn = (Number(f.saldo) || 0) > 0
-        ? (' <button type="button" class="pcx-link-btn" onclick="pactosCxpToggleFacInCart(\'' + esc(f.id) + '\')">' +
-          (inCart ? '✕ Carrito' : '+ Carrito') + '</button>')
-        : '';
-      return '<tr' + (inCart ? ' style="background:rgba(15,118,110,.06);"' : '') + '><td>' + esc(f.tipo_documento || 'factura') + '</td><td>' + esc(f.folio) + '</td><td>' + esc(f.emision) + '</td><td>' + esc(f.vencimiento) +
-        '</td><td>' + esc(pactosCxpFacEstadoLabel(f)) + '</td><td style="text-align:right;">' + fmt(f.importe || 0) +
-        '</td><td style="text-align:right;font-weight:700;">' + fmt(f.saldo || 0) + '</td><td>' + esc(f.clasificacion || '') +
-        '</td><td><button type="button" class="pcx-link-btn" onclick="pactosCxpEditDocumento(\'' + esc(provId) + '\',\'' + esc(f.id) + '\')">✎</button>' + cartBtn + '</td></tr>';
-    }).join('') || '<tr><td colspan="9" style="color:var(--text-faint);">Sin documentos</td></tr>';
-    if (trunc) {
-      tbF.innerHTML += '<tr><td colspan="9" style="font-size:10px;color:#64748b;">Mostrando ' + lim + ' de ' + st.facsAll.length + '</td></tr>';
-    }
-  }
+  pactosCxpRenderProvDetailFacs(provId);
 
   var tbG = document.getElementById('pcx-det-pagos');
   if (tbG) {

@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.14.11",
-  "notes": "Limpieza: una sola Mercadería semanal (⅓ venta); sin sintético legado."
+  "version": "2026.12.16.1",
+  "notes": "Pactos CxP: filtros de documentos en ficha proveedor (estado, folio, fecha, saldo)."
 }
