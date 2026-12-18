@@ -5422,6 +5422,11 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
             <table class="pcx-table"><thead><tr><th>Tipo</th><th>Folio</th><th>Emisión</th><th>Venc.</th><th>Estado</th><th>Importe</th><th>Saldo</th><th>Clasif.</th><th></th></tr></thead><tbody id="pcx-det-facs"></tbody></table>
           </div>
           <div class="pcx-sec">
+            <div class="pcx-sec-title">Abonos a pactos</div>
+            <p class="pcx-note">Cada abono descuenta del total pactado original. Historial por proveedor.</p>
+            <table class="pcx-table"><thead><tr><th>Fecha</th><th>Pacto</th><th>Monto</th><th>Saldo tras</th><th>Nota</th></tr></thead><tbody id="pcx-det-abonos"></tbody></table>
+          </div>
+          <div class="pcx-sec">
             <div class="pcx-sec-title">Pagos (confirmación Diego)</div>
             <table class="pcx-table"><thead><tr><th>ID</th><th>Conf. Diego</th><th>F. bancaria</th><th>Monto</th><th>Evidencia</th><th>Aplicaciones</th></tr></thead><tbody id="pcx-det-pagos"></tbody></table>
           </div>
@@ -5439,15 +5444,17 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
       <div class="pcx-panel" data-pcx-panel="pactos" style="display:none;">
         <div class="pcx-toolbar" style="position:static;">
           <button type="button" class="pcx-btn-primary" onclick="pactosCxpProposeWeekFromActivePactos()">📋 Propuesta semana desde pactos activos</button>
-          <button type="button" class="pcx-tap" onclick="pactosCxpPdfOpen('pactos_lista')">📑 PDF</button>
+          <button type="button" class="pcx-tap" onclick="pactosCxpPdfOpen('pactos_lista')">📑 PDF pactos</button>
+          <button type="button" class="pcx-tap" onclick="pactosCxpPdfOpen('abonos')">📑 PDF abonos</button>
         </div>
-        <div class="pcx-rule-box"><b>Activo / Inactivo:</b> el badge muestra el estado actual. Solo los activos entran en la propuesta semanal. Edita nombre, condiciones, saldo y calendario con «Editar». Pactos existentes sin campo se tratan como activos.</div>
+        <div class="pcx-rule-box"><b>Activo / Inactivo:</b> el badge muestra el estado actual. Solo los activos entran en la propuesta semanal. <b>Abono</b> registra un pago al pacto (monto sugerido prellenado), descuenta del total pactado original y queda en el historial. Pactos existentes sin campo se tratan como activos.</div>
         <div id="pcx-pactos-cards" class="pcx-pactos-cards"></div>
       </div>
 
       <div class="pcx-panel" data-pcx-panel="pagos" style="display:none;">
         <div class="pcx-toolbar" style="position:static;">
-          <button type="button" class="pcx-tap" onclick="pactosCxpPdfOpen('pagos')">📑 PDF</button>
+          <button type="button" class="pcx-tap" onclick="pactosCxpPdfOpen('pagos')">📑 PDF pagos</button>
+          <button type="button" class="pcx-tap" onclick="pactosCxpPdfOpen('abonos')">📑 PDF abonos</button>
         </div>
         <table class="pcx-table"><thead><tr><th>ID</th><th>Proveedor</th><th>Conf. Diego</th><th>F. bancaria</th><th>Monto</th><th>Evidencia</th><th>Fuente</th></tr></thead><tbody id="pcx-tbody-pagos"></tbody></table>
         <p class="pcx-note" id="pcx-pagos-foot"></p>
@@ -5478,6 +5485,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
             <option value="facturas">Documentos Lisa (filtros)</option>
             <option value="proveedor">Ficha proveedor</option>
             <option value="pagos">Pagos confirmados</option>
+            <option value="abonos">Abonos a pactos</option>
             <option value="pactos_lista">Listado de pactos</option>
             <option value="proveedores_lista">Listado de proveedores</option>
             <option value="faltantes">Faltantes documentales</option>
