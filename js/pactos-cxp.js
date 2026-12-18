@@ -122,14 +122,22 @@ function pactosCxpRenderProvDetailFacs(provId) {
   var facs = trunc ? matched.slice(0, lim) : matched;
   tbF.innerHTML = facs.map(function(f) {
     var inCart = !!pactosCxpFindCartLineByFac(f.id);
-    var cartBtn = (Number(f.saldo) || 0) > 0
+    var sal = Number(f.saldo) || 0;
+    var cartBtn = sal > 0
       ? (' <button type="button" class="pcx-link-btn" onclick="pactosCxpToggleFacInCart(\'' + esc(f.id) + '\')">' +
         (inCart ? '✕ Carrito' : '+ Carrito') + '</button>')
       : '';
+    var abonoBtn = sal > 0
+      ? (' <button type="button" class="pcx-link-btn" onclick="pactosCxpAbonarFactura(\'' + esc(f.id) + '\')">Abono</button>')
+      : '';
+    var ncBtn = (f.tipo_documento !== 'nota_credito')
+      ? (' <button type="button" class="pcx-link-btn" onclick="pactosCxpNotaCredito(\'' + esc(provId) + '\',\'' + esc(f.id) + '\')">NC</button>')
+      : '';
     return '<tr' + (inCart ? ' style="background:rgba(15,118,110,.06);"' : '') + '><td>' + esc(f.tipo_documento || 'factura') + '</td><td>' + esc(f.folio) + '</td><td>' + esc(f.emision) + '</td><td>' + esc(f.vencimiento) +
       '</td><td>' + esc(pactosCxpFacEstadoLabel(f)) + '</td><td style="text-align:right;">' + fmt(f.importe || 0) +
-      '</td><td style="text-align:right;font-weight:700;">' + fmt(f.saldo || 0) + '</td><td>' + esc(f.clasificacion || '') +
-      '</td><td><button type="button" class="pcx-link-btn" onclick="pactosCxpEditDocumento(\'' + esc(provId) + '\',\'' + esc(f.id) + '\')">✎</button>' + cartBtn + '</td></tr>';
+      '</td><td style="text-align:right;font-weight:700;">' + fmt(sal) + '</td><td>' + esc(f.clasificacion || '') +
+      '</td><td style="white-space:nowrap;"><button type="button" class="pcx-link-btn" onclick="pactosCxpEditDocumento(\'' + esc(provId) + '\',\'' + esc(f.id) + '\')">✎</button>' +
+      abonoBtn + ncBtn + cartBtn + '</td></tr>';
   }).join('') || '<tr><td colspan="9" style="color:var(--text-faint);">' +
     (st.facsAll.length ? 'Ningún documento con estos filtros' : 'Sin documentos') + '</td></tr>';
   if (trunc) {
@@ -389,6 +397,31 @@ function pactosCxpFmtDate(d) {
   var dd = String(d.getDate()).padStart(2, '0');
   var mm = String(d.getMonth() + 1).padStart(2, '0');
   return dd + '/' + mm + '/' + d.getFullYear();
+}
+
+/** DD/MM/AAAA → YYYY-MM-DD for <input type="date"> */
+function pactosCxpToIsoDate(s) {
+  var d = s instanceof Date ? s : pactosCxpParseDate(s);
+  if (!d) return '';
+  var y = d.getFullYear();
+  var m = String(d.getMonth() + 1).padStart(2, '0');
+  var day = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
+}
+
+/** YYYY-MM-DD → DD/MM/AAAA */
+function pactosCxpFromIsoDate(iso) {
+  var m = String(iso || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return '';
+  return m[3] + '/' + m[2] + '/' + m[1];
+}
+
+function pactosCxpAddDays(dateObj, days) {
+  var d = dateObj instanceof Date
+    ? new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate())
+    : pactosCxpTodayCL();
+  d.setDate(d.getDate() + (Number(days) || 0));
+  return d;
 }
 
 function pactosCxpTodayCL() {
@@ -987,14 +1020,27 @@ function pactosCxpConfirmLine(lineId, mode) {
   }
 
   if (mode === 'parcial') {
-    var raw = prompt('Monto parcial pagado (CLP). Planificado: ' + (typeof fmt === 'function' ? fmt(planned) : planned), String(Math.round(planned / 2)));
-    if (raw === null) return;
-    paid = pactosCxpMoneyInput(raw);
-    if (paid <= 0) { if (typeof notify === 'function') notify('⚠ Monto inválido'); return; }
-  } else {
-    paid = planned;
+    pactosCxpModalOpen('Pago parcial',
+      '<p class="pcx-hint">Planificado: <b>' + esc(typeof fmt === 'function' ? fmt(planned) : String(planned)) + '</b></p>' +
+      '<label class="pcx-field">Monto pagado<input id="pcx-e-parcial" inputmode="numeric" value="' + esc(String(Math.round(planned / 2))) + '"></label>' +
+      '<div class="pcx-chip-row">' +
+      '<button type="button" class="pcx-chip" onclick="document.getElementById(\'pcx-e-parcial\').value=\'' + planned + '\'">Todo</button>' +
+      '<button type="button" class="pcx-chip" onclick="document.getElementById(\'pcx-e-parcial\').value=\'' + Math.round(planned / 2) + '\'">Mitad</button>' +
+      '</div>',
+      function() {
+        var paidNow = pactosCxpMoneyInput((document.getElementById('pcx-e-parcial') || {}).value);
+        if (paidNow <= 0) { notify('⚠ Monto inválido'); return false; }
+        var res2 = pactosCxpApplyConfirmToLine(line, plan, { paid: paidNow, mode: 'parcial' });
+        if (!res2) return false;
+        pactosCxpTouch('✓ Confirmado · pago ' + (typeof fmt === 'function' ? fmt(res2.paid) : res2.paid) + ' · saldos rebajados');
+        pactosCxpRender();
+        return true;
+      },
+      { okLabel: 'Confirmar parcial' });
+    return;
   }
 
+  paid = planned;
   var res = pactosCxpApplyConfirmToLine(line, plan, { paid: paid, mode: mode });
   if (!res) return;
   pactosCxpTouch('✓ Confirmado · pago ' + (typeof fmt === 'function' ? fmt(res.paid) : res.paid) + ' · saldos rebajados');
@@ -1874,19 +1920,32 @@ function pactosCxpRenderProvDetail(provId) {
 
 /* ─── CRUD proveedores / docs / pactos / cuotas ─── */
 
-function pactosCxpModalOpen(title, bodyHtml, onOk) {
+function pactosCxpModalOpen(title, bodyHtml, onOk, opts) {
+  opts = opts || {};
   var m = document.getElementById('pcxEditModal');
   if (!m) return;
   set('pcx-edit-title', title || 'Editar');
   var body = document.getElementById('pcx-edit-body');
   if (body) body.innerHTML = bodyHtml || '';
-  _pcxEditCtx = { onOk: onOk };
+  var okBtn = m.querySelector('.cred-modal-ok');
+  if (okBtn) {
+    okBtn.textContent = opts.okLabel || 'Guardar';
+    okBtn.style.display = opts.hideOk ? 'none' : '';
+  }
+  _pcxEditCtx = { onOk: onOk, opts: opts };
   m.classList.add('open');
 }
 
 function pactosCxpModalClose() {
   var m = document.getElementById('pcxEditModal');
-  if (m) m.classList.remove('open');
+  if (m) {
+    m.classList.remove('open');
+    var okBtn = m.querySelector('.cred-modal-ok');
+    if (okBtn) {
+      okBtn.textContent = 'Guardar';
+      okBtn.style.display = '';
+    }
+  }
   _pcxEditCtx = null;
 }
 
@@ -1943,32 +2002,82 @@ function pactosCxpDeleteProveedor(provId) {
   pactosCxpRender();
 }
 
+function pactosCxpDocVencPreset(days) {
+  var emiIso = (document.getElementById('pcx-e-emi') || {}).value || '';
+  var base = emiIso ? pactosCxpParseDate(pactosCxpFromIsoDate(emiIso)) : pactosCxpTodayCL();
+  if (!base) base = pactosCxpTodayCL();
+  var venc = pactosCxpAddDays(base, days);
+  var iso = pactosCxpToIsoDate(venc);
+  var vencEl = document.getElementById('pcx-e-venc');
+  var wrap = document.getElementById('pcx-e-venc-wrap');
+  if (vencEl) vencEl.value = iso;
+  if (wrap) wrap.style.display = 'none';
+  document.querySelectorAll('#pcx-e-venc-presets .pcx-chip').forEach(function(btn) {
+    btn.classList.toggle('sel', String(btn.getAttribute('data-days')) === String(days));
+  });
+  var other = document.getElementById('pcx-e-venc-other');
+  if (other) other.classList.remove('sel');
+}
+
+function pactosCxpDocVencOther() {
+  var wrap = document.getElementById('pcx-e-venc-wrap');
+  if (wrap) wrap.style.display = '';
+  document.querySelectorAll('#pcx-e-venc-presets .pcx-chip').forEach(function(btn) {
+    btn.classList.remove('sel');
+  });
+  var other = document.getElementById('pcx-e-venc-other');
+  if (other) other.classList.add('sel');
+  var vencEl = document.getElementById('pcx-e-venc');
+  if (vencEl) {
+    try { vencEl.focus(); vencEl.showPicker && vencEl.showPicker(); } catch (e) {}
+  }
+}
+
 function pactosCxpEditDocumento(provId, facId) {
   var p = pactosCxpProvMap()[provId];
   var f = facId ? pactosCxpFindFac(facId) : null;
   var isNew = !f;
+  var todayIso = pactosCxpToIsoDate(pactosCxpTodayCL());
+  var emiIso = f && f.emision ? pactosCxpToIsoDate(f.emision) : todayIso;
+  var vencIso = f && f.vencimiento ? pactosCxpToIsoDate(f.vencimiento) : '';
+  var saldoHint = isNew
+    ? '<p class="pcx-hint">Nueva factura queda <b>no pagada</b>: el saldo = valor total hasta que la pagues con el carrito (o Abono).</p>'
+    : '<p class="pcx-hint">Saldo actual: <b>' + esc(typeof fmt === 'function' ? fmt(f.saldo || 0) : String(f.saldo || 0)) +
+      '</b>. El valor total no cambia el saldo ya abonado; usa Abono / carrito / NC.</p>';
   pactosCxpModalOpen(isNew ? 'Nuevo documento' : 'Editar documento',
     '<label class="pcx-field">Tipo<select id="pcx-e-tipo"><option value="factura"' + (!f || f.tipo_documento === 'factura' ? ' selected' : '') + '>Factura</option>' +
     '<option value="guia"' + (f && f.tipo_documento === 'guia' ? ' selected' : '') + '>Guía</option>' +
     '<option value="nota_credito"' + (f && f.tipo_documento === 'nota_credito' ? ' selected' : '') + '>Nota de crédito</option></select></label>' +
-    '<label class="pcx-field">Folio<input id="pcx-e-folio" value="' + esc(f && f.folio || '') + '"></label>' +
+    '<label class="pcx-field">Folio<input id="pcx-e-folio" value="' + esc(f && f.folio || '') + '" inputmode="numeric"></label>' +
     '<label class="pcx-field">RUT emisor<input id="pcx-e-rut" value="' + esc(f && f.rut_emisor || (p && p.rut) || '') + '"></label>' +
-    '<label class="pcx-field">Emisión (DD/MM/AAAA)<input id="pcx-e-emi" value="' + esc(f && f.emision || '') + '"></label>' +
-    '<label class="pcx-field">Vencimiento<input id="pcx-e-venc" value="' + esc(f && f.vencimiento || '') + '"></label>' +
-    '<label class="pcx-field">Importe<input id="pcx-e-imp" inputmode="numeric" value="' + esc(f ? String(f.importe || 0) : '') + '"></label>' +
-    '<label class="pcx-field">Saldo<input id="pcx-e-sal" inputmode="numeric" value="' + esc(f ? String(f.saldo || 0) : '') + '"></label>' +
+    '<label class="pcx-field">Fecha emisión<input type="date" id="pcx-e-emi" value="' + esc(emiIso) + '"></label>' +
+    '<div class="pcx-field" style="margin-bottom:4px;">Vencimiento</div>' +
+    '<div class="pcx-chip-row" id="pcx-e-venc-presets">' +
+    '<button type="button" class="pcx-chip" data-days="0" onclick="pactosCxpDocVencPreset(0)">Al día</button>' +
+    '<button type="button" class="pcx-chip" data-days="7" onclick="pactosCxpDocVencPreset(7)">7 días</button>' +
+    '<button type="button" class="pcx-chip" data-days="15" onclick="pactosCxpDocVencPreset(15)">15 días</button>' +
+    '<button type="button" class="pcx-chip" data-days="30" onclick="pactosCxpDocVencPreset(30)">30 días</button>' +
+    '<button type="button" class="pcx-chip" id="pcx-e-venc-other" onclick="pactosCxpDocVencOther()">Otro</button>' +
+    '</div>' +
+    '<label class="pcx-field" id="pcx-e-venc-wrap" style="' + (vencIso ? '' : 'display:none;') + '">Fecha vencimiento' +
+    '<input type="date" id="pcx-e-venc" value="' + esc(vencIso) + '"></label>' +
+    '<label class="pcx-field">Valor total<input id="pcx-e-total" inputmode="numeric" placeholder="Ej. 150000" value="' +
+      esc(f ? String(f.importe || 0) : '') + '"></label>' +
+    saldoHint +
     '<label class="pcx-field">Clasificación<select id="pcx-e-clas"><option value="corriente"' + (!f || f.clasificacion !== 'pactada' ? ' selected' : '') + '>Corriente</option>' +
     '<option value="pactada"' + (f && f.clasificacion === 'pactada' ? ' selected' : '') + '>Pactada</option></select></label>',
     function() {
       var tipo = (document.getElementById('pcx-e-tipo') || {}).value || 'factura';
       var folio = String((document.getElementById('pcx-e-folio') || {}).value || '').trim();
       var rut = String((document.getElementById('pcx-e-rut') || {}).value || '').trim();
-      var emi = String((document.getElementById('pcx-e-emi') || {}).value || '').trim();
-      var venc = String((document.getElementById('pcx-e-venc') || {}).value || '').trim();
-      var imp = pactosCxpMoneyInput((document.getElementById('pcx-e-imp') || {}).value);
-      var sal = pactosCxpMoneyInput((document.getElementById('pcx-e-sal') || {}).value);
+      var emi = pactosCxpFromIsoDate((document.getElementById('pcx-e-emi') || {}).value || '');
+      var venc = pactosCxpFromIsoDate((document.getElementById('pcx-e-venc') || {}).value || '');
+      var total = pactosCxpMoneyInput((document.getElementById('pcx-e-total') || {}).value);
       var clas = (document.getElementById('pcx-e-clas') || {}).value || 'corriente';
       if (!folio) { notify('⚠ Folio requerido'); return false; }
+      if (!emi) { notify('⚠ Fecha de emisión requerida'); return false; }
+      if (!venc) { notify('⚠ Elige vencimiento (Al día / 7 / 15 / 30 / Otro)'); return false; }
+      if (total <= 0) { notify('⚠ Valor total inválido'); return false; }
       var clave = pactosCxpDocClave(rut, tipo, folio);
       var clash = (pactosCxpD().facturas || []).find(function(x) {
         return x.clave === clave && (!f || x.id !== f.id);
@@ -1984,27 +2093,192 @@ function pactosCxpEditDocumento(provId, facId) {
           folio: folio,
           emision: emi,
           vencimiento: venc,
-          importe: imp,
-          saldo: sal || imp,
-          estado: sal === 0 ? 'saldada' : 'no_pagada',
-          estado_lisa: '',
+          importe: total,
+          saldo: total,
+          estado: 'no_pagada',
+          estado_lisa: 'Por vencer',
           clasificacion: clas,
           fuente: 'manual',
           clave: clave
         });
-        pactosCxpTouch('✓ Documento creado');
+        pactosCxpTouch('✓ Documento creado · no pagado');
       } else {
+        var oldImp = Number(f.importe) || 0;
+        var oldSal = Number(f.saldo) || 0;
         f.tipo_documento = tipo; f.folio = folio; f.rut_emisor = rut;
-        f.emision = emi; f.vencimiento = venc; f.importe = imp; f.saldo = sal;
+        f.emision = emi; f.vencimiento = venc; f.importe = total;
         f.clasificacion = clas; f.clave = clave;
-        if (sal <= 0) f.estado = 'saldada';
-        else if (sal < imp) f.estado = 'parcial';
-        else f.estado = 'no_pagada';
+        // Si nunca se abonó (saldo == importe), sincronizar saldo al nuevo total.
+        if (oldSal >= oldImp || oldSal === oldImp) f.saldo = total;
+        else f.saldo = Math.min(oldSal, total);
+        if (f.saldo <= 0) { f.estado = 'saldada'; f.estado_lisa = 'Pagada'; }
+        else if (f.saldo < total) f.estado = 'parcial';
+        else { f.estado = 'no_pagada'; }
         pactosCxpTouch('✓ Documento actualizado');
       }
       pactosCxpRender();
       return true;
     });
+  if (!vencIso && isNew) pactosCxpDocVencPreset(30);
+}
+
+function pactosCxpAbonarFactura(facId) {
+  var f = pactosCxpFindFac(facId);
+  if (!f) { notify('⚠ Factura no encontrada'); return; }
+  var sal = Number(f.saldo) || 0;
+  if (sal <= 0) { notify('⚠ Sin saldo por abonar'); return; }
+  var p = pactosCxpProvMap()[f.proveedor_id];
+  pactosCxpModalOpen('Abono · F°' + (f.folio || ''),
+    '<p class="pcx-hint">' + esc(pactosCxpProvLabel(p, f.proveedor || '')) +
+    ' · Saldo: <b>' + esc(typeof fmt === 'function' ? fmt(sal) : String(sal)) + '</b></p>' +
+    '<label class="pcx-field">Monto a abonar<input id="pcx-e-abono" inputmode="numeric" value="' + esc(String(sal)) + '"></label>' +
+    '<div class="pcx-chip-row">' +
+    '<button type="button" class="pcx-chip" onclick="document.getElementById(\'pcx-e-abono\').value=\'' + sal + '\'">Todo</button>' +
+    '<button type="button" class="pcx-chip" onclick="document.getElementById(\'pcx-e-abono\').value=\'' + Math.round(sal / 2) + '\'">Mitad</button>' +
+    '</div>' +
+    '<div class="pcx-action-row">' +
+    '<button type="button" class="pcx-tap" onclick="pactosCxpAbonoApply(\'' + esc(facId) + '\',\'cart\')">Al carrito</button>' +
+    '<button type="button" class="pcx-tap ok" onclick="pactosCxpAbonoApply(\'' + esc(facId) + '\',\'now\')">Confirmar abono</button>' +
+    '</div>' +
+    '<p class="pcx-hint">«Al carrito» deja el monto en la semana. «Confirmar abono» rebaja el saldo ahora (≠ voucher bancario).</p>',
+    null,
+    { hideOk: true });
+}
+
+function pactosCxpAbonoApply(facId, mode) {
+  var f = pactosCxpFindFac(facId);
+  if (!f) { notify('⚠ Factura no encontrada'); return; }
+  var sal = Number(f.saldo) || 0;
+  var amt = pactosCxpMoneyInput((document.getElementById('pcx-e-abono') || {}).value);
+  if (amt <= 0) { notify('⚠ Monto inválido'); return; }
+  if (amt > sal) { notify('⚠ El abono no puede superar el saldo'); return; }
+  if (mode === 'cart') {
+    var existing = pactosCxpFindCartLineByFac(facId);
+    if (existing) {
+      existing.monto_planificado = amt;
+      existing.concepto = (f.tipo_documento || 'factura') + ' ' + f.folio + ' · abono';
+      existing.status = 'programado';
+      pactosCxpTouch('✓ Abono en carrito · ' + (typeof fmt === 'function' ? fmt(amt) : amt));
+    } else {
+      pactosCxpAddLineToPlan({
+        proveedor_id: f.proveedor_id,
+        factura_id: f.id,
+        concepto: (f.tipo_documento || 'factura') + ' ' + f.folio + ' · abono',
+        monto_planificado: amt,
+        origen: 'abono_parcial'
+      });
+      pactosCxpTouch('✓ Abono en carrito · ' + (typeof fmt === 'function' ? fmt(amt) : amt));
+    }
+    pactosCxpModalClose();
+    pactosCxpRender();
+    return;
+  }
+  // Confirmar ahora: pago + aplicación + rebaja
+  var plan = pactosCxpGetOrCreatePlan(_pcxWeekStart || pactosCxpMondayOf(pactosCxpTodayCL()));
+  var line = pactosCxpFindCartLineByFac(facId);
+  if (!line) {
+    line = pactosCxpAddLineToPlan({
+      proveedor_id: f.proveedor_id,
+      factura_id: f.id,
+      concepto: (f.tipo_documento || 'factura') + ' ' + f.folio + ' · abono',
+      monto_planificado: amt,
+      origen: 'abono_parcial',
+      silent: true
+    });
+  } else {
+    line.monto_planificado = amt;
+  }
+  if (!line) { notify('⚠ No se pudo crear la línea'); return; }
+  var res = pactosCxpApplyConfirmToLine(line, plan, {
+    paid: amt,
+    mode: amt >= sal ? 'pagado' : 'parcial'
+  });
+  if (!res) { notify('⚠ No se aplicó el abono'); return; }
+  pactosCxpModalClose();
+  pactosCxpTouch('✓ Abono ' + (typeof fmt === 'function' ? fmt(amt) : amt) + ' · saldo rebajado');
+  pactosCxpRender();
+}
+
+function pactosCxpNotaCredito(provId, facId) {
+  var p = pactosCxpProvMap()[provId];
+  var f = facId ? pactosCxpFindFac(facId) : null;
+  var sal = f ? (Number(f.saldo) || 0) : 0;
+  var todayIso = pactosCxpToIsoDate(pactosCxpTodayCL());
+  pactosCxpModalOpen('Nota de crédito',
+    '<p class="pcx-hint">' + esc(pactosCxpProvLabel(p, f && f.proveedor || '')) +
+    (f ? (' · aplica a F°' + esc(f.folio) + ' · saldo ' + esc(typeof fmt === 'function' ? fmt(sal) : String(sal))) : '') +
+    '</p>' +
+    '<label class="pcx-field">Folio NC<input id="pcx-e-nc-folio" inputmode="numeric" placeholder="N° nota de crédito"></label>' +
+    '<label class="pcx-field">Monto NC<input id="pcx-e-nc-monto" inputmode="numeric" value="' + esc(sal > 0 ? String(sal) : '') + '"></label>' +
+    '<label class="pcx-field">Fecha<input type="date" id="pcx-e-nc-emi" value="' + esc(todayIso) + '"></label>' +
+    '<label class="pcx-field">Glosa / motivo<input id="pcx-e-nc-nota" placeholder="Opcional"></label>' +
+    '<p class="pcx-hint">Registra la NC y rebaja el saldo de la factura (máx. el saldo abierto).</p>',
+    function() {
+      var folio = String((document.getElementById('pcx-e-nc-folio') || {}).value || '').trim();
+      var monto = pactosCxpMoneyInput((document.getElementById('pcx-e-nc-monto') || {}).value);
+      var emi = pactosCxpFromIsoDate((document.getElementById('pcx-e-nc-emi') || {}).value || '') || pactosCxpFmtDate(pactosCxpTodayCL());
+      var nota = String((document.getElementById('pcx-e-nc-nota') || {}).value || '').trim();
+      if (!folio) { notify('⚠ Folio NC requerido'); return false; }
+      if (monto <= 0) { notify('⚠ Monto NC inválido'); return false; }
+      var rut = (f && f.rut_emisor) || (p && p.rut) || '';
+      var clave = pactosCxpDocClave(rut, 'nota_credito', folio);
+      if ((pactosCxpD().facturas || []).some(function(x) { return x.clave === clave; })) {
+        notify('⚠ Ya existe esa NC (RUT+folio)'); return false;
+      }
+      var apply = f ? Math.min(monto, Number(f.saldo) || 0) : 0;
+      pactosCxpD().facturas.push({
+        id: pactosCxpUid('FAC'),
+        proveedor_id: provId,
+        proveedor: (p && p.alias) || (f && f.proveedor) || '',
+        rut_emisor: rut,
+        tipo_documento: 'nota_credito',
+        folio: folio,
+        emision: emi,
+        vencimiento: emi,
+        importe: monto,
+        saldo: 0,
+        estado: 'saldada',
+        estado_lisa: 'Pagada',
+        clasificacion: (f && f.clasificacion) || 'corriente',
+        fuente: 'manual_nc',
+        clave: clave,
+        factura_ref_id: facId || '',
+        factura_ref_folio: f ? f.folio : '',
+        notas: nota
+      });
+      if (f && apply > 0) {
+        f.saldo = Math.max(0, (Number(f.saldo) || 0) - apply);
+        if (f.saldo <= 0) { f.estado = 'saldada'; f.estado_lisa = 'Pagada'; }
+        else f.estado = 'parcial';
+        f.notas = ((f.notas ? f.notas + ' | ' : '') + 'NC ' + folio + ' −' + apply).trim();
+        var pagoId = pactosCxpUid('PAG');
+        pactosCxpD().pagos.push({
+          id: pagoId,
+          proveedor_id: provId,
+          fecha_bancaria: '',
+          fecha_confirmacion: emi,
+          monto: apply,
+          medio: 'nota_credito',
+          comprobante: folio,
+          fuente: 'nc_manual',
+          evidencia: 'nota_credito',
+          nota: 'NC ' + folio + (nota ? ' · ' + nota : '')
+        });
+        pactosCxpD().aplicaciones.push({
+          id: pactosCxpUid('APL'),
+          pago_id: pagoId,
+          cuota_id: '',
+          factura_id: f.id,
+          monto_aplicado: apply,
+          nota: 'NC ' + folio,
+          estado_aplicacion: 'aplicado_a_factura'
+        });
+      }
+      pactosCxpTouch('✓ NC ' + folio + (apply ? (' · rebaja ' + (typeof fmt === 'function' ? fmt(apply) : apply)) : ''));
+      pactosCxpRender();
+      return true;
+    },
+    { okLabel: 'Aplicar NC' });
 }
 
 function pactosCxpEditPacto(provId, pactoId) {

@@ -71,3 +71,8 @@ Base privada editable. Moneda CLP. No modifica Lisa ni ejecuta pagos.
 - F°44758/45412/45450 reasignados de SEVEN → **Sociedad Bravo y Hermanos SPA** (alias Beef and Fish, RUT 76.520.024-5).
 - Altas Lisa faltantes con saldo: 8 proveedores (ver seed).
 - Conteos seed ahora: 45 proveedores · 650 facturas.
+
+## Merge 18/12/2026
+- **Escalona / Hielo**: `PRV-HIE` ← Lisa `PRV-LISA-782734148` (RUT `78.273.414-8`). Pactos se conservan en `PRV-HIE`.
+- **Ojeda**: `PRV-OJE` ← Lisa `PRV-LISA-778703289` (RUT `77.870.328-9`). Pactos se conservan en `PRV-OJE`.
+- No se unió Veit (`PRV-VEI` RUT persona `11.476.883-9`) con Lisa Veit EIRL (`76.461.070-9`): RUTs distintos.

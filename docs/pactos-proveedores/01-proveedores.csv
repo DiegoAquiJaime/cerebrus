@@ -11,14 +11,12 @@ PRV-LISA-995545608,COMERCIAL CCU S.A.,COMERCIAL,99.554.560-8,True,Solo visto en 
 PRV-LISA-770546494,COMERCIAL LOGISTIC SERVICE SPA ·,COMERCIAL,77.054.649-4,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
 PRV-LISA-768468516,COMERCIAL PATAGONIA FRUIT SPA ·,COMERCIAL,76.846.851-6,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
 PRV-LISA-76073909K,COMERCIALIZADORA DE ALIMENTOS GUSTAVO NATERO CARRILLO E.I.R.L.,COMERCIALIZADORA,76.073.909-K,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
-PRV-LISA-778703289,COMERCIALIZADORA DE PESCADOS Y MARISCOS LUIS AGUSTIN OJEDA CARTE E.I.R,COMERCIALIZADORA,77.870.328-9,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
 PRV-LISA-771685935,COMERCIALIZADORA BENBO SPA,COMERCIALIZADORA BENBO,77.168.593-5,True,Alta 16/12/2026 desde Lisa (faltaba en seed/pMisc). Solo facturas corrientes (sin pacto).
 PRV-COS,Logística Costera SpA,Costera,77.988.186-5,True,
 PRV-LISA-772237715,DSC SPA,DSC,77.223.771-5,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
 PRV-EBI,Ebisu Congelados de Juan Fernández SpA,Ebisu,77.222.754-K,True,
 PRV-LISA-766565794,ECOHOGAR CHILE PABLO JORQUERA AYALA E.I.R.L.,ECOHOGAR,76.656.579-4,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
-PRV-LISA-782734148,ELABORACION DE HIELO CARLOS ALEXANDER ESCALONA HUENTEO E.I.R.L.,ELABORACION,78.273.414-8,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
-PRV-HIE,Hielo Escalona,Escalona,,False,RUT no documentado en fuentes adjuntas.
+PRV-HIE,ELABORACION DE HIELO CARLOS ALEXANDER ESCALONA HUENTEO E.I.R.L.,Escalona,78.273.414-8,True,RUT no documentado en fuentes adjuntas. | Merge 18/12/2026: unificado Hielo Escalona (pacto) + Lisa Escalona EIRL.
 PRV-LISA-766914322,FÁBRICA DE HELADOS FRUTTATO SPA ·,FÁBRICA,76.691.432-2,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
 PRV-GAL,José Gallina,Gallina,,False,RUT no documentado en fuentes adjuntas.
 PRV-LISA-781077577,Gourmar Spa,Gourmar,78.107.757-7,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
@@ -30,7 +28,7 @@ PRV-LISA-784760898,COMERCIAL SCHELE & LEPE SPA,Lepe,78.476.089-8,True,Alta 16/12
 PRV-MAZ,Distribuidora Mar Azul Ltda.,Mar Azul,76.157.309-8,True,
 PRV-LISA-775223812,MAR REINETA FLACA SPA,MAR REINETA,77.522.381-2,True,Alta 16/12/2026 desde Lisa (faltaba en seed/pMisc). Solo facturas corrientes (sin pacto).
 PRV-MPS,Marpesca SpA,Marpesca,78.099.098-8,True,
-PRV-OJE,Luis Ojeda,Ojeda,,False,Propuesta cheques; RUT no documentado.
+PRV-OJE,COMERCIALIZADORA DE PESCADOS Y MARISCOS LUIS AGUSTIN OJEDA CARTE E.I.R,Ojeda,77.870.328-9,True,Propuesta cheques; RUT no documentado. | Merge 18/12/2026: unificado Luis Ojeda (pacto) + Lisa Ojeda Carte.
 PRV-LISA-775226897,Portal Market Spa,Portal,77.522.689-7,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
 PRV-LISA-760477265,PREMIUM BRANDS,PREMIUM,76.047.726-5,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
 PRV-LISA-764610709,RAUL ALBERTO LEANDRO VEIT LORCA E I R L,RAUL,76.461.070-9,True,Solo visto en Lisa Pay PDF; no es proveedor de pacto activo en el corte.
