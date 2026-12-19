@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.19.6",
-  "notes": "Pactos: lista semanal de abonos con botón Abono. Esta semana 10 pactos · $3.145.430."
+  "version": "2026.12.19.7",
+  "notes": "Pactos: Abono y carrito rebajan saldo conocido. Si el total es desconocido, no se marca saldado."
 }

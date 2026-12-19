@@ -945,10 +945,7 @@ function pactosCxpReverseRebate(line, monto) {
       c.saldo_cuota = sal + paid;
       c.estado = c.saldo_cuota >= (Number(c.importe) || c.saldo_cuota) ? 'pendiente' : 'parcial';
       var pac = pactosCxpFindPacto(c.pacto_id);
-      if (pac && pac.saldo_calculado != null) {
-        pac.saldo_calculado = (Number(pac.saldo_calculado) || 0) + paid;
-        if (pac.saldo_calculado > 0) { pac.saldo_estado = 'referencia'; pac.estado = pac.estado === 'saldado' ? 'vigente' : pac.estado; }
-      }
+      pactosCxpPactoRestaurarSaldo(pac, paid);
     }
   }
   if (line.factura_id) {
@@ -960,11 +957,7 @@ function pactosCxpReverseRebate(line, monto) {
     }
   }
   if (line.pacto_id && !line.cuota_id) {
-    var p = pactosCxpFindPacto(line.pacto_id);
-    if (p && p.saldo_calculado != null) {
-      p.saldo_calculado = (Number(p.saldo_calculado) || 0) + paid;
-      if (p.saldo_calculado > 0) { p.saldo_estado = 'referencia'; if (p.estado === 'saldado') p.estado = 'vigente'; }
-    }
+    pactosCxpPactoRestaurarSaldo(pactosCxpFindPacto(line.pacto_id), paid);
   }
 }
 
@@ -1109,16 +1102,12 @@ function pactosCxpRebateBalances(line, monto) {
   if (line.cuota_id) {
     var c = pactosCxpFindCuota(line.cuota_id);
     if (c) {
+      pactosCxpPactoRebajarSaldo(pactosCxpFindPacto(c.pacto_id), paid);
       var sal = pactosCxpCuotaSaldo(c);
       var nuevo = Math.max(0, sal - paid);
       c.saldo_cuota = nuevo;
       if (nuevo <= 0) c.estado = 'saldada';
       else if (nuevo < (Number(c.importe) || sal)) c.estado = 'parcial';
-      var pac = pactosCxpFindPacto(c.pacto_id);
-      if (pac && pac.saldo_calculado != null) {
-        pac.saldo_calculado = Math.max(0, (Number(pac.saldo_calculado) || 0) - paid);
-        if (pac.saldo_calculado <= 0) { pac.saldo_estado = 'saldado'; pac.estado = 'saldado'; }
-      }
     }
   }
   if (line.factura_id) {
@@ -1130,11 +1119,7 @@ function pactosCxpRebateBalances(line, monto) {
     }
   }
   if (line.pacto_id && !line.cuota_id) {
-    var p = pactosCxpFindPacto(line.pacto_id);
-    if (p && p.saldo_calculado != null) {
-      p.saldo_calculado = Math.max(0, (Number(p.saldo_calculado) || 0) - paid);
-      if (p.saldo_calculado <= 0) { p.saldo_estado = 'saldado'; p.estado = 'saldado'; }
-    }
+    pactosCxpPactoRebajarSaldo(pactosCxpFindPacto(line.pacto_id), paid);
   }
 }
 
@@ -2441,14 +2426,65 @@ function pactosCxpPactoOriginalTotal(pa) {
   return 0;
 }
 
-function pactosCxpPactoSaldoActual(pa) {
-  if (!pa) return 0;
+/** Saldo conocido del pacto, o null si el total aún es desconocido. */
+function pactosCxpPactoSaldoConocido(pa) {
+  if (!pa) return null;
   if (pa.saldo_calculado != null && pa.saldo_calculado !== '') {
     var s = Number(pa.saldo_calculado);
     if (!isNaN(s)) return Math.max(0, s);
   }
-  var orig = pactosCxpPactoOriginalTotal(pa);
-  return Math.max(0, orig - pactosCxpPactoAbonadoTotal(pa.id));
+  var orig = 0;
+  if (pa.saldo_inicial_pactado != null && pa.saldo_inicial_pactado !== '') {
+    orig = Number(pa.saldo_inicial_pactado) || 0;
+  }
+  if (orig <= 0) return null;
+  var paidCuotas = 0;
+  (pactosCxpD().cuotas || []).forEach(function(c) {
+    if (!c || c.pacto_id !== pa.id) return;
+    var imp = Number(c.importe) || 0;
+    if (imp <= 0) return;
+    paidCuotas += Math.max(0, imp - pactosCxpCuotaSaldo(c));
+  });
+  var paidAbonoLibre = pactosCxpPactoAbonosList(pa.id).reduce(function(sum, a) {
+    if (a && !a.cuota_id) return sum + (Number(a.monto) || 0);
+    return sum;
+  }, 0);
+  return Math.max(0, orig - paidCuotas - paidAbonoLibre);
+}
+
+function pactosCxpPactoSaldoActual(pa) {
+  var known = pactosCxpPactoSaldoConocido(pa);
+  return known == null ? 0 : known;
+}
+
+function pactosCxpPactoSaldoTxt(pa) {
+  var known = pactosCxpPactoSaldoConocido(pa);
+  if (known == null) return 'Desconocido';
+  return typeof fmt === 'function' ? fmt(known) : String(known);
+}
+
+function pactosCxpPactoRebajarSaldo(pac, paid) {
+  if (!pac) return;
+  var sal = pactosCxpPactoSaldoConocido(pac);
+  if (sal == null) return;
+  pac.saldo_calculado = Math.max(0, sal - (Number(paid) || 0));
+  if (pac.saldo_calculado <= 0) {
+    pac.saldo_estado = 'saldado';
+    pac.estado = 'saldado';
+  } else if (pac.saldo_estado === 'desconocido' || !pac.saldo_estado) {
+    pac.saldo_estado = 'referencia';
+  }
+}
+
+function pactosCxpPactoRestaurarSaldo(pac, paid) {
+  if (!pac) return;
+  var sal = pactosCxpPactoSaldoConocido(pac);
+  if (sal == null && (pac.saldo_calculado == null || pac.saldo_calculado === '')) return;
+  pac.saldo_calculado = (sal == null ? 0 : sal) + (Number(paid) || 0);
+  if (pac.saldo_calculado > 0) {
+    pac.saldo_estado = pac.saldo_estado === 'saldado' ? 'referencia' : (pac.saldo_estado || 'referencia');
+    if (pac.estado === 'saldado') pac.estado = 'vigente';
+  }
 }
 
 function pactosCxpPactoNextCuota(pactoId) {
@@ -2525,7 +2561,8 @@ function pactosCxpAbonarPacto(pactoId, montoOpt) {
   if (!pa) { notify('⚠ Pacto no encontrado'); return; }
   var orig = pactosCxpEnsurePactoOriginal(pa);
   var abonado = pactosCxpPactoAbonadoTotal(pactoId);
-  var saldo = pactosCxpPactoSaldoActual(pa);
+  var saldoKnown = pactosCxpPactoSaldoConocido(pa);
+  var saldo = saldoKnown == null ? 0 : saldoKnown;
   var sugerido = Number(montoOpt) > 0 ? Math.round(Number(montoOpt)) : pactosCxpPactoSuggestedAbono(pa);
   if (sugerido <= 0 && saldo > 0) sugerido = saldo;
   var next = pactosCxpPactoNextCuota(pactoId);
@@ -2539,7 +2576,7 @@ function pactosCxpAbonarPacto(pactoId, montoOpt) {
     '<div class="pcx-hint" style="display:grid;gap:4px;">' +
     '<div>Total pactado original: <b>' + esc(typeof fmt === 'function' ? fmt(orig) : String(orig)) + '</b></div>' +
     '<div>Ya abonado: <b>' + esc(typeof fmt === 'function' ? fmt(abonado) : String(abonado)) + '</b></div>' +
-    '<div>Saldo actual: <b>' + esc(typeof fmt === 'function' ? fmt(saldo) : String(saldo)) + '</b></div>' +
+    '<div>Saldo actual: <b>' + esc(saldoKnown == null ? 'Desconocido' : (typeof fmt === 'function' ? fmt(saldo) : String(saldo))) + '</b></div>' +
     '<div>' + esc(nextHint) + '</div></div>' +
     '<label class="pcx-field">Monto a abonar<input id="pcx-e-abono-pacto" inputmode="numeric" value="' + esc(String(sugerido || '')) + '"></label>' +
     '<div class="pcx-chip-row">' +
@@ -2562,16 +2599,18 @@ function pactosCxpAbonoPactoApply(pactoId) {
   var nota = String((document.getElementById('pcx-e-abono-pacto-nota') || {}).value || '').trim();
   if (amt <= 0) { notify('⚠ Monto inválido'); return false; }
   var orig = pactosCxpEnsurePactoOriginal(pa);
-  var saldoAntes = pactosCxpPactoSaldoActual(pa);
-  if (saldoAntes > 0 && amt > saldoAntes) {
+  var saldoAntes = pactosCxpPactoSaldoConocido(pa);
+  if (saldoAntes != null && amt > saldoAntes) {
     notify('⚠ El abono no puede superar el saldo del pacto');
     return false;
   }
-  var saldoDespues = Math.max(0, saldoAntes - amt);
-  pa.saldo_calculado = saldoDespues;
-  pa.saldo_estado = saldoDespues <= 0 ? 'saldado' : 'referencia';
-  if (saldoDespues <= 0) pa.estado = 'saldado';
-  else if (pa.estado === 'saldado') pa.estado = 'vigente';
+  var saldoDespues = saldoAntes == null ? null : Math.max(0, saldoAntes - amt);
+  if (saldoAntes != null) {
+    pa.saldo_calculado = saldoDespues;
+    pa.saldo_estado = saldoDespues <= 0 ? 'saldado' : 'referencia';
+    if (saldoDespues <= 0) pa.estado = 'saldado';
+    else if (pa.estado === 'saldado') pa.estado = 'vigente';
+  }
 
   var next = pactosCxpPactoNextCuota(pactoId);
   var cuotaId = '';
@@ -2630,7 +2669,7 @@ function pactosCxpAbonoPactoApply(pactoId) {
   });
 
   pactosCxpTouch('✓ Abono ' + (typeof fmt === 'function' ? fmt(amt) : amt) +
-    ' · ' + pactosCxpPactoNombre(pa) + ' · saldo ' + (typeof fmt === 'function' ? fmt(saldoDespues) : saldoDespues));
+    ' · ' + pactosCxpPactoNombre(pa) + ' · saldo ' + (saldoDespues == null ? 'Desconocido' : (typeof fmt === 'function' ? fmt(saldoDespues) : saldoDespues)));
   pactosCxpRender();
   return true;
 }
@@ -2787,10 +2826,10 @@ function pactosCxpRenderProvDetail(provId) {
     tbP.innerHTML = st.pactos.map(function(pa) {
       var orig = pactosCxpPactoOriginalTotal(pa);
       var abonado = pactosCxpPactoAbonadoTotal(pa.id);
-      var saldoNum = pactosCxpPactoSaldoActual(pa);
-      var saldoTxt = pa.saldo_estado === 'desconocido' && !(orig || abonado)
+      var saldoKnown = pactosCxpPactoSaldoConocido(pa);
+      var saldoTxt = saldoKnown == null
         ? 'Desconocido'
-        : (fmt(saldoNum) +
+        : (fmt(saldoKnown) +
           '<div style="font-size:10px;color:#64748b;font-weight:600;">Orig. ' + fmt(orig) + ' · Abonado ' + fmt(abonado) + '</div>');
       var act = pactosCxpIsPactoActivo(pa);
       var sug = pactosCxpPactoSuggestedAbono(pa);
@@ -3373,10 +3412,7 @@ function pactosCxpRenderPactos() {
     })[0];
     var orig = pactosCxpPactoOriginalTotal(p);
     var abonado = pactosCxpPactoAbonadoTotal(p.id);
-    var saldoNum = pactosCxpPactoSaldoActual(p);
-    var saldoTxt = p.saldo_estado === 'desconocido' && !(orig || abonado)
-      ? 'Desconocido'
-      : fmt(saldoNum);
+    var saldoTxt = pactosCxpPactoSaldoTxt(p);
     var act = pactosCxpIsPactoActivo(p);
     var sug = pactosCxpPactoSuggestedAbono(p);
     var resumenCuotas = pactCuotas.length
@@ -3945,7 +3981,7 @@ function pactosCxpPdfPactosListaHtml(d, ts, provId) {
   var list = (d.pactos || []).filter(function(p) { return !provId || p.proveedor_id === provId; });
   var rows = list.map(function(p) {
     var prov = pm[p.proveedor_id];
-    var saldoTxt = p.saldo_estado === 'desconocido' ? 'Desconocido' : (p.saldo_calculado != null ? fmt(p.saldo_calculado) : '—');
+    var saldoTxt = pactosCxpPactoSaldoTxt(p);
     var act = pactosCxpIsPactoActivo(p) ? 'Activo' : 'Inactivo';
     return '<tr><td>' + esc(pactosCxpProvLabel(prov, p.proveedor_id)) + '</td><td>' + esc(pactosCxpPactoNombre(p)) +
       ' · ' + esc(p.id) + '</td><td>' + esc(act + ' · ' + (p.estado || '')) + '</td><td style="text-align:right;">' + esc(saldoTxt) +
