@@ -45,8 +45,8 @@ function pactosCxpDetFacFiltActive(filt) {
   if (!filt) return false;
   if (filt.estado && filt.estado !== 'todas') return true;
   if (filt.q) return true;
-  if (filt.desde && pactosCxpParseDate(filt.desde)) return true;
-  if (filt.hasta && pactosCxpParseDate(filt.hasta)) return true;
+  if (pactosCxpParseFiltDate(filt.desde)) return true;
+  if (pactosCxpParseFiltDate(filt.hasta)) return true;
   if (filt.montoMin != null) return true;
   if (filt.montoMax != null) return true;
   return false;
@@ -65,17 +65,17 @@ function pactosCxpFilterDetFacs(facs, filt) {
 
   if (filt.q) {
     list = list.filter(function(f) {
-      var blob = [f.folio, f.tipo_documento, f.estado_lisa, f.estado, f.clasificacion, f.emision, f.vencimiento].join(' ').toLowerCase();
+      var blob = [f.folio, f.tipo_documento, f.estado_lisa, f.estado, f.clasificacion, f.emision, f.vencimiento, pactosCxpDisplayDate(f.emision), pactosCxpDisplayDate(f.vencimiento)].join(' ').toLowerCase();
       return blob.indexOf(filt.q) >= 0;
     });
   }
 
-  var desdeOk = filt.desde && pactosCxpParseDate(filt.desde) ? filt.desde : '';
-  var hastaOk = filt.hasta && pactosCxpParseDate(filt.hasta) ? filt.hasta : '';
-  if (desdeOk || hastaOk) {
+  var desdeD = pactosCxpParseFiltDate(filt.desde);
+  var hastaD = pactosCxpParseFiltDate(filt.hasta);
+  if (desdeD || hastaD) {
     var campo = filt.fechaCampo === 'vencimiento' ? 'vencimiento' : 'emision';
     list = list.filter(function(f) {
-      return pactosCxpPdfInDateRange(f[campo], desdeOk, hastaOk);
+      return pactosCxpDateInRange(f[campo], desdeD, hastaD);
     });
   }
 
@@ -101,7 +101,7 @@ function pactosCxpFacRowClass(f) {
 }
 
 function pactosCxpClearDetFacFilt() {
-  var ids = ['pcx-det-fac-estado', 'pcx-det-fac-q', 'pcx-det-fac-fecha-campo', 'pcx-det-fac-desde', 'pcx-det-fac-hasta', 'pcx-det-fac-monto-min', 'pcx-det-fac-monto-max'];
+  var ids = ['pcx-det-fac-estado', 'pcx-det-fac-q', 'pcx-det-fac-fecha-campo', 'pcx-det-fac-desde', 'pcx-det-fac-hasta', 'pcx-det-fac-desde-cal', 'pcx-det-fac-hasta-cal', 'pcx-det-fac-monto-min', 'pcx-det-fac-monto-max'];
   ids.forEach(function(id) {
     var el = document.getElementById(id);
     if (!el) return;
@@ -126,13 +126,76 @@ function pactosCxpBindDetFacFilt() {
   if (!box || box.getAttribute('data-bound') === '1') return;
   box.setAttribute('data-bound', '1');
   var handler = function() { pactosCxpApplyDetFacFilt(); };
-  ['pcx-det-fac-estado', 'pcx-det-fac-q', 'pcx-det-fac-fecha-campo', 'pcx-det-fac-desde', 'pcx-det-fac-hasta', 'pcx-det-fac-monto-min', 'pcx-det-fac-monto-max'].forEach(function(id) {
+  ['pcx-det-fac-estado', 'pcx-det-fac-q', 'pcx-det-fac-fecha-campo', 'pcx-det-fac-monto-min', 'pcx-det-fac-monto-max'].forEach(function(id) {
     var el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('input', handler);
     el.addEventListener('change', handler);
     el.addEventListener('keyup', handler);
   });
+  ['pcx-det-fac-desde', 'pcx-det-fac-hasta'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', function() { pactosCxpOnDetFacDateInput(el); });
+    el.addEventListener('change', function() { pactosCxpOnDetFacDateBlur(el); });
+    el.addEventListener('blur', function() { pactosCxpOnDetFacDateBlur(el); });
+    el.addEventListener('keyup', function(ev) {
+      if (ev && (ev.key === 'Enter' || ev.key === 'Tab')) pactosCxpOnDetFacDateBlur(el);
+      else pactosCxpApplyDetFacFilt();
+    });
+  });
+  ['pcx-det-fac-desde-cal', 'pcx-det-fac-hasta-cal'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', function() { pactosCxpOnDetFacDateCal(el); });
+    el.addEventListener('change', function() { pactosCxpOnDetFacDateCal(el); });
+  });
+}
+
+function pactosCxpMaskDetFacDateValue(raw) {
+  raw = String(raw || '');
+  var iso = raw.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return iso[3] + '/' + iso[2] + '/' + iso[1];
+  var digits = raw.replace(/\D/g, '').slice(0, 8);
+  if (digits.length >= 5) return digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/' + digits.slice(4);
+  if (digits.length >= 3) return digits.slice(0, 2) + '/' + digits.slice(2);
+  return digits;
+}
+
+function pactosCxpSyncDetFacDateCal(textEl) {
+  if (!textEl) return;
+  var cal = document.getElementById(textEl.id + '-cal');
+  if (!cal) return;
+  var d = pactosCxpParseFiltDate(textEl.value) || pactosCxpParseDate(textEl.value);
+  cal.value = d ? pactosCxpToIsoDate(d) : '';
+}
+
+function pactosCxpOnDetFacDateInput(el) {
+  if (!el) {
+    pactosCxpApplyDetFacFilt();
+    return;
+  }
+  var masked = pactosCxpMaskDetFacDateValue(el.value);
+  if (el.value !== masked) el.value = masked;
+  pactosCxpSyncDetFacDateCal(el);
+  pactosCxpApplyDetFacFilt();
+}
+
+function pactosCxpOnDetFacDateBlur(el) {
+  if (el) {
+    var d = pactosCxpParseDate(el.value);
+    if (d) el.value = pactosCxpFmtDate(d);
+    pactosCxpSyncDetFacDateCal(el);
+  }
+  pactosCxpApplyDetFacFilt();
+}
+
+function pactosCxpOnDetFacDateCal(cal) {
+  if (!cal) return;
+  var targetId = cal.getAttribute('data-target') || String(cal.id || '').replace(/-cal$/, '');
+  var el = document.getElementById(targetId);
+  if (el) el.value = cal.value ? pactosCxpFromIsoDate(cal.value) : '';
+  pactosCxpApplyDetFacFilt();
 }
 
 function pactosCxpApplyDetFacFilt() {
@@ -169,7 +232,7 @@ function pactosCxpRenderProvDetailFacs(provId) {
       ? (' <button type="button" class="pcx-link-btn" onclick="pactosCxpNotaCredito(\'' + esc(provId) + '\',\'' + esc(f.id) + '\')">NC</button>')
       : '';
     var rowClass = pactosCxpFacRowClass(f) + (inCart ? ' pcx-fac-row-cart' : '');
-    return '<tr class="' + rowClass.trim() + '"><td>' + esc(f.tipo_documento || 'factura') + '</td><td>' + esc(f.folio) + '</td><td>' + esc(f.emision) + '</td><td>' + esc(f.vencimiento) +
+    return '<tr class="' + rowClass.trim() + '"><td>' + esc(f.tipo_documento || 'factura') + '</td><td>' + esc(f.folio) + '</td><td>' + esc(pactosCxpDisplayDate(f.emision)) + '</td><td>' + esc(pactosCxpDisplayDate(f.vencimiento)) +
       '</td><td>' + esc(pactosCxpFacEstadoLabel(f)) + '</td><td style="text-align:right;">' + fmt(f.importe || 0) +
       '</td><td style="text-align:right;font-weight:700;">' + fmt(sal) + '</td><td>' + esc(f.clasificacion || '') +
       '</td><td style="white-space:nowrap;"><button type="button" class="pcx-link-btn" onclick="pactosCxpEditDocumento(\'' + esc(provId) + '\',\'' + esc(f.id) + '\')">✎</button>' +
@@ -431,21 +494,54 @@ function pactosCxpProvMap() {
   return m;
 }
 
+function pactosCxpMakeDate(year, month, day) {
+  year = Number(year);
+  month = Number(month);
+  day = Number(day);
+  if (!year || month < 1 || month > 12 || day < 1 || day > 31) return null;
+  var d = new Date(year, month - 1, day);
+  if (isNaN(d.getTime())) return null;
+  if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) return null;
+  return d;
+}
+
 function pactosCxpParseDate(s) {
   if (!s) return null;
   if (s instanceof Date) return isNaN(s.getTime()) ? null : s;
   var raw = String(s).trim();
   var iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (iso) {
-    var dIso = new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
-    return isNaN(dIso.getTime()) ? null : dIso;
-  }
-  var m = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2}|\d{4})$/);
+  if (iso) return pactosCxpMakeDate(iso[1], iso[2], iso[3]);
+  var m = raw.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})$/);
   if (!m) return null;
   var year = Number(m[3]);
   if (year < 100) year += 2000;
-  var d = new Date(year, Number(m[2]) - 1, Number(m[1]));
-  return isNaN(d.getTime()) ? null : d;
+  return pactosCxpMakeDate(year, m[2], m[1]);
+}
+
+/** Fecha completa para el filtro tipo Excel: dd/mm/aaaa, dd-mm-aaaa o ISO. */
+
+function pactosCxpParseFiltDate(s) {
+  if (!s) return null;
+  if (s instanceof Date) return isNaN(s.getTime()) ? null : s;
+  var raw = String(s).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return pactosCxpParseDate(raw);
+  if (/^\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4}$/.test(raw)) return pactosCxpParseDate(raw);
+  return null;
+}
+
+function pactosCxpDateKey(d) {
+  if (!d || isNaN(d.getTime())) return 0;
+  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+}
+
+function pactosCxpDateInRange(dateStr, fromDate, toDate) {
+  if (!fromDate && !toDate) return true;
+  var d = pactosCxpParseDate(dateStr);
+  if (!d) return false;
+  var key = pactosCxpDateKey(d);
+  if (fromDate && key < pactosCxpDateKey(fromDate)) return false;
+  if (toDate && key > pactosCxpDateKey(toDate)) return false;
+  return true;
 }
 
 function pactosCxpFmtDate(d) {
@@ -453,6 +549,12 @@ function pactosCxpFmtDate(d) {
   var dd = String(d.getDate()).padStart(2, '0');
   var mm = String(d.getMonth() + 1).padStart(2, '0');
   return dd + '/' + mm + '/' + d.getFullYear();
+}
+
+function pactosCxpDisplayDate(s) {
+  if (s == null || s === '') return '';
+  var d = pactosCxpParseDate(s);
+  return d ? pactosCxpFmtDate(d) : String(s);
 }
 
 /** DD/MM/AAAA → YYYY-MM-DD for <input type="date"> */
@@ -2050,7 +2152,7 @@ function pactosCxpRenderFacturas() {
     var tipo = f.tipo_documento || 'factura';
     var pid = f.proveedor_id || '';
     var rutShow = (p && pactosCxpFmtRut(p.rut)) || pactosCxpFmtRut(f.rut_emisor) || f.rut_emisor || '—';
-    return '<tr class="pcx-row-click ' + pactosCxpFacRowClass(f) + '" onclick="pactosCxpOpenProvDetail(\'' + esc(pid) + '\')"><td>' + esc(nom) + '</td><td>' + esc(tipo) + '</td><td>' + esc(f.folio) + '</td><td>' + esc(rutShow) + '</td><td>' + esc(f.emision) + '</td><td>' + esc(f.vencimiento) + '</td><td>' + esc(pactosCxpFacEstadoLabel(f)) + '</td><td style="text-align:right;">' + fmt(f.importe || 0) + '</td><td style="text-align:right;font-weight:700;">' + fmt(f.saldo || 0) + '</td><td>' + esc(f.clasificacion || '') + '</td></tr>';
+    return '<tr class="pcx-row-click ' + pactosCxpFacRowClass(f) + '" onclick="pactosCxpOpenProvDetail(\'' + esc(pid) + '\')"><td>' + esc(nom) + '</td><td>' + esc(tipo) + '</td><td>' + esc(f.folio) + '</td><td>' + esc(rutShow) + '</td><td>' + esc(pactosCxpDisplayDate(f.emision)) + '</td><td>' + esc(pactosCxpDisplayDate(f.vencimiento)) + '</td><td>' + esc(pactosCxpFacEstadoLabel(f)) + '</td><td style="text-align:right;">' + fmt(f.importe || 0) + '</td><td style="text-align:right;font-weight:700;">' + fmt(f.saldo || 0) + '</td><td>' + esc(f.clasificacion || '') + '</td></tr>';
   }).join('') || '<tr><td colspan="10" style="color:var(--text-faint);">Sin facturas Lisa. Usa «Importar semilla».</td></tr>';
   set('pcx-fac-foot', (trunc ? 'Mostrando ' + lim + ' de ' + totalMatch + ' · ' : totalMatch + ' folios · ') + 'Saldo filtrado: ' + fmt(sumSaldo) + ' · Total Lisa: ' + all.length);
 }
@@ -2857,14 +2959,14 @@ function pactosCxpPdfInDateRange(dateStr, fromStr, toStr) {
   if (!fromStr && !toStr) return true;
   var d = pactosCxpParseDate(dateStr);
   if (!d) return !fromStr && !toStr;
-  var ms = d.getTime();
+  var key = pactosCxpDateKey(d);
   if (fromStr) {
     var f = pactosCxpParseDate(fromStr);
-    if (f && ms < f.getTime()) return false;
+    if (f && key < pactosCxpDateKey(f)) return false;
   }
   if (toStr) {
     var t = pactosCxpParseDate(toStr);
-    if (t && ms > t.getTime()) return false;
+    if (t && key > pactosCxpDateKey(t)) return false;
   }
   return true;
 }

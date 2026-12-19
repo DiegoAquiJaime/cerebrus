@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.19.3",
-  "notes": "Ficha proveedor: filtros de estado, folio, monto, emisión y vencimiento aplican al cambiar, sin recargar."
+  "version": "2026.12.19.4",
+  "notes": "Ficha proveedor: filtro de emisión y vencimiento tipo Excel (dd/mm/aaaa, rango inclusivo, aplica al cambiar)."
 }

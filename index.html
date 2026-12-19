@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.19.3">
+<meta name="cerebrus-version" content="2026.12.19.4">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.19.3';
+  var bootVer = '2026.12.19.4';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -2972,6 +2972,9 @@ body.dark-mode .sac-period-bar-title{color:#ffedd5;}
 #pactos .pcx-det-fac-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:0 0 8px;}
 #pactos .pcx-det-fac-filters label{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:700;color:#64748b;}
 #pactos .pcx-det-fac-filters select,#pactos .pcx-det-fac-filters input,#pactos .pcx-det-fac-filters button{font-size:12px;font-family:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--border);min-height:44px;background:#fff;}
+#pactos .pcx-date-filt{display:flex;align-items:stretch;gap:4px;}
+#pactos .pcx-date-filt input[type="text"]{min-width:112px;width:118px;}
+#pactos .pcx-date-filt-cal{width:44px;min-width:44px;padding:8px 4px;}
 #pactos .pcx-det-fac-filters .pcx-tap.mute{background:#f1f5f9;color:#475569;}
 #pactos .pcx-det-fac-legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;font-size:11px;font-weight:700;}
 #pactos .pcx-det-fac-legend span{padding:4px 10px;border-radius:999px;border:1px solid transparent;}
@@ -5469,10 +5472,16 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
                 </select>
               </label>
               <label>Desde
-                <input type="date" id="pcx-det-fac-desde" oninput="pactosCxpApplyDetFacFilt()" onchange="pactosCxpApplyDetFacFilt()" title="Fecha desde">
+                <span class="pcx-date-filt">
+                  <input type="text" id="pcx-det-fac-desde" placeholder="dd/mm/aaaa" inputmode="numeric" autocomplete="off" maxlength="10" title="Fecha desde (dd/mm/aaaa)" oninput="pactosCxpOnDetFacDateInput(this)" onchange="pactosCxpOnDetFacDateBlur(this)">
+                  <input type="date" id="pcx-det-fac-desde-cal" class="pcx-date-filt-cal" data-target="pcx-det-fac-desde" title="Elegir fecha desde" oninput="pactosCxpOnDetFacDateCal(this)" onchange="pactosCxpOnDetFacDateCal(this)">
+                </span>
               </label>
               <label>Hasta
-                <input type="date" id="pcx-det-fac-hasta" oninput="pactosCxpApplyDetFacFilt()" onchange="pactosCxpApplyDetFacFilt()" title="Fecha hasta">
+                <span class="pcx-date-filt">
+                  <input type="text" id="pcx-det-fac-hasta" placeholder="dd/mm/aaaa" inputmode="numeric" autocomplete="off" maxlength="10" title="Fecha hasta (dd/mm/aaaa)" oninput="pactosCxpOnDetFacDateInput(this)" onchange="pactosCxpOnDetFacDateBlur(this)">
+                  <input type="date" id="pcx-det-fac-hasta-cal" class="pcx-date-filt-cal" data-target="pcx-det-fac-hasta" title="Elegir fecha hasta" oninput="pactosCxpOnDetFacDateCal(this)" onchange="pactosCxpOnDetFacDateCal(this)">
+                </span>
               </label>
               <label>Monto mín.
                 <input type="text" id="pcx-det-fac-monto-min" placeholder="Importe" inputmode="numeric" oninput="pactosCxpApplyDetFacFilt()" style="min-width:90px;max-width:110px;" title="Monto mínimo (importe)">
@@ -8017,7 +8026,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.19.3';
+const APP_VERSION = '2026.12.19.4';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -28207,8 +28216,8 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.19.3"></script>
-<script src="js/pactos-cxp.js?v=2026.12.19.3"></script>
+<script src="js/sac.js?v=2026.12.19.4"></script>
+<script src="js/pactos-cxp.js?v=2026.12.19.4"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
