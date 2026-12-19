@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.19.7",
-  "notes": "Pactos: Abono y carrito rebajan saldo conocido. Si el total es desconocido, no se marca saldado."
+  "version": "2026.12.19.8",
+  "notes": "Ficha proveedor: orden tipo Excel al tocar encabezados de documentos (emisión, vencimiento, folio, importe, estado)."
 }

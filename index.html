@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.19.7">
+<meta name="cerebrus-version" content="2026.12.19.8">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.19.7';
+  var bootVer = '2026.12.19.8';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -2927,6 +2927,9 @@ body.dark-mode .sac-period-bar-title{color:#ffedd5;}
 #pactos .pcx-table{width:100%;border-collapse:collapse;font-size:11px;}
 #pactos .pcx-table th,#pactos .pcx-table td{padding:7px 6px;border-bottom:1px solid var(--border);text-align:left;}
 #pactos .pcx-table th{font-size:10px;color:var(--text-faint);background:#f8fafc;}
+#pactos .pcx-table th.pcx-th-sort{cursor:pointer;user-select:none;white-space:nowrap;}
+#pactos .pcx-table th.pcx-th-sort:hover,#pactos .pcx-table th.pcx-th-sort-on{color:#0f766e;background:#ecfdf5;}
+#pactos .pcx-sort-ind{display:inline-block;min-width:10px;margin-left:2px;font-size:10px;color:#0f766e;}
 #pactos .pcx-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;position:sticky;top:0;z-index:5;background:var(--bg,#f5f6f8);padding:8px 0;}
 #pactos .pcx-toolbar select,#pactos .pcx-toolbar button,#pactos .pcx-toolbar input{font-size:12px;font-family:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--border);min-height:44px;}
 #pactos .pcx-btn-primary{background:#0f766e;color:#fff;border-color:#0f766e;cursor:pointer;font-weight:600;}
@@ -5557,7 +5560,18 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
               <span class="vencida">Vencida</span>
             </div>
             <p class="pcx-note" id="pcx-det-fac-foot"></p>
-            <table class="pcx-table"><thead><tr><th>Tipo</th><th>Folio</th><th>Emisión</th><th>Venc.</th><th>Estado</th><th>Importe</th><th>Saldo</th><th>Clasif.</th><th></th></tr></thead><tbody id="pcx-det-facs"></tbody></table>
+            <p class="pcx-note">Toca un encabezado para ordenar, como en Excel: un toque ascendente, otro descendente.</p>
+            <table class="pcx-table" id="pcx-det-fac-table"><thead><tr>
+              <th class="pcx-th-sort" data-pcx-sort="tipo" onclick="pactosCxpToggleDetFacSort('tipo')" title="Ordenar por tipo">Tipo <span class="pcx-sort-ind">↕</span></th>
+              <th class="pcx-th-sort" data-pcx-sort="folio" onclick="pactosCxpToggleDetFacSort('folio')" title="Ordenar por folio">Folio <span class="pcx-sort-ind">↕</span></th>
+              <th class="pcx-th-sort" data-pcx-sort="emision" onclick="pactosCxpToggleDetFacSort('emision')" title="Ordenar por emisión">Emisión <span class="pcx-sort-ind">↕</span></th>
+              <th class="pcx-th-sort" data-pcx-sort="vencimiento" onclick="pactosCxpToggleDetFacSort('vencimiento')" title="Ordenar por vencimiento">Venc. <span class="pcx-sort-ind">↕</span></th>
+              <th class="pcx-th-sort" data-pcx-sort="estado" onclick="pactosCxpToggleDetFacSort('estado')" title="Ordenar por estado">Estado <span class="pcx-sort-ind">↕</span></th>
+              <th class="pcx-th-sort" data-pcx-sort="importe" onclick="pactosCxpToggleDetFacSort('importe')" title="Ordenar por importe">Importe <span class="pcx-sort-ind">↕</span></th>
+              <th class="pcx-th-sort" data-pcx-sort="saldo" onclick="pactosCxpToggleDetFacSort('saldo')" title="Ordenar por saldo">Saldo <span class="pcx-sort-ind">▼</span></th>
+              <th class="pcx-th-sort" data-pcx-sort="clasif" onclick="pactosCxpToggleDetFacSort('clasif')" title="Ordenar por clasificación">Clasif. <span class="pcx-sort-ind">↕</span></th>
+              <th></th>
+            </tr></thead><tbody id="pcx-det-facs"></tbody></table>
           </div>
           <div class="pcx-sec">
             <div class="pcx-sec-title">Abonos a pactos</div>
@@ -8086,7 +8100,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.19.7';
+const APP_VERSION = '2026.12.19.8';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -28276,8 +28290,8 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.19.7"></script>
-<script src="js/pactos-cxp.js?v=2026.12.19.7"></script>
+<script src="js/sac.js?v=2026.12.19.8"></script>
+<script src="js/pactos-cxp.js?v=2026.12.19.8"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
