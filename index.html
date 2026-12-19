@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.16.1">
+<meta name="cerebrus-version" content="2026.12.19.1">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.16.1';
+  var bootVer = '2026.12.19.1';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -1006,6 +1006,7 @@ body.dark-mode .nc-btn{background:#1e293b;}
 .login-user-btn.login-user-diego{border-left:3px solid #e67e22;}
 .login-user-btn.login-user-bodega{border-left:3px solid #16a085;}
 .login-user-btn.login-user-priscila{border-left:3px solid #8e44ad;}
+.login-user-btn.login-user-paty{border-left:3px solid #0f766e;}
 .login-user-btn:active{transform:scale(0.98);}
 .login-avatar{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:white;flex-shrink:0;box-shadow:0 4px 12px rgba(15,23,42,0.15);}
 .login-avatar.av-sebas{background:linear-gradient(145deg,#5dade2,#2980b9);}
@@ -1013,6 +1014,7 @@ body.dark-mode .nc-btn{background:#1e293b;}
 .login-avatar.av-diego{background:linear-gradient(145deg,#f5b041,#e67e22);}
 .login-avatar.av-bodega{background:linear-gradient(145deg,#48c9b0,#16a085);}
 .login-avatar.av-priscila{background:linear-gradient(145deg,#bb8fce,#8e44ad);}
+.login-avatar.av-paty{background:linear-gradient(145deg,#2dd4bf,#0f766e);}
 .login-user-name{font-size:14px;font-weight:600;color:#0f172a;letter-spacing:-.01em;}
 .login-user-role{font-size:11px;color:#64748b;font-weight:500;}
 /* Better readability in both modes */
@@ -1574,6 +1576,34 @@ body.user-bodega .cred-alert-banner,
 body.user-bodega .fac-venc-banner { display:none!important; }
 body.user-bodega #nav-inventario { font-weight:800!important; color:var(--accent)!important; }
 body.user-bodega #sac-period-alt-wrap { display:none!important; }
+/* Paty: solo Facturas / Pactos */
+body.user-paty #nav-resumen,
+body.user-paty #nav-sac,
+body.user-paty #nav-semanas,
+body.user-paty #nav-venta,
+body.user-paty #nav-historial,
+body.user-paty #nav-creditos,
+body.user-paty #nav-informe,
+body.user-paty #nav-propinas,
+body.user-paty #nav-inventario,
+body.user-paty #nav-detalle,
+body.user-paty .nav-sep,
+body.user-paty .nav-item[onclick*="goto"] { display:none!important; }
+body.user-paty .export-menu,
+body.user-paty button[onclick*="showAvisosManual"],
+body.user-paty #pcx-btn-seed { display:none!important; }
+body.user-paty .startup-alert,
+body.user-paty .cred-alert-banner,
+body.user-paty .fac-venc-banner { display:none!important; }
+body.user-paty #nav-pactos { font-weight:800!important; color:var(--accent)!important; min-height:48px; }
+body.user-paty .conflict-btn { min-height:44px; padding:10px 16px; font-size:14px; }
+body.user-paty #conflict-ignore-btn { display:none!important; }
+body.user-paty .btn-save { min-height:44px; }
+@media (max-width:1024px) {
+  body.user-paty #nav-pactos,
+  body.user-paty .login-user-btn,
+  body.user-paty .login-pass-btn { min-height:48px; }
+}
 .seb-locked{text-align:center;padding:60px 20px;color:var(--text-faint);}
 .seb-locked-icon{font-size:48px;margin-bottom:12px;}
 .seb-subtab-bar{display:flex;gap:0;background:var(--white);border-radius:var(--radius-sm);box-shadow:var(--shadow);overflow:hidden;margin-bottom:18px;flex-wrap:wrap;}
@@ -4043,6 +4073,10 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           <div class="login-avatar av-priscila">PR</div>
           <div><div class="login-user-name">Priscila</div><div class="login-user-role">Socia</div></div>
         </button>
+        <button class="login-user-btn login-user-paty" onclick="selectUser('Paty','Facturas / Pactos','#0f766e','PA')">
+          <div class="login-avatar av-paty">PA</div>
+          <div><div class="login-user-name">Paty</div><div class="login-user-role">Facturas / Pactos</div></div>
+        </button>
         <a href="servare/index.html" class="login-user-btn login-user-bodega" style="text-decoration:none;color:inherit;">
           <div class="login-avatar av-bodega">BO</div>
           <div><div class="login-user-name">Bodega</div><div class="login-user-role">App Bodega Aquí Jaime →</div></div>
@@ -4089,7 +4123,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
     <span id="conflict-msg" style="flex:1;"></span>
     <button class="conflict-btn" onclick="openConflictDetails()">Ver detalles</button>
     <button class="conflict-btn primary" onclick="reloadFromCloud()">↻ Actualizar desde nube</button>
-    <button class="conflict-btn" onclick="dismissConflict()">Ignorar</button>
+    <button class="conflict-btn" id="conflict-ignore-btn" onclick="dismissConflict()">Ignorar</button>
   </div>
   <div class="conflict-overlay" id="conflict-overlay" onclick="if(event.target===this)closeConflictDetails()">
     <div class="conflict-modal">
@@ -5253,7 +5287,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           <button type="button" class="pcx-tab" data-pcx-view="faltantes" onclick="pactosCxpSetView('faltantes')">❓ Faltantes</button>
         </div>
         <button type="button" class="pcx-btn-primary" onclick="pactosCxpPdfOpen()">📑 Informe PDF</button>
-        <button type="button" onclick="pactosCxpTrySeedFromFile(true)" title="Reemplaza datos locales con la semilla del repo">↻ Importar semilla</button>
+        <button type="button" id="pcx-btn-seed" onclick="pactosCxpTrySeedFromFile(true)" title="Reemplaza datos locales con la semilla del repo">↻ Importar semilla</button>
         <button type="button" id="pcx-btn-cloud" onclick="pactosCxpSaveToCloud()" title="Guarda pactosCxp en pMisc">☁ Guardar en nube</button>
       </div>
 
@@ -7947,7 +7981,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.16.1';
+const APP_VERSION = '2026.12.19.1';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -8015,12 +8049,13 @@ function cerebrusRestoreLoginAfterVersionReload_() {
       return;
     }
     const map = {
-      'Alberto': ['Administrador', '#27ae60', 'AL'],
-      'Diego': ['Subgerente', '#e67e22', 'DP'],
-      'Priscila': ['Socia', '#8e44ad', 'PR']
+      alberto: ['Alberto', 'Administrador', '#27ae60', 'AL'],
+      diego: ['Diego', 'Subgerente', '#e67e22', 'DP'],
+      priscila: ['Priscila', 'Socia', '#8e44ad', 'PR'],
+      paty: ['Paty', 'Facturas / Pactos', '#0f766e', 'PA']
     };
-    const m = map[u];
-    if (m) selectUser(u, m[0], m[1], m[2]);
+    const m = map[cerebrusNormLoginName_(u)];
+    if (m) selectUser(m[0], m[1], m[2], m[3]);
   } catch (e) {}
 }
 /** App instalada (Chrome «Instalar», Dock, etc.) — no pestaña normal del navegador. */
@@ -8147,6 +8182,7 @@ function _markAlertsSeenToday() {
 }
 
 function checkCreditAlerts(forceShow) {
+  if (typeof cerebrusUsuarioPaty === 'function' && cerebrusUsuarioPaty()) return;
   if (!state.creditos) return;
 
   // ── Banner interno del tab Créditos (créditos próximos a terminar) ──
@@ -8650,6 +8686,10 @@ function cerebrusUsuarioBodega() {
   return String(currentUser || '').toLowerCase() === 'bodega';
 }
 
+function cerebrusUsuarioPaty() {
+  return cerebrusNormLoginName_(typeof currentUser !== 'undefined' ? currentUser : '') === 'paty';
+}
+
 function cerebrusPeerIsBodega_(userName) {
   return String(userName || '').toLowerCase() === 'bodega';
 }
@@ -8704,6 +8744,12 @@ function showTab(tabId) {
   // pFac retirado: cualquier deep-link a facturas abre Pactos/CxP
   if (tabId === 'facturas') {
     tabId = (document.getElementById('pactos') || document.getElementById('nav-pactos')) ? 'pactos' : 'sac';
+  }
+  if (cerebrusUsuarioPaty() && tabId !== 'pactos') {
+    if (_cloudInitialLoadDone && _activeTabId && _activeTabId !== tabId) {
+      try { notify('Paty solo usa Facturas / Pactos.'); } catch (ePatyNav) {}
+    }
+    tabId = 'pactos';
   }
   if (!_cloudInitialLoadDone && tabId !== 'sac' && tabId !== 'resumen') {
     _userPickedTabBeforeCloud = true;
@@ -8760,6 +8806,10 @@ function showTab(tabId) {
 }
 
 function goto(sectionId) {
+  if (cerebrusUsuarioPaty()) {
+    showTab('pactos');
+    return;
+  }
   showTab('detalle');
   setTimeout(() => {
     const el = document.getElementById(sectionId);
@@ -10909,6 +10959,7 @@ function applyOfficialCreditosCloudSyncIfNeeded() {
   try {
     if (state._officialCreditosVersion === OFFICIAL_CREDITOS_VERSION) return;
     if (String(currentUser || '').toLowerCase() === 'bodega') return;
+    if (typeof cerebrusUsuarioPaty === 'function' && cerebrusUsuarioPaty()) return;
     state.creditos = JSON.parse(JSON.stringify(makeDefaultCreditos()));
     state._officialCreditosVersion = OFFICIAL_CREDITOS_VERSION;
     try { delete state._credFixM13_20260425; } catch (e) {}
@@ -15827,7 +15878,7 @@ function cerebrusNormLoginName_(name) {
 }
 function cerebrusLoginUserAllowed_(name) {
   const n = cerebrusNormLoginName_(name);
-  return n === 'diego' || n === 'alberto' || n === 'priscila';
+  return n === 'diego' || n === 'alberto' || n === 'priscila' || n === 'paty';
 }
 
 // ── PASO 1: elegir usuario ──
@@ -15952,6 +16003,12 @@ function _finishLogin() {
     dismissConflict();
   } else {
     document.body.classList.remove('user-bodega');
+  }
+  if (cerebrusUsuarioPaty()) {
+    document.body.classList.add('user-paty');
+    try { document.body.setAttribute('data-tab', 'pactos'); } catch (ePatyTab) {}
+  } else {
+    document.body.classList.remove('user-paty');
   }
   if (IS_CLOUD) {
     document.getElementById('mode-badge').textContent = '☁ NUBE';
@@ -16753,6 +16810,7 @@ function invClearAllPreciosOneShot_() {
 
 function _postLoadSetup() {
   const _pldBodega = cerebrusUsuarioBodega();
+  const _pldPaty = cerebrusUsuarioPaty();
   if (CEREBRUS_BODEGA_EN_SERVARE && _pldBodega) {
     window.location.href = cerebrusBodegaAppUrl_();
     return;
@@ -16762,7 +16820,7 @@ function _postLoadSetup() {
   try { document.body.classList.add('cerebrus-sin-inventario'); } catch (e) {}
   if (typeof pactosCxpPostLoad === 'function') pactosCxpPostLoad();
   if (!state.creditos)    state.creditos    = makeDefaultCreditos();
-  if (!_pldBodega) applyOfficialCreditosCloudSyncIfNeeded();
+  if (!_pldBodega && !_pldPaty) applyOfficialCreditosCloudSyncIfNeeded();
   // pFac retirado: no recrear state.facturas
   if (!state.inventario)       state.inventario       = [];
   if (!state.movimientos)      state.movimientos      = [];
@@ -16783,7 +16841,7 @@ function _postLoadSetup() {
   if (state.sacSemanaTrabajo && (state.sacSemanaTrabajo.w < 1 || state.sacSemanaTrabajo.w > 4)) state.sacSemanaTrabajo = null;
   if (state.sacPeriodoTrabajo && state.sacPeriodoTrabajo.type === 'range' && (!state.sacPeriodoTrabajo.start || !state.sacPeriodoTrabajo.end || state.sacPeriodoTrabajo.end < state.sacPeriodoTrabajo.start)) state.sacPeriodoTrabajo = null;
   if (state.sacPeriodoTrabajo && state.sacPeriodoTrabajo.type === 'slot' && (state.sacPeriodoTrabajo.w < 1 || state.sacPeriodoTrabajo.w > 4)) state.sacPeriodoTrabajo = null;
-  if (!_pldBodega) {
+  if (!_pldBodega && !_pldPaty) {
     if (typeof sacMigrateLegacySacKeys === 'function') sacMigrateLegacySacKeys();
     if (typeof sacMigrateMonthSlotWhenIsoWeekStartsPriorMonth === 'function') sacMigrateMonthSlotWhenIsoWeekStartsPriorMonth();
     if (typeof sacPreferIsoWhenSlotMatchesIsoWeek === 'function') sacPreferIsoWhenSlotMatchesIsoWeek();
@@ -16813,8 +16871,8 @@ function _postLoadSetup() {
   var clearedPrecios = 0;
   if (!CEREBRUS_BODEGA_EN_SERVARE) {
   invMigrateCategoryNames_();
-  clearedPrecios = _pldBodega ? 0 : invClearAllPreciosOneShot_();
-  if (!_pldBodega) {
+  clearedPrecios = (_pldBodega || _pldPaty) ? 0 : invClearAllPreciosOneShot_();
+  if (!_pldBodega && !_pldPaty) {
     try {
       const rescued = invRescuePreciosDesdePedidosHistorial_({ onlyEmpty: true, silent: true });
       if ((rescued.inv > 0 || rescued.ped > 0) && !clearedPrecios) {
@@ -16826,10 +16884,10 @@ function _postLoadSetup() {
       }
     } catch (e) {}
   }
-  if (!_pldBodega) applyBodegaN3PlantillaIfNeeded();
-  if (!_pldBodega) applyInventorySnapshot20260331IfNeeded();
-  if (!_pldBodega) applyPdfMasterAdditionsIfNeeded();
-  if (!_pldBodega) {
+  if (!_pldBodega && !_pldPaty) applyBodegaN3PlantillaIfNeeded();
+  if (!_pldBodega && !_pldPaty) applyInventorySnapshot20260331IfNeeded();
+  if (!_pldBodega && !_pldPaty) applyPdfMasterAdditionsIfNeeded();
+  if (!_pldBodega && !_pldPaty) {
     setTimeout(function() {
       applyAbarrotesBienExtraIfNeeded().finally(function() { invApplyAutoUnifyIfNeeded(); });
     }, 300);
@@ -16846,7 +16904,7 @@ function _postLoadSetup() {
   if (_pldBodega) setTimeout(invFamSync, 50);
   else invFamSync();
   }
-  if (!_pldBodega) {
+  if (!_pldBodega && !_pldPaty) {
     SECTION_KEYS.forEach(k => { (state[k]||[]).forEach(i => {
       if (i.day===undefined) i.day=0;
       if (i.weekday===undefined) i.weekday=0;
@@ -16857,7 +16915,7 @@ function _postLoadSetup() {
   try { if(localStorage.getItem('cerebrus_dark')==='1'){document.body.classList.add('dark-mode');document.getElementById('dark-btn').textContent='☀️';} } catch(e){}
   try { if (typeof syncNavCollapseUi === 'function') syncNavCollapseUi(); } catch(e){}
   try { cerebrusStripCalendarioBitacoraModulo_(); } catch (e) {}
-  if (!_pldBodega) {
+  if (!_pldBodega && !_pldPaty) {
     cerebrusDeferIfInformeBusy_(function() {
       _calMap = buildCalMap(_calYear);
       calRender();
@@ -16870,7 +16928,9 @@ function _postLoadSetup() {
   // Primera carga: respetar pestaña elegida mientras bajaba la nube (p. ej. Informe Diario)
   if (!_sessionNavInitDone) {
     _sessionNavInitDone = true;
-    if (_userPickedTabBeforeCloud && _activeTabId) {
+    if (_pldPaty) {
+      showTab('pactos');
+    } else if (_userPickedTabBeforeCloud && _activeTabId) {
       cerebrusSyncTabUiIfNeeded_(_activeTabId);
     } else if (_activeTabId && _activeTabId !== 'sac' && _activeTabId !== 'resumen') {
       cerebrusSyncTabUiIfNeeded_(_activeTabId);
@@ -16878,10 +16938,10 @@ function _postLoadSetup() {
       showTab('sac');
     }
   } else {
-    cerebrusSyncTabUiIfNeeded_(_activeTabId || 'sac');
+    cerebrusSyncTabUiIfNeeded_(_pldPaty ? 'pactos' : (_activeTabId || 'sac'));
   }
   setTimeout(() => {
-    if (!_pldBodega) {
+    if (!_pldBodega && !_pldPaty) {
       if (_activeTabId === 'informe') {
         setTimeout(function() { try { checkCreditAlerts(); } catch (e) {} }, 8000);
       } else {
@@ -16889,14 +16949,14 @@ function _postLoadSetup() {
       }
       if (typeof sacCalcBalance === 'function') sacCalcBalance();
     }
-    if (!_pldBodega) iaLoadSavedKey();
+    if (!_pldBodega && !_pldPaty) iaLoadSavedKey();
     if (typeof cerebrusTtsUpdateButton === 'function') cerebrusTtsUpdateButton();
     if (!_pldBodega) startVersionChecker();
-    if (!_pldBodega && typeof cereBackupWeeklyReminder === 'function') cereBackupWeeklyReminder();
+    if (!_pldBodega && !_pldPaty && typeof cereBackupWeeklyReminder === 'function') cereBackupWeeklyReminder();
     if (typeof cerebrusClockStart === 'function') cerebrusClockStart();
   }, _pldBodega ? 200 : 800);
-  if (!_pldBodega) infInit();
-  if (!_pldBodega && !CEREBRUS_BODEGA_EN_SERVARE) {
+  if (!_pldBodega && !_pldPaty) infInit();
+  if (!_pldBodega && !_pldPaty && !CEREBRUS_BODEGA_EN_SERVARE) {
     setTimeout(function() {
       try { invAutoImportPedidoSem04May2026IfNeeded(); } catch (e) {}
     }, 1200);
@@ -28111,8 +28171,8 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.16.1"></script>
-<script src="js/pactos-cxp.js?v=2026.12.16.1"></script>
+<script src="js/sac.js?v=2026.12.19.1"></script>
+<script src="js/pactos-cxp.js?v=2026.12.19.1"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
@@ -28124,6 +28184,9 @@ function markUnsaved() {
   _unsaved = true;
   const btn = document.getElementById('btn-save-indicator');
   if (btn) btn.style.boxShadow = '0 0 0 3px rgba(249,115,22,0.35)';
+  if (typeof cerebrusUsuarioPaty === 'function' && cerebrusUsuarioPaty()) {
+    try { cerebrusPatyCheckRemoteSoon_(); } catch (ePatyMark) {}
+  }
 }
 function markSaved() {
   _unsaved = false;
@@ -28450,8 +28513,11 @@ async function _prepareConcurrentSafeState() {
   const local = state;
   const base  = _cloudBaseState;
 
-  const localChanged  = _topLevelChangedKeys(base, local);
+  let localChanged  = _topLevelChangedKeys(base, local);
   const remoteChanged = _topLevelChangedKeys(base, remote);
+  if (cerebrusUsuarioPaty()) {
+    localChanged = new Set([...localChanged].filter(function(k) { return k === 'pactosCxp'; }));
+  }
   const conflicts = _intersectSets(localChanged, remoteChanged);
 
   if (conflicts.length) {
@@ -28525,6 +28591,92 @@ function splitStateForCloudParts(st, opts) {
  * Bodega solo escribe inventario/movimientos: conserva en nube lo de Semana Actual, facturas, etc.
  * Admin que solo toca SAC: si no cambió inventario local, conserva movimientos remotos de Bodega.
  */
+let _patyRemoteCheckAt = 0;
+function cerebrusPatyCheckRemoteSoon_() {
+  if (!cerebrusUsuarioPaty() || !IS_CLOUD || !currentUser) return;
+  const now = Date.now();
+  if (now - _patyRemoteCheckAt < 4000) return;
+  _patyRemoteCheckAt = now;
+  try { checkVersion(); } catch (e) {}
+}
+
+function cerebrusJsonEq_(a, b) {
+  try { return JSON.stringify(a) === JSON.stringify(b); } catch (e) { return false; }
+}
+
+/**
+ * Antes de que Paty guarde: si otra persona ya subió, avisar.
+ * Si chocan Facturas/Pactos, bloquear. Si solo cambió otro módulo, avisar y dejar guardar pactosCxp.
+ */
+async function cerebrusPatyPreSaveConflictGate_(silent) {
+  if (!cerebrusUsuarioPaty() || !IS_CLOUD) return { ok: true };
+  let vj;
+  try {
+    vj = await cerebrusCloudFetchJson_({ action: 'getVersion', timeoutMs: 15000, attempts: 2 });
+  } catch (e) {
+    return { ok: true };
+  }
+  if (!vj || !vj.ok) return { ok: true };
+  if (String(vj.version) === String(cloudVersion)) return { ok: true };
+
+  let remote = null;
+  try { remote = await _fetchCloudStateRaw(); } catch (eRemote) { remote = null; }
+  const base = _cloudBaseState || {};
+  const remotePactosChanged = !!(remote && !cerebrusJsonEq_(base.pactosCxp, remote.pactosCxp));
+  const localPactosChanged = !cerebrusJsonEq_(base.pactosCxp, state && state.pactosCxp);
+  const selfSave = cerebrusSameCloudUser_(vj.lastUser, currentUser);
+  showConflict(vj.lastUser || 'otro usuario', vj.lastDate || 'ahora', (remotePactosChanged && localPactosChanged) ? ['pactosCxp'] : [], String(vj.version || ''));
+
+  if (remotePactosChanged && localPactosChanged && !selfSave) {
+    setSyncStatus('⚠ Conflicto Facturas/Pactos', 'err');
+    if (!silent) {
+      notify('⚠ Otra persona guardó Facturas/Pactos mientras editabas. Pulsa «Actualizar desde nube» antes de guardar.');
+      try {
+        alert(
+          '⚠ Conflicto en Facturas / Pactos\n\n' +
+          (vj.lastUser || 'Otro usuario') + ' guardó cambios el ' + (vj.lastDate || 'ahora') + '.\n\n' +
+          'No se subió nada. Pulsa «Actualizar desde nube», revisa y vuelve a guardar.'
+        );
+      } catch (eAlert) {}
+    }
+    return { ok: false };
+  }
+
+  if (silent) {
+    setSyncStatus('⚠ Hay cambios en nube — actualiza', 'err');
+    return { ok: false };
+  }
+  const go = confirm(
+    '⚠ ' + (vj.lastUser || 'Otro usuario') + ' guardó cambios mientras trabajabas.\n\n' +
+    'Cancelar = actualizar desde nube primero (recomendado).\n' +
+    'Aceptar = guardar solo Facturas / Pactos. Semana Actual y el resto no se tocan.'
+  );
+  if (!go) {
+    notify('🛑 Guardado detenido: actualiza desde nube y revisa Facturas / Pactos.');
+    return { ok: false };
+  }
+  return { ok: true };
+}
+
+/**
+ * Paty solo escribe pactosCxp en pMisc.
+ * Rehidrata pSem y el resto de pMisc desde la nube para que saveParted no borre hermanos.
+ */
+async function enforcePatyIsolationOnSave_(stateToSave) {
+  if (!cerebrusUsuarioPaty()) return stateToSave;
+  let remote = null;
+  try { remote = await _fetchCloudStateRaw(); } catch (e) { remote = null; }
+  if (!remote) remote = _cloudBaseState;
+  if (!remote) {
+    throw new Error('Paty no puede guardar sin leer la nube: se protegerían mal Semana Actual y el resto.');
+  }
+  const merged = JSON.parse(JSON.stringify(remote));
+  const src = stateToSave || state || {};
+  if (src.pactosCxp !== undefined) merged.pactosCxp = JSON.parse(JSON.stringify(src.pactosCxp));
+  else if (state && state.pactosCxp !== undefined) merged.pactosCxp = JSON.parse(JSON.stringify(state.pactosCxp));
+  return merged;
+}
+
 async function enforceBodegaIsolationOnSave_(stateToSave) {
   if (!cerebrusUsuarioBodega()) return stateToSave;
   try {
@@ -28701,6 +28853,17 @@ async function saveToCloud(description, silent) {
     let localChangedBefore = (_cloudBaseState && !cerebrusUsuarioBodega())
       ? _topLevelChangedKeys(_cloudBaseState, state)
       : new Set();
+    if (cerebrusUsuarioPaty()) {
+      localChangedBefore = new Set([...localChangedBefore].filter(function(k) { return k === 'pactosCxp'; }));
+    }
+
+    if (cerebrusUsuarioPaty()) {
+      const patyGate = await cerebrusPatyPreSaveConflictGate_(silent);
+      if (!patyGate.ok) {
+        saveLocalRaw();
+        return;
+      }
+    }
 
     const prep = await _prepareConcurrentSafeState();
     if (!prep.ok) {
@@ -28710,6 +28873,16 @@ async function saveToCloud(description, silent) {
         const keys = (prep.keys || []).slice(0, 8).join(', ');
         showConflict(prep.by || 'Otro usuario', 'ahora', prep.keys || []);
         if (!silent) notify('⚠ Conflicto de edición: no se guardó para evitar sobrescritura. Revisa/actualiza primero. Áreas: ' + keys);
+        if (!silent && cerebrusUsuarioPaty()) {
+          try {
+            alert(
+              '⚠ Conflicto de edición\n\n' +
+              (prep.by || 'Otro usuario') + ' cambió lo mismo que tú.\n' +
+              'Áreas: ' + keys + '\n\n' +
+              'No se subió nada. Pulsa «Actualizar desde nube» y luego guarda.'
+            );
+          } catch (ePatyConf) {}
+        }
       } else {
         showConflict(prep.by || 'Otro usuario', 'ahora', []);
         if (!silent) notify('⚠ Hubo cambios en nube y no hay base local para mezclar seguro. Actualiza primero.');
@@ -28740,6 +28913,9 @@ async function saveToCloud(description, silent) {
         }
         const diff = _topLevelChangedKeys(remoteNow, state);
         if (diff.size) localChangedKeys = diff;
+        if (cerebrusUsuarioPaty()) {
+          localChangedKeys = new Set([...localChangedKeys].filter(function(k) { return k === 'pactosCxp'; }));
+        }
       } catch (e) {
         console.warn('[CEREBRUS] no se pudo calcular diff vs nube:', e);
       }
@@ -28750,6 +28926,22 @@ async function saveToCloud(description, silent) {
     safeStateToSave = await enforceInventarioFreshFromRemoteOnSave_(safeStateToSave);
     // Admin: rehidratar hermanos no tocados desde nube/base ANTES de comprimir/partir.
     safeStateToSave = await enforceUntouchedPartitionsFromRemote_(safeStateToSave, localChangedKeys);
+    if (cerebrusUsuarioPaty()) {
+      try {
+        safeStateToSave = await enforcePatyIsolationOnSave_(safeStateToSave);
+      } catch (ePatyIso) {
+        saveLocalRaw();
+        setSyncStatus('⚠ Actualiza desde nube', 'err');
+        if (!silent) notify('⚠ No pude leer la nube para proteger Semana Actual. Actualiza y reintenta.');
+        return;
+      }
+      const remotePactos = (_cloudBaseState && _cloudBaseState.pactosCxp);
+      if (cerebrusJsonEq_(remotePactos, safeStateToSave.pactosCxp) && !_unsaved) {
+        localChangedKeys = new Set();
+      } else {
+        localChangedKeys = new Set(['pactosCxp']);
+      }
+    }
 
     // Freno duro: sesión mucho más vacía que la nube → no guardar (evita el wipe de hoy).
     try {
@@ -29344,8 +29536,11 @@ async function reloadFromCloud() {
 
     const base = _cloudBaseState || {};
     const local = state || {};
-    const localChanged  = _topLevelChangedKeys(base, local);
+    let localChanged  = _topLevelChangedKeys(base, local);
     const remoteChanged = _topLevelChangedKeys(base, remote);
+    if (cerebrusUsuarioPaty()) {
+      localChanged = new Set([...localChanged].filter(function(k) { return k === 'pactosCxp'; }));
+    }
     const conflicts = _intersectSets(localChanged, remoteChanged);
     const conflictSet = new Set(conflicts);
     // Claves SAC: al pedir “actualizar desde nube”, la nube gana si otro usuario las tocó.
@@ -29434,7 +29629,10 @@ function showConflict(user, date, keys, conflictKey) {
     if (!touchesInv) return;
   }
   _lastConflictInfo = { user: user||'Otro usuario', date: date||'', keys: keysArr };
-  set('conflict-msg', user + ' guardó cambios el ' + date + ' mientras estabas editando.');
+  set('conflict-msg', user + ' guardó cambios el ' + date + ' mientras estabas editando.'
+    + (typeof cerebrusUsuarioPaty === 'function' && cerebrusUsuarioPaty()
+      ? ' Actualiza desde nube antes de seguir en Facturas / Pactos.'
+      : ''));
   document.getElementById('conflict-banner').classList.add('show');
   updateConcurrencyBadge();
   try {
@@ -29446,7 +29644,12 @@ function showConflict(user, date, keys, conflictKey) {
   } catch (e) {}
 }
 function dismissConflict() {
-  document.getElementById('conflict-banner').classList.remove('show');
+  if (typeof cerebrusUsuarioPaty === 'function' && cerebrusUsuarioPaty() && _unsaved) {
+    try { notify('⚠ Actualiza desde nube antes de ignorar el aviso: otra persona guardó.'); } catch (ePatyDismiss) {}
+    return;
+  }
+  const banner = document.getElementById('conflict-banner');
+  if (banner) banner.classList.remove('show');
   updateConcurrencyBadge();
 }
 function openConflictDetails() {
@@ -29564,7 +29767,14 @@ function updateConcurrencyBadge() {
 }
 
 // ── ACTIVITY LOG PANEL ──
-function openLogPanel()   { document.getElementById('logOverlay').classList.add('open'); loadLog(); }
+function openLogPanel()   {
+  if (typeof cerebrusUsuarioPaty === 'function' && cerebrusUsuarioPaty()) {
+    try { notify('Paty solo usa Facturas / Pactos.'); } catch (ePatyLog) {}
+    return;
+  }
+  document.getElementById('logOverlay').classList.add('open');
+  loadLog();
+}
 function closeLogPanel()  { document.getElementById('logOverlay').classList.remove('open'); }
 function closeLog(e)      { if (e.target===document.getElementById('logOverlay')) closeLogPanel(); }
 async function loadLog() {
@@ -29659,7 +29869,7 @@ function saveState(description, silent) {
 
     const sacNow = _hasSacData(state);
     const sacBase = _hasSacData(_cloudBaseState);
-    if (!sacNow && sacBase) {
+    if (!cerebrusUsuarioPaty() && !sacNow && sacBase) {
       // Freno duro (ya no se puede forzar con Aceptar): hay que actualizar desde nube.
       setSyncStatus('🛑 Guardado bloqueado', 'err');
       if (!silent) {

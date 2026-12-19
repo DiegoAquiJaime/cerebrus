@@ -292,6 +292,13 @@ function pactosCxpNeedsSeed() {
 }
 
 function pactosCxpTouch(note) {
+  if (typeof cerebrusUsuarioPaty === 'function' && cerebrusUsuarioPaty()) {
+    try { if (typeof cerebrusPatyCheckRemoteSoon_ === 'function') cerebrusPatyCheckRemoteSoon_(); } catch (ePatyTouch) {}
+    var banner = document.getElementById('conflict-banner');
+    if (banner && banner.classList.contains('show') && typeof notify === 'function') {
+      notify('⚠ Hay un conflicto de sincronización. Pulsa «Actualizar desde nube» antes de guardar.');
+    }
+  }
   if (typeof markUnsaved === 'function') markUnsaved();
   if (note && typeof notify === 'function') notify(note);
 }

@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.16.1",
-  "notes": "Pactos CxP: filtros de documentos en ficha proveedor (estado, folio, fecha, saldo)."
+  "version": "2026.12.19.1",
+  "notes": "Usuario Paty: solo Facturas / Pactos, guardado aislado en pMisc y aviso de conflicto antes de guardar."
 }
