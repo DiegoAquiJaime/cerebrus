@@ -285,6 +285,7 @@ function pactosCxpEnsureState() {
   if (!Array.isArray(d.programadas)) d.programadas = [];
   if (!d.semana_confirmada_30nov_06dic) d.semana_confirmada_30nov_06dic = null;
   if (!d.semana_proyeccion_07_13dic) d.semana_proyeccion_07_13dic = null;
+  if (!d.semana_abonos || typeof d.semana_abonos !== 'object') d.semana_abonos = {};
   if (!Array.isArray(d.fuera_de_semana)) d.fuera_de_semana = [];
   (d.pactos || []).forEach(function(p) {
     if (!p || typeof p !== 'object') return;
@@ -1283,6 +1284,7 @@ function pactosCxpRender() {
   pactosCxpEnsureState();
   if (!_pcxWeekStart) _pcxWeekStart = pactosCxpMondayOf(pactosCxpTodayCL());
   pactosCxpRenderKpis();
+  pactosCxpRenderWeekAbonos();
   if (_pcxView === 'pagar') pactosCxpRenderPagar();
   else if (_pcxView === 'semana') pactosCxpRenderSemana();
   else if (_pcxView === 'facturas') pactosCxpRenderFacturas();
@@ -2053,14 +2055,309 @@ function pactosCxpSuggestWeekFromCuotas() {
 }
 
 /**
- * Propuesta semanal desde pactos activos.
- * Regla:
- *  1) Solo pactos con activo !== false.
- *  2) Por cada pacto, incluye cuotas pendientes (saldo > 0) cuya fecha_prevista cae en la semana actual.
- *  3) Si el pacto no tiene ninguna cuota con fecha en la semana, agrega la siguiente cuota impaga
- *     (menor fecha_prevista; si no hay fecha, menor número de cuota).
- *  4) No duplica cuotas ya presentes en el plan/carrito de la semana.
+ * Lista semanal de abonos a pactos.
+ * Semana 14/12/2026: catálogo fijo de 10 pactos · total $3.145.430.
+ * Otras semanas: pactos activos; cuota de la semana, atrasada o sin fecha;
+ * si no queda cuota abierta, usa el abono semanal de condiciones.
+ * No adelanta cheques ni cuotas con fecha posterior al domingo.
+ * No manda la lista al carrito: cada pacto se abona con Abono.
  */
+var PACTOS_CXP_SEMANA_ABONOS_FIJAS = {
+  '14/12/2026': {
+    total: 3145430,
+    nota: 'Abonos pactos 14–20/12/2026',
+    items: [
+      { pacto_id: 'PAC-VEI-CAL', proveedor_id: 'PRV-VEI', monto: 580000, nombre: 'Veit' },
+      { pacto_id: 'PAC-KHA-V1', proveedor_id: 'PRV-KHA', monto: 500000, nombre: 'Khater Sharif' },
+      { pacto_id: 'PAC-MAZ-DIC', proveedor_id: 'PRV-MAZ', monto: 400000, nombre: 'Mar Azul' },
+      { pacto_id: 'PAC-MPS-V1', proveedor_id: 'PRV-MPS', monto: 400000, nombre: 'Marpesca' },
+      { pacto_id: 'PAC-EBI-V2', proveedor_id: 'PRV-EBI', monto: 300000, nombre: 'Ebisu' },
+      { pacto_id: 'PAC-VIN-V2', proveedor_id: 'PRV-VIN', monto: 215430, nombre: 'La Vinoteca' },
+      { pacto_id: 'PAC-COS-V1', proveedor_id: 'PRV-COS', monto: 200000, nombre: 'Logística Costera' },
+      { pacto_id: 'PAC-VAL-V1', proveedor_id: 'PRV-VAL', monto: 200000, nombre: 'Valea Internacional' },
+      { pacto_id: 'PAC-SEV-V1', proveedor_id: 'PRV-SEV', monto: 200000, nombre: 'Seven SpA (Pan)' },
+      { pacto_id: 'PAC-HIE-V1', proveedor_id: 'PRV-HIE', monto: 150000, nombre: 'Hielo Escalona' }
+    ]
+  }
+};
+
+function pactosCxpPactoCerradoSugerencia(pac) {
+  if (!pac) return true;
+  if (!pactosCxpIsPactoActivo(pac)) return true;
+  var est = String(pac.estado || '');
+  return est === 'saldado' || est === 'historico' || est === 'cerrado_trasladado';
+}
+
+function pactosCxpPactoNoProgramar(pac) {
+  var txt = String((pac && pac.condiciones) || '') + ' ' + String((pac && pac.notas) || '');
+  return /no programar/i.test(txt);
+}
+
+function pactosCxpPactoWeeklyMonto(pac) {
+  if (!pac) return 0;
+  if (pac.abono_sugerido != null && pac.abono_sugerido !== '') {
+    var sug = Number(pac.abono_sugerido);
+    if (!isNaN(sug) && sug > 0) return Math.round(sug);
+  }
+  var cond = String(pac.condiciones || '') + ' ' + String(pac.notas || '');
+  var patterns = [
+    /abonos?\s+semanales?\s+\$?\s*([\d\.]+)/i,
+    /abono\s+semanal\s+\$?\s*([\d\.]+)/i,
+    /cuota\s+semanal\s+(?:vigente\s+)?\$?\s*([\d\.]+)/i,
+    /\$?\s*([\d\.]+)\s+semanales?/i,
+    /cuotas?\s+presupuestadas\s+\$?\s*([\d\.]+)/i
+  ];
+  for (var i = 0; i < patterns.length; i++) {
+    var m = cond.match(patterns[i]);
+    if (!m) continue;
+    var v = pactosCxpMoneyInput(m[1]);
+    if (v > 0) return v;
+  }
+  return 0;
+}
+
+function pactosCxpCuotaSortWeek(a, b) {
+  var fa = pactosCxpParseDate(a.fecha_prevista);
+  var fb = pactosCxpParseDate(b.fecha_prevista);
+  var ta = fa ? fa.getTime() : 9007199254740991;
+  var tb = fb ? fb.getTime() : 9007199254740991;
+  if (ta !== tb) return ta - tb;
+  var na = Number(a.numero);
+  var nb = Number(b.numero);
+  if (isNaN(na)) na = 9999;
+  if (isNaN(nb)) nb = 9999;
+  if (na !== nb) return na - nb;
+  return String(a.id || '').localeCompare(String(b.id || ''));
+}
+
+function pactosCxpCuotasPendientesPacto(pactoId) {
+  return (pactosCxpD().cuotas || []).filter(function(c) {
+    if (!c || c.pacto_id !== pactoId) return false;
+    if (c.estado === 'saldada' || c.estado === 'pagada') return false;
+    return pactosCxpCuotaSaldo(c) > 0;
+  }).sort(pactosCxpCuotaSortWeek);
+}
+
+function pactosCxpPickCuotaSemana(pac, weekStart) {
+  if (!pac) return null;
+  var start = pactosCxpParseDate(weekStart);
+  var end = pactosCxpParseDate(pactosCxpSundayOfMonday(weekStart));
+  if (!start || !end) return null;
+  var pending = pactosCxpCuotasPendientesPacto(pac.id);
+  var inWeek = pending.filter(function(c) {
+    var fd = pactosCxpParseDate(c.fecha_prevista);
+    return fd && fd >= start && fd <= end;
+  });
+  if (inWeek.length) return inWeek[0];
+  var undated = pending.filter(function(c) { return !pactosCxpParseDate(c.fecha_prevista); });
+  if (undated.length) return undated[0];
+  var overdue = pending.filter(function(c) {
+    var fd = pactosCxpParseDate(c.fecha_prevista);
+    return fd && fd < start;
+  });
+  if (overdue.length) return overdue[0];
+  return null;
+}
+
+function pactosCxpWeekAbonoCatalog(weekStart) {
+  pactosCxpEnsureState();
+  var stored = pactosCxpD().semana_abonos && pactosCxpD().semana_abonos[weekStart];
+  if (stored && Array.isArray(stored.items) && stored.items.length) return stored;
+  return PACTOS_CXP_SEMANA_ABONOS_FIJAS[weekStart] || null;
+}
+
+function pactosCxpWeekAbonoPagadoMonto(pactoId, weekStart) {
+  var start = pactosCxpParseDate(weekStart);
+  var end = pactosCxpParseDate(pactosCxpSundayOfMonday(weekStart));
+  var planPaid = 0;
+  var plan = (pactosCxpD().planes_semanales || []).find(function(p) { return p.semana_inicio === weekStart; });
+  if (plan) {
+    (plan.lineas || []).forEach(function(L) {
+      if (!L || L.pacto_id !== pactoId) return;
+      if (L.status === 'confirmado_pagado' || L.status === 'confirmado_parcial') {
+        planPaid += Number(L.monto_pagado) || Number(L.monto_planificado) || 0;
+      }
+    });
+  }
+  var abonoPaid = 0;
+  (pactosCxpD().abonos || []).forEach(function(a) {
+    if (!a || a.anulado || a.pacto_id !== pactoId) return;
+    var fd = pactosCxpParseDate(a.fecha);
+    if (fd && start && end && fd >= start && fd <= end) abonoPaid += Number(a.monto) || 0;
+  });
+  return Math.max(planPaid, abonoPaid);
+}
+
+function pactosCxpComputeWeekAbonoItems(weekStart) {
+  var items = [];
+  var start = pactosCxpParseDate(weekStart);
+  var end = pactosCxpParseDate(pactosCxpSundayOfMonday(weekStart));
+  if (!start || !end) return items;
+  (pactosCxpD().pactos || []).forEach(function(pac) {
+    if (pactosCxpPactoCerradoSugerencia(pac)) return;
+    if (pactosCxpPactoNoProgramar(pac)) return;
+    var paid = pactosCxpWeekAbonoPagadoMonto(pac.id, weekStart);
+    var cuota = pactosCxpPickCuotaSemana(pac, weekStart);
+    var monto = 0;
+    var cuotaId = '';
+    if (cuota) {
+      monto = pactosCxpCuotaSaldo(cuota) || Number(cuota.importe) || 0;
+      cuotaId = cuota.id;
+    } else if (pac.sugerir_semanal !== false && pac.id !== 'PAC-ASE-V1') {
+      var pendingDatedFuture = pactosCxpCuotasPendientesPacto(pac.id).some(function(c) {
+        var fd = pactosCxpParseDate(c.fecha_prevista);
+        return fd && fd > end;
+      });
+      if (pendingDatedFuture) return;
+      monto = pactosCxpPactoWeeklyMonto(pac);
+    }
+    if (paid > 0 && monto <= 0) monto = paid;
+    if (monto <= 0 && paid <= 0) return;
+    items.push({
+      pacto_id: pac.id,
+      proveedor_id: pac.proveedor_id || '',
+      monto: Math.round(monto || paid),
+      cuota_id: cuotaId,
+      nombre: pactosCxpPactoNombre(pac)
+    });
+  });
+  return items;
+}
+
+function pactosCxpWeekAbonoItems(weekStart) {
+  weekStart = weekStart || _pcxWeekStart || pactosCxpMondayOf(pactosCxpTodayCL());
+  var catalog = pactosCxpWeekAbonoCatalog(weekStart);
+  var raw = catalog ? (catalog.items || []) : pactosCxpComputeWeekAbonoItems(weekStart);
+  var pm = pactosCxpProvMap();
+  return raw.map(function(it) {
+    var pac = pactosCxpFindPacto(it.pacto_id);
+    var prov = pm[it.proveedor_id || (pac && pac.proveedor_id) || ''];
+    var monto = Math.round(Number(it.monto) || 0);
+    var paidAmt = pactosCxpWeekAbonoPagadoMonto(it.pacto_id, weekStart);
+    var pagado = paidAmt >= monto && monto > 0;
+    var nombre = it.nombre ||
+      (prov && (prov.razon_social || prov.alias || prov.nombre)) ||
+      (pac ? pactosCxpPactoNombre(pac) : it.pacto_id);
+    return {
+      pacto_id: it.pacto_id,
+      proveedor_id: it.proveedor_id || (pac && pac.proveedor_id) || '',
+      monto: monto,
+      nombre: nombre,
+      pagado: pagado,
+      pagado_monto: paidAmt,
+      pendiente: pagado ? 0 : Math.max(0, monto - paidAmt)
+    };
+  }).filter(function(it) { return it.pacto_id && it.monto > 0; });
+}
+
+function pactosCxpFechaCuotaSemana(weekStart) {
+  var today = pactosCxpTodayCL();
+  var start = pactosCxpParseDate(weekStart);
+  var end = pactosCxpParseDate(pactosCxpSundayOfMonday(weekStart));
+  if (start && end && today >= start && today <= end) return pactosCxpFmtDate(today);
+  if (start) {
+    var fri = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 4);
+    return pactosCxpFmtDate(fri);
+  }
+  return pactosCxpFmtDate(today);
+}
+
+function pactosCxpEnsureCuotaSemana(pac, monto, weekStart) {
+  if (!pac || !(Number(monto) > 0)) return null;
+  var existing = pactosCxpPickCuotaSemana(pac, weekStart);
+  if (existing && pactosCxpCuotaSaldo(existing) > 0) return existing;
+  var d = pactosCxpD();
+  var empty = (d.cuotas || []).filter(function(c) {
+    if (!c || c.pacto_id !== pac.id) return false;
+    if (c.estado === 'saldada' || c.estado === 'pagada') return false;
+    if (pactosCxpCuotaSaldo(c) > 0) return false;
+    var imp = Number(c.importe);
+    return !c.importe || isNaN(imp) || imp <= 0;
+  }).sort(pactosCxpCuotaSortWeek);
+  var fecha = pactosCxpFechaCuotaSemana(weekStart);
+  if (empty.length) {
+    var fill = empty[0];
+    fill.importe = Math.round(monto);
+    fill.saldo_cuota = Math.round(monto);
+    fill.fecha_prevista = fill.fecha_prevista || fecha;
+    fill.estado = 'programada';
+    return fill;
+  }
+  var maxN = 0;
+  (d.cuotas || []).forEach(function(c) {
+    if (!c || c.pacto_id !== pac.id) return;
+    var n = Number(c.numero);
+    if (!isNaN(n) && n > maxN) maxN = n;
+  });
+  var neu = {
+    id: pactosCxpUid('CUO'),
+    pacto_id: pac.id,
+    proveedor_id: pac.proveedor_id || '',
+    numero: maxN + 1,
+    fecha_prevista: fecha,
+    importe: Math.round(monto),
+    saldo_cuota: Math.round(monto),
+    estado: 'programada',
+    nota: 'Abono semanal ' + weekStart
+  };
+  d.cuotas.push(neu);
+  return neu;
+}
+
+function pactosCxpEnsureWeekAbonoCuotas() {
+  var weekStart = _pcxWeekStart || pactosCxpMondayOf(pactosCxpTodayCL());
+  var created = 0;
+  pactosCxpWeekAbonoItems(weekStart).forEach(function(it) {
+    if (it.pagado) return;
+    var pac = pactosCxpFindPacto(it.pacto_id);
+    if (!pac) return;
+    var beforeLen = (pactosCxpD().cuotas || []).length;
+    var beforePick = pactosCxpPickCuotaSemana(pac, weekStart);
+    var cuota = pactosCxpEnsureCuotaSemana(pac, it.monto, weekStart);
+    var afterLen = (pactosCxpD().cuotas || []).length;
+    if (cuota && (!beforePick || afterLen > beforeLen)) created++;
+    if (pac.abono_sugerido == null || pac.abono_sugerido === '') pac.abono_sugerido = it.monto;
+  });
+  return created;
+}
+
+function pactosCxpRenderWeekAbonos() {
+  var boxes = document.querySelectorAll('[data-pcx-week-abonos]');
+  if (!boxes.length) return;
+  var weekStart = _pcxWeekStart || pactosCxpMondayOf(pactosCxpTodayCL());
+  var weekEnd = pactosCxpSundayOfMonday(weekStart);
+  var items = pactosCxpWeekAbonoItems(weekStart);
+  var total = items.reduce(function(s, it) { return s + it.monto; }, 0);
+  var pend = items.reduce(function(s, it) { return s + it.pendiente; }, 0);
+  var paidN = items.filter(function(it) { return it.pagado; }).length;
+  var money = function(n) { return typeof fmt === 'function' ? fmt(n) : String(n); };
+  var rows = items.map(function(it) {
+    var actions = it.pagado
+      ? '<span class="pcx-badge pcx-st-confirmado_pagado">Pagado · ' + money(it.pagado_monto || it.monto) + '</span>'
+      : '<button type="button" class="pcx-tap ok" onclick="pactosCxpAbonarSemanaPacto(\'' + esc(it.pacto_id) + '\')">Abono</button>';
+    return '<article class="pcx-week-abono-row' + (it.pagado ? ' is-paid' : '') + '">' +
+      '<div class="pcx-week-abono-main">' +
+      '<div class="pcx-week-abono-name">' + esc(it.nombre) + '</div>' +
+      '<div class="pcx-week-abono-sub">' + esc(it.pacto_id) + (it.pagado ? ' · cubierto esta semana' : ' · abono directo') + '</div>' +
+      '</div>' +
+      '<div class="pcx-week-abono-amt">' + money(it.monto) + '</div>' +
+      '<div class="pcx-week-abono-act">' + actions + '</div>' +
+      '</article>';
+  }).join('') || '<div class="pcx-empty">Sin abonos de pactos para esta semana.</div>';
+  var html =
+    '<div class="pcx-week-abonos-head">' +
+    '<div><div class="pcx-week-abonos-kicker">Abonos pactos esta semana</div>' +
+    '<div class="pcx-week-abonos-range">' + esc(weekStart) + ' → ' + esc(weekEnd) + '</div></div>' +
+    '<div class="pcx-week-abonos-tot">' +
+    '<div><span>Lista</span><strong>' + money(total) + '</strong></div>' +
+    '<div><span>Pagado</span><strong>' + paidN + '/' + items.length + '</strong></div>' +
+    '<div><span>Falta abonar</span><strong>' + money(pend) + '</strong></div>' +
+    '</div></div>' +
+    '<p class="pcx-note">Abono registra el pago del pacto. No hace falta mandar esta lista al carrito.</p>' +
+    '<div class="pcx-week-abono-list">' + rows + '</div>';
+  boxes.forEach(function(box) { box.innerHTML = html; });
+}
+
 function pactosCxpProposeWeekFromActivePactos() {
   pactosCxpEnsureState();
   var start = pactosCxpParseDate(_pcxWeekStart);
@@ -2069,86 +2366,33 @@ function pactosCxpProposeWeekFromActivePactos() {
     if (typeof notify === 'function') notify('⚠ Semana no válida');
     return;
   }
-  var plan = pactosCxpGetOrCreatePlan(_pcxWeekStart);
-  var already = {};
-  (plan.lineas || []).forEach(function(L) {
-    if (L.cuota_id) already[L.cuota_id] = true;
-  });
-
-  function cuotaSortKey(c) {
-    var fd = pactosCxpParseDate(c.fecha_prevista);
-    var t = fd ? fd.getTime() : 9007199254740991;
-    var n = Number(c.numero);
-    if (isNaN(n)) n = 9999;
-    return [t, n, String(c.id || '')];
-  }
-  function cmpCuota(a, b) {
-    var ka = cuotaSortKey(a);
-    var kb = cuotaSortKey(b);
-    for (var i = 0; i < ka.length; i++) {
-      if (ka[i] < kb[i]) return -1;
-      if (ka[i] > kb[i]) return 1;
-    }
-    return 0;
-  }
-
-  var added = 0;
-  var skippedInactive = 0;
-  var d = pactosCxpD();
-  var allCuotas = d.cuotas || [];
-
-  (d.pactos || []).forEach(function(pac) {
-    if (!pactosCxpIsPactoActivo(pac)) {
-      skippedInactive++;
-      return;
-    }
-    if (pac.estado === 'saldado' || pac.estado === 'historico') return;
-
-    var pending = allCuotas.filter(function(c) {
-      if (c.pacto_id !== pac.id) return false;
-      if (c.estado === 'saldada' || c.estado === 'pagada') return false;
-      return pactosCxpCuotaSaldo(c) > 0;
-    }).sort(cmpCuota);
-
-    if (!pending.length) return;
-
-    var inWeek = pending.filter(function(c) {
-      var fd = pactosCxpParseDate(c.fecha_prevista);
-      return fd && fd >= start && fd <= end;
-    });
-
-    var pick = inWeek.length ? inWeek : [pending[0]];
-    pick.forEach(function(c) {
-      if (already[c.id]) return;
-      var sal = pactosCxpCuotaSaldo(c) || Number(c.importe) || 0;
-      if (sal <= 0) return;
-      var inWeekFlag = !!(pactosCxpParseDate(c.fecha_prevista) &&
-        pactosCxpParseDate(c.fecha_prevista) >= start &&
-        pactosCxpParseDate(c.fecha_prevista) <= end);
-      var line = pactosCxpAddLineToPlan({
-        proveedor_id: pac.proveedor_id || '',
-        origen: 'cuota',
-        cuota_id: c.id,
-        pacto_id: pac.id,
-        concepto: 'Cuota ' + (c.numero || '') + ' · ' + (c.fecha_prevista || 's/fecha') +
-          ' · ' + pactosCxpPactoNombre(pac) + (inWeekFlag ? '' : ' · (próx. pendiente)'),
-        monto_planificado: sal,
-        clasificacion: 'pactada',
-        silent: true
-      });
-      if (line) {
-        already[c.id] = true;
-        added++;
-      }
-    });
-  });
-
-  var msg = added
-    ? ('✓ Propuesta: ' + added + ' cuota(s) de pactos activos → plan/carrito')
-    : 'Sin cuotas nuevas: pactos activos ya cubiertos o sin pendientes';
-  if (skippedInactive) msg += ' · ' + skippedInactive + ' inactivo(s) excluidos';
+  var created = pactosCxpEnsureWeekAbonoCuotas();
+  var items = pactosCxpWeekAbonoItems(_pcxWeekStart);
+  var total = items.reduce(function(s, it) { return s + it.monto; }, 0);
+  var pend = items.reduce(function(s, it) { return s + it.pendiente; }, 0);
+  var money = function(n) { return typeof fmt === 'function' ? fmt(n) : String(n); };
+  var msg = '✓ Abonos pactos esta semana: ' + items.length + ' · total ' + money(total) +
+    ' · falta ' + money(pend) + '. Usa Abono en cada pacto.';
+  if (created) msg += ' · cuotas de la semana listas';
   pactosCxpTouch(msg);
   pactosCxpRender();
+  var box = document.querySelector('#pactos .pcx-panel[style*="block"] [data-pcx-week-abonos]') ||
+    document.querySelector('[data-pcx-week-abonos]');
+  if (box && typeof box.scrollIntoView === 'function') {
+    try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (eScr) {}
+  }
+}
+
+function pactosCxpAbonarSemanaPacto(pactoId) {
+  var items = pactosCxpWeekAbonoItems(_pcxWeekStart);
+  var it = items.find(function(x) { return x.pacto_id === pactoId; });
+  if (!it) { notify('⚠ Ese pacto no está en la lista de esta semana'); return; }
+  if (it.pagado) { notify('Este pacto ya tiene abono esta semana'); return; }
+  var pac = pactosCxpFindPacto(pactoId);
+  if (!pac) { notify('⚠ Pacto no encontrado'); return; }
+  pactosCxpEnsureCuotaSemana(pac, it.monto, _pcxWeekStart);
+  if (pac.abono_sugerido == null || pac.abono_sugerido === '') pac.abono_sugerido = it.monto;
+  pactosCxpAbonarPacto(pactoId, it.monto);
 }
 
 function pactosCxpTogglePactoActivo(pactoId, force) {
@@ -2219,9 +2463,13 @@ function pactosCxpPactoNextCuota(pactoId) {
   return pending[0] || null;
 }
 
-/** Monto sugerido: abono_sugerido → próxima cuota → parseo de condiciones → min(saldo, típico). */
+/** Monto sugerido: abono de la semana → abono_sugerido → próxima cuota → parseo de condiciones → min(saldo, típico). */
 function pactosCxpPactoSuggestedAbono(pa) {
   if (!pa) return 0;
+  var weekHit = pactosCxpWeekAbonoItems(_pcxWeekStart).find(function(it) {
+    return it.pacto_id === pa.id && !it.pagado;
+  });
+  if (weekHit && weekHit.monto > 0) return weekHit.monto;
   if (pa.abono_sugerido != null && pa.abono_sugerido !== '') {
     var sug = Number(pa.abono_sugerido);
     if (!isNaN(sug) && sug > 0) return Math.round(sug);
@@ -2272,13 +2520,13 @@ function pactosCxpEnsurePactoOriginal(pa) {
   return orig;
 }
 
-function pactosCxpAbonarPacto(pactoId) {
+function pactosCxpAbonarPacto(pactoId, montoOpt) {
   var pa = pactosCxpFindPacto(pactoId);
   if (!pa) { notify('⚠ Pacto no encontrado'); return; }
   var orig = pactosCxpEnsurePactoOriginal(pa);
   var abonado = pactosCxpPactoAbonadoTotal(pactoId);
   var saldo = pactosCxpPactoSaldoActual(pa);
-  var sugerido = pactosCxpPactoSuggestedAbono(pa);
+  var sugerido = Number(montoOpt) > 0 ? Math.round(Number(montoOpt)) : pactosCxpPactoSuggestedAbono(pa);
   if (sugerido <= 0 && saldo > 0) sugerido = saldo;
   var next = pactosCxpPactoNextCuota(pactoId);
   var nextHint = next
@@ -2989,7 +3237,7 @@ function pactosCxpEditPacto(provId, pactoId) {
     }).join('') + '</select></label>' +
     '<label class="pcx-field">Condiciones<textarea id="pcx-e-cond" rows="3">' + esc(pa && pa.condiciones || '') + '</textarea></label>' +
     '<label class="pcx-field">Notas<input id="pcx-e-notas" value="' + esc(pa && pa.notas || '') + '"></label>' +
-    '<p class="pcx-note">Activo/Inactivo controla si el pacto entra en «Propuesta semana desde pactos activos». Estado (vigente/saldado…) es el ciclo del acuerdo.</p>',
+    '<p class="pcx-note">Los abonos de la semana se registran con Abono en la lista de arriba. Estado (vigente/saldado…) es el ciclo del acuerdo.</p>',
     function() {
       var nombre = String((document.getElementById('pcx-e-nombre') || {}).value || '').trim();
       var est = (document.getElementById('pcx-e-est') || {}).value || 'vigente';

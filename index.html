@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.19.5">
+<meta name="cerebrus-version" content="2026.12.19.6">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.19.5';
+  var bootVer = '2026.12.19.6';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -3050,6 +3050,22 @@ body.dark-mode #pactos .pcx-fac-row-vencida{background:rgba(239,68,68,.16);}
 #pactos .pcx-badge-estado{background:#e0f2fe;color:#075985;}
 #pactos .pcx-pacto-inactive-row{opacity:.65;}
 #pactos .pcx-rule-box{font-size:11px;color:#334155;background:#f0fdfa;border:1px solid rgba(15,118,110,.25);border-radius:10px;padding:10px 12px;margin:8px 0 12px;line-height:1.45;}
+#pactos .pcx-week-abonos{background:#fff;border:1px solid rgba(15,118,110,.22);border-radius:14px;padding:12px 14px;margin:0 0 14px;box-shadow:var(--shadow);}
+#pactos .pcx-week-abonos-head{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between;margin-bottom:8px;}
+#pactos .pcx-week-abonos-kicker{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#0f766e;}
+#pactos .pcx-week-abonos-range{font-size:13px;font-weight:700;color:#134e4a;margin-top:2px;}
+#pactos .pcx-week-abonos-tot{display:flex;flex-wrap:wrap;gap:10px;}
+#pactos .pcx-week-abonos-tot div{min-width:92px;background:#f0fdfa;border-radius:10px;padding:8px 10px;}
+#pactos .pcx-week-abonos-tot span{display:block;font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;}
+#pactos .pcx-week-abonos-tot strong{display:block;font-size:14px;color:#115e59;margin-top:2px;}
+#pactos .pcx-week-abono-list{display:flex;flex-direction:column;gap:8px;}
+#pactos .pcx-week-abono-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:#f8fafc;}
+#pactos .pcx-week-abono-row.is-paid{background:#ecfdf5;border-color:#a7f3d0;}
+#pactos .pcx-week-abono-main{min-width:0;flex:1;}
+#pactos .pcx-week-abono-name{font-weight:800;font-size:14px;color:#134e4a;}
+#pactos .pcx-week-abono-sub{font-size:11px;color:#64748b;margin-top:2px;}
+#pactos .pcx-week-abono-amt{font-weight:800;font-size:15px;color:#115e59;}
+#pactos .pcx-week-abono-act .pcx-tap{min-height:44px;min-width:88px;}
 #pactos .pcx-prov-sort{font-size:11px;font-family:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--border);min-height:40px;background:#fff;color:#334155;max-width:150px;}
 #pactos .pcx-fac-chips{display:flex;flex-wrap:wrap;gap:8px;}
 #pactos .pcx-fac-chip{appearance:none;border:2px solid var(--border);background:#fff;border-radius:12px;padding:12px 14px;min-height:56px;min-width:120px;cursor:pointer;font-family:inherit;text-align:left;transition:border-color .15s,background .15s,box-shadow .15s;}
@@ -5367,10 +5383,11 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
             <button type="button" class="pcx-tap" id="pcx-dest-programadas" onclick="pactosCxpSetProgDestino('programadas')">PROGRAMADAS</button>
           </div>
           <button type="button" class="pcx-tap" id="pcx-dash-toggle-pagadas" onclick="pactosCxpTogglePagadasSec()">Ver pagadas (semana)</button>
-          <button type="button" class="pcx-btn-primary" onclick="pactosCxpProposeWeekFromActivePactos()" title="Agrega cuotas de pactos activos a esta semana">📋 Propuesta semana desde pactos activos</button>
+          <button type="button" class="pcx-btn-primary" onclick="pactosCxpProposeWeekFromActivePactos()" title="Muestra los abonos de pactos de esta semana">📋 Abonos pactos esta semana</button>
           <button type="button" class="pcx-tap" onclick="pactosCxpPdfOpen('carrito')">📑 PDF</button>
         </div>
-        <p class="pcx-note">Elige <b>Carrito</b> o <b>PROGRAMADAS</b> y toca facturas. El carrito paga la semana junta. PROGRAMADAS guarda grupos de pago: el saldo no baja hasta que pagues cada factura. Nombres = razón social + RUT.</p>
+        <p class="pcx-note">Elige <b>Carrito</b> o <b>PROGRAMADAS</b> y toca facturas. El carrito paga la semana junta. PROGRAMADAS guarda grupos de pago: el saldo no baja hasta que pagues cada factura. Los pactos de la semana se abonan con <b>Abono</b> en la lista de abajo. Nombres = razón social + RUT.</p>
+        <div id="pcx-week-abonos-pagar" data-pcx-week-abonos class="pcx-week-abonos"></div>
         <div class="pcx-dash">
           <div class="pcx-dash-main">
             <div id="pcx-dash-provs"></div>
@@ -5431,7 +5448,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           </div>
         </div>
         <div class="pcx-toolbar" style="position:static;">
-          <button type="button" class="pcx-btn-primary" onclick="pactosCxpProposeWeekFromActivePactos()">📋 Propuesta semana desde pactos activos</button>
+          <button type="button" class="pcx-btn-primary" onclick="pactosCxpProposeWeekFromActivePactos()">📋 Abonos pactos esta semana</button>
           <button type="button" onclick="pactosCxpSuggestWeekFromCuotas()">⚡ Solo cuotas con fecha en la semana</button>
           <button type="button" onclick="pactosCxpOpenPicker('cuota')">+ Cuota</button>
           <button type="button" onclick="pactosCxpOpenPicker('factura')">+ Factura corriente</button>
@@ -5440,7 +5457,8 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           <button type="button" onclick="pactosCxpPdfOpen('resultado_semana')">📑 PDF resultado</button>
           <button type="button" onclick="pactosCxpPdfOpen('plan_mensual')">📑 PDF mes</button>
         </div>
-        <div class="pcx-rule-box"><b>Regla propuesta (pactos activos):</b> solo pactos con toggle Activo. Por cada uno, agrega las cuotas pendientes cuya fecha cae en esta semana; si no hay fecha en la semana, agrega la siguiente cuota impaga (por fecha o nº). No duplica líneas ya en el plan/carrito. Pactos inactivos, saldados o históricos quedan fuera.</div>
+        <div class="pcx-rule-box"><b>Abonos de la semana:</b> la lista muestra los pactos a abonar. Usa <b>Abono</b> en cada uno. No hace falta mandarlos al carrito. Semana 14–20/12/2026: Veit, Khater Sharif, Mar Azul, Marpesca, Ebisu, La Vinoteca, Logística Costera, Valea Internacional, Seven SpA (Pan) y Hielo Escalona · total $3.145.430.</div>
+        <div id="pcx-week-abonos-semana" data-pcx-week-abonos class="pcx-week-abonos"></div>
         <p class="pcx-note">Simulación = intención de carga. Editar / Otra sem. / Deshacer conf. / Ajustar pagado = control manual. Al confirmar Pagado/Parcial se crea Pago + Aplicación y se rebajan saldos (≠ voucher bancario). Facturas pactadas no se mezclan con corrientes.</p>
         <div id="pcx-plan-lines" class="pcx-plan-lines"></div>
         <div id="pcx-legacy-corte"></div>
@@ -5563,11 +5581,12 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
 
       <div class="pcx-panel" data-pcx-panel="pactos" style="display:none;">
         <div class="pcx-toolbar" style="position:static;">
-          <button type="button" class="pcx-btn-primary" onclick="pactosCxpProposeWeekFromActivePactos()">📋 Propuesta semana desde pactos activos</button>
+          <button type="button" class="pcx-btn-primary" onclick="pactosCxpProposeWeekFromActivePactos()">📋 Abonos pactos esta semana</button>
           <button type="button" class="pcx-tap" onclick="pactosCxpPdfOpen('pactos_lista')">📑 PDF pactos</button>
           <button type="button" class="pcx-tap" onclick="pactosCxpPdfOpen('abonos')">📑 PDF abonos</button>
         </div>
-        <div class="pcx-rule-box"><b>Activo / Inactivo:</b> el badge muestra el estado actual. Solo los activos entran en la propuesta semanal. <b>Abono</b> registra un pago al pacto (monto sugerido prellenado), descuenta del total pactado original y queda en el historial. Pactos existentes sin campo se tratan como activos.</div>
+        <div class="pcx-rule-box"><b>Abono:</b> registra el pago del pacto con el monto de la semana, descuenta del total pactado original y queda en el historial. La lista de esta semana se abona aquí, sin pasar por el carrito. El badge Activo/Inactivo sigue en cada tarjeta.</div>
+        <div id="pcx-week-abonos-pactos" data-pcx-week-abonos class="pcx-week-abonos"></div>
         <div id="pcx-pactos-cards" class="pcx-pactos-cards"></div>
       </div>
 
@@ -8067,7 +8086,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.19.5';
+const APP_VERSION = '2026.12.19.6';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -28257,8 +28276,8 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.19.5"></script>
-<script src="js/pactos-cxp.js?v=2026.12.19.5"></script>
+<script src="js/sac.js?v=2026.12.19.6"></script>
+<script src="js/pactos-cxp.js?v=2026.12.19.6"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
