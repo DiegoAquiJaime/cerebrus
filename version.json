@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.19.4",
-  "notes": "Ficha proveedor: filtro de emisión y vencimiento tipo Excel (dd/mm/aaaa, rango inclusivo, aplica al cambiar)."
+  "version": "2026.12.19.5",
+  "notes": "Facturas: cuadro PROGRAMADAS aparte del carrito. Grupos de pago, saldo intacto hasta pagar una a una."
 }

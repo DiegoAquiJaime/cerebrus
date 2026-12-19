@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.19.4">
+<meta name="cerebrus-version" content="2026.12.19.5">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.19.4';
+  var bootVer = '2026.12.19.5';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -2994,13 +2994,34 @@ body.dark-mode #pactos .pcx-fac-row-vencida{background:rgba(239,68,68,.16);}
 #pactos .pcx-legacy{margin-top:16px;font-size:12px;}
 #pactos .pcx-legacy summary{cursor:pointer;font-weight:700;color:#0f766e;}
 /* Dashboard Pagar / Carrito */
-#pactos .pcx-dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:14px;align-items:start;}
+#pactos .pcx-dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:14px;align-items:start;}
 @media (max-width:960px){#pactos .pcx-dash{grid-template-columns:1fr;}}
 #pactos .pcx-dash-main{min-width:0;}
-#pactos .pcx-dash-cart{position:sticky;top:8px;background:var(--white);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:var(--shadow);max-height:calc(100vh - 24px);overflow:auto;}
-#pactos .pcx-dash-cart h3{margin:0 0 8px;font-size:14px;color:#115e59;}
-#pactos .pcx-dash-cart .pcx-cart-total{font-size:22px;font-weight:800;color:#0f766e;margin:8px 0;}
-#pactos .pcx-dash-cart .pcx-cart-sub{font-size:11px;color:#64748b;margin-bottom:10px;}
+#pactos .pcx-dash-side{display:flex;flex-direction:column;gap:12px;position:sticky;top:8px;max-height:calc(100vh - 24px);overflow:auto;}
+@media (max-width:960px){#pactos .pcx-dash-side{position:static;max-height:none;}}
+#pactos .pcx-dash-cart,#pactos .pcx-dash-prog{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:var(--shadow);}
+#pactos .pcx-dash-cart h3,#pactos .pcx-dash-prog h3{margin:0 0 8px;font-size:14px;color:#115e59;}
+#pactos .pcx-dash-prog{border-color:#c4b5fd;background:linear-gradient(180deg,#faf5ff,#fff);}
+#pactos .pcx-dash-prog h3{color:#5b21b6;letter-spacing:.04em;}
+#pactos .pcx-dash-cart .pcx-cart-total,#pactos .pcx-dash-prog .pcx-prog-total{font-size:22px;font-weight:800;color:#0f766e;margin:8px 0;}
+#pactos .pcx-dash-prog .pcx-prog-total{color:#6d28d9;}
+#pactos .pcx-dash-cart .pcx-cart-sub,#pactos .pcx-dash-prog .pcx-cart-sub{font-size:11px;color:#64748b;margin-bottom:10px;}
+#pactos .pcx-dest-toggle{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;font-weight:700;color:#475569;}
+#pactos .pcx-dest-toggle .pcx-tap{min-height:44px;}
+#pactos .pcx-dest-toggle .pcx-tap.active{background:#0f766e;color:#fff;border-color:#0f766e;}
+#pactos .pcx-prog-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+#pactos .pcx-prog-toolbar select{flex:1;min-height:44px;font-family:inherit;font-size:13px;border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:#fff;}
+#pactos .pcx-prog-groups{display:flex;flex-direction:column;gap:10px;margin-top:8px;}
+#pactos .pcx-prog-prov{border:1px solid #ddd6fe;border-radius:12px;padding:10px;background:#fff;}
+#pactos .pcx-prog-prov-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-size:12px;margin-bottom:8px;}
+#pactos .pcx-prog-prov-head strong{color:#5b21b6;overflow-wrap:anywhere;}
+#pactos .pcx-prog-line{border-top:1px solid #f1f5f9;padding:8px 0;}
+#pactos .pcx-prog-line-main{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin-bottom:8px;}
+#pactos .pcx-prog-line-main strong{font-size:13px;color:#4c1d95;}
+#pactos .pcx-prog-meta{font-size:11px;color:#64748b;}
+#pactos .pcx-prog-amt{margin-left:auto;font-weight:800;white-space:nowrap;}
+#pactos .pcx-prog-actions{display:flex;flex-wrap:wrap;gap:6px;}
+#pactos .pcx-prog-actions .pcx-tap{min-height:44px;padding:8px 12px;font-size:12px;}
 #pactos .pcx-cart-lines{display:flex;flex-direction:column;gap:8px;margin:10px 0;}
 #pactos .pcx-cart-line{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:#f8fafc;font-size:12px;}
 #pactos .pcx-cart-line strong{display:block;font-size:12px;color:#115e59;}
@@ -3034,6 +3055,8 @@ body.dark-mode #pactos .pcx-fac-row-vencida{background:rgba(239,68,68,.16);}
 #pactos .pcx-fac-chip{appearance:none;border:2px solid var(--border);background:#fff;border-radius:12px;padding:12px 14px;min-height:56px;min-width:120px;cursor:pointer;font-family:inherit;text-align:left;transition:border-color .15s,background .15s,box-shadow .15s;}
 #pactos .pcx-fac-chip:hover{border-color:rgba(15,118,110,.45);box-shadow:0 2px 8px rgba(15,118,110,.08);}
 #pactos .pcx-fac-chip.selected{border-color:#0f766e;background:linear-gradient(135deg,rgba(15,118,110,.14),rgba(15,118,110,.04));box-shadow:0 0 0 1px rgba(15,118,110,.25);}
+#pactos .pcx-fac-chip.programada{border-color:#7c3aed;background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(124,58,237,.03));}
+#pactos .pcx-fac-chip.programada.selected{box-shadow:0 0 0 1px rgba(124,58,237,.28);}
 #pactos .pcx-fac-chip .pcx-chip-folio{display:block;font-weight:800;font-size:13px;color:#134e4a;}
 #pactos .pcx-fac-chip .pcx-chip-amt{display:block;font-weight:800;font-size:15px;margin-top:2px;}
 #pactos .pcx-fac-chip .pcx-chip-sub{display:block;font-size:10px;color:#64748b;margin-top:2px;}
@@ -5338,11 +5361,16 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#475569;">
             <input type="checkbox" id="pcx-dash-pactadas" onchange="pactosCxpRenderPagar()"> Incluir pactadas
           </label>
+          <div class="pcx-dest-toggle" role="group" aria-label="Destino al tocar facturas">
+            <span>Al tocar:</span>
+            <button type="button" class="pcx-tap active" id="pcx-dest-carrito" onclick="pactosCxpSetProgDestino('carrito')">🛒 Carrito</button>
+            <button type="button" class="pcx-tap" id="pcx-dest-programadas" onclick="pactosCxpSetProgDestino('programadas')">PROGRAMADAS</button>
+          </div>
           <button type="button" class="pcx-tap" id="pcx-dash-toggle-pagadas" onclick="pactosCxpTogglePagadasSec()">Ver pagadas (semana)</button>
           <button type="button" class="pcx-btn-primary" onclick="pactosCxpProposeWeekFromActivePactos()" title="Agrega cuotas de pactos activos a esta semana">📋 Propuesta semana desde pactos activos</button>
           <button type="button" class="pcx-tap" onclick="pactosCxpPdfOpen('carrito')">📑 PDF</button>
         </div>
-        <p class="pcx-note">Toca facturas de cualquier proveedor para armar el carrito de la semana (mismo plan semanal). Al confirmar se crean pagos + aplicaciones y salen de pendientes. Nombres = razón social + RUT.</p>
+        <p class="pcx-note">Elige <b>Carrito</b> o <b>PROGRAMADAS</b> y toca facturas. El carrito paga la semana junta. PROGRAMADAS guarda grupos de pago: el saldo no baja hasta que pagues cada factura. Nombres = razón social + RUT.</p>
         <div class="pcx-dash">
           <div class="pcx-dash-main">
             <div id="pcx-dash-provs"></div>
@@ -5353,20 +5381,33 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
               </div>
             </div>
           </div>
-          <aside class="pcx-dash-cart" id="pcx-dash-cart">
-            <h3>🛒 Carrito de pago</h3>
-            <div class="pcx-cart-sub">Semana <span id="pcx-cart-week-lbl">—</span></div>
-            <div class="pcx-cart-total" id="pcx-cart-grand">$0</div>
-            <div class="pcx-cart-sub" id="pcx-cart-count">0 ítems</div>
-            <div id="pcx-cart-by-prov" class="pcx-cart-sub"></div>
-            <div id="pcx-cart-lines" class="pcx-cart-lines"></div>
-            <div class="pcx-line-actions" style="margin-top:12px;">
-              <button type="button" class="pcx-tap ok" style="flex:1;" onclick="pactosCxpConfirmCartAll()">✓ Confirmar pago del carrito</button>
-              <button type="button" class="pcx-tap" onclick="pactosCxpPdfCart()">📑 PDF carrito</button>
-              <button type="button" class="pcx-tap mute" onclick="pactosCxpClearCart()">Vaciar</button>
-            </div>
-            <p class="pcx-note" style="margin-top:10px;">El carrito = líneas programadas del plan de esta semana. Plan semana sigue disponible para cuotas / montos libres.</p>
-          </aside>
+          <div class="pcx-dash-side">
+            <aside class="pcx-dash-cart" id="pcx-dash-cart">
+              <h3>🛒 Carrito de pago</h3>
+              <div class="pcx-cart-sub">Semana <span id="pcx-cart-week-lbl">—</span></div>
+              <div class="pcx-cart-total" id="pcx-cart-grand">$0</div>
+              <div class="pcx-cart-sub" id="pcx-cart-count">0 ítems</div>
+              <div id="pcx-cart-by-prov" class="pcx-cart-sub"></div>
+              <div id="pcx-cart-lines" class="pcx-cart-lines"></div>
+              <div class="pcx-line-actions" style="margin-top:12px;">
+                <button type="button" class="pcx-tap ok" style="flex:1;" onclick="pactosCxpConfirmCartAll()">✓ Confirmar pago del carrito</button>
+                <button type="button" class="pcx-tap" onclick="pactosCxpPdfCart()">📑 PDF carrito</button>
+                <button type="button" class="pcx-tap mute" onclick="pactosCxpClearCart()">Vaciar</button>
+              </div>
+              <p class="pcx-note" style="margin-top:10px;">El carrito = líneas del plan de esta semana. Confirmar rebaja todos los saldos juntos.</p>
+            </aside>
+            <aside class="pcx-dash-prog" id="pcx-dash-prog">
+              <h3>PROGRAMADAS</h3>
+              <p class="pcx-note" style="margin:0 0 8px;">Grupos de pagos. Tirar o quitar facturas no descuenta el saldo. Paga una a una con Abono o Pago.</p>
+              <div class="pcx-prog-toolbar">
+                <select id="pcx-prog-grupo" onchange="pactosCxpSetProgGrupo(this.value)" title="Grupo de pagos"></select>
+                <button type="button" class="pcx-tap" onclick="pactosCxpNuevoGrupoProgramadas()">+ Grupo</button>
+              </div>
+              <div class="pcx-prog-total" id="pcx-prog-grand">$0</div>
+              <div class="pcx-cart-sub" id="pcx-prog-count">0 facturas · saldo intacto hasta pagar</div>
+              <div id="pcx-prog-groups" class="pcx-prog-groups"></div>
+            </aside>
+          </div>
         </div>
       </div>
 
@@ -8026,7 +8067,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.19.4';
+const APP_VERSION = '2026.12.19.5';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -28216,8 +28257,8 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.19.4"></script>
-<script src="js/pactos-cxp.js?v=2026.12.19.4"></script>
+<script src="js/sac.js?v=2026.12.19.5"></script>
+<script src="js/pactos-cxp.js?v=2026.12.19.5"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
