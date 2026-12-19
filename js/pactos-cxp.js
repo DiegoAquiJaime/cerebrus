@@ -112,9 +112,35 @@ function pactosCxpClearDetFacFilt() {
   pactosCxpApplyDetFacFilt();
 }
 
+function pactosCxpDetFacProvId_() {
+  if (_pcxProvDetailId) return _pcxProvDetailId;
+  var det = document.getElementById('pcx-por-prov-detail');
+  if (det && det.style.display !== 'none') {
+    return String(det.getAttribute('data-prov-id') || '').trim();
+  }
+  return '';
+}
+
+function pactosCxpBindDetFacFilt() {
+  var box = document.getElementById('pcx-det-fac-filters');
+  if (!box || box.getAttribute('data-bound') === '1') return;
+  box.setAttribute('data-bound', '1');
+  var handler = function() { pactosCxpApplyDetFacFilt(); };
+  ['pcx-det-fac-estado', 'pcx-det-fac-q', 'pcx-det-fac-fecha-campo', 'pcx-det-fac-desde', 'pcx-det-fac-hasta', 'pcx-det-fac-monto-min', 'pcx-det-fac-monto-max'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', handler);
+    el.addEventListener('change', handler);
+    el.addEventListener('keyup', handler);
+  });
+}
+
 function pactosCxpApplyDetFacFilt() {
-  if (!_pcxProvDetailId) return;
-  pactosCxpRenderProvDetailFacs(_pcxProvDetailId);
+  var pid = pactosCxpDetFacProvId_();
+  if (!pid) return;
+  _pcxProvDetailId = pid;
+  pactosCxpBindDetFacFilt();
+  pactosCxpRenderProvDetailFacs(pid);
 }
 
 function pactosCxpRenderProvDetailFacs(provId) {
@@ -126,7 +152,7 @@ function pactosCxpRenderProvDetailFacs(provId) {
   matched.sort(function(a, b) { return (b.saldo || 0) - (a.saldo || 0); });
   var totalMatch = matched.length;
   var sumSaldo = matched.reduce(function(s, f) { return s + (Number(f.saldo) || 0); }, 0);
-  var lim = 120;
+  var lim = pactosCxpDetFacFiltActive(filt) ? matched.length : 120;
   var trunc = matched.length > lim;
   var facs = trunc ? matched.slice(0, lim) : matched;
   tbF.innerHTML = facs.map(function(f) {
@@ -349,6 +375,7 @@ function pactosCxpPostLoad() {
   pactosCxpEnsureState();
   if (!_pcxWeekStart) _pcxWeekStart = pactosCxpMondayOf(new Date());
   if (pactosCxpNeedsSeed()) pactosCxpTrySeedFromFile(false);
+  try { pactosCxpBindDetFacFilt(); } catch (eBind) {}
 }
 
 function pactosCxpTrySeedFromFile(force) {
@@ -406,15 +433,18 @@ function pactosCxpProvMap() {
 
 function pactosCxpParseDate(s) {
   if (!s) return null;
+  if (s instanceof Date) return isNaN(s.getTime()) ? null : s;
   var raw = String(s).trim();
-  var iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  var iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (iso) {
     var dIso = new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
     return isNaN(dIso.getTime()) ? null : dIso;
   }
-  var m = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  var m = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2}|\d{4})$/);
   if (!m) return null;
-  var d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+  var year = Number(m[3]);
+  if (year < 100) year += 2000;
+  var d = new Date(year, Number(m[2]) - 1, Number(m[1]));
   return isNaN(d.getTime()) ? null : d;
 }
 
@@ -2090,6 +2120,9 @@ function pactosCxpRenderPorProv() {
 }
 
 function pactosCxpRenderProvDetail(provId) {
+  var detWrap = document.getElementById('pcx-por-prov-detail');
+  if (detWrap) detWrap.setAttribute('data-prov-id', provId || '');
+  try { pactosCxpBindDetFacFilt(); } catch (eBindDet) {}
   var pm = pactosCxpProvMap();
   var p = pm[provId];
   var head = document.getElementById('pcx-prov-detail-head');

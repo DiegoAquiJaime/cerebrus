@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.19.2">
+<meta name="cerebrus-version" content="2026.12.19.3">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.19.2';
+  var bootVer = '2026.12.19.3';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -5449,7 +5449,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
             <div class="pcx-sec-title">Documentos (corriente vs pactada)</div>
             <div class="pcx-det-fac-filters" id="pcx-det-fac-filters">
               <label>Estado
-                <select id="pcx-det-fac-estado" onchange="pactosCxpApplyDetFacFilt()" title="Pagadas o pendientes">
+                <select id="pcx-det-fac-estado" oninput="pactosCxpApplyDetFacFilt()" onchange="pactosCxpApplyDetFacFilt()" title="Pagadas o pendientes">
                   <option value="todas">Todas</option>
                   <option value="no_pagadas">Pendientes</option>
                   <option value="pagadas">Pagadas</option>
@@ -5463,16 +5463,16 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
                 <input type="search" id="pcx-det-fac-q" placeholder="Folio…" oninput="pactosCxpApplyDetFacFilt()" style="min-width:100px;max-width:140px;">
               </label>
               <label>Fecha
-                <select id="pcx-det-fac-fecha-campo" onchange="pactosCxpApplyDetFacFilt()" title="Emisión o vencimiento">
+                <select id="pcx-det-fac-fecha-campo" oninput="pactosCxpApplyDetFacFilt()" onchange="pactosCxpApplyDetFacFilt()" title="Emisión o vencimiento">
                   <option value="emision">Emisión</option>
                   <option value="vencimiento">Vencimiento</option>
                 </select>
               </label>
               <label>Desde
-                <input type="date" id="pcx-det-fac-desde" onchange="pactosCxpApplyDetFacFilt()" title="Fecha desde">
+                <input type="date" id="pcx-det-fac-desde" oninput="pactosCxpApplyDetFacFilt()" onchange="pactosCxpApplyDetFacFilt()" title="Fecha desde">
               </label>
               <label>Hasta
-                <input type="date" id="pcx-det-fac-hasta" onchange="pactosCxpApplyDetFacFilt()" title="Fecha hasta">
+                <input type="date" id="pcx-det-fac-hasta" oninput="pactosCxpApplyDetFacFilt()" onchange="pactosCxpApplyDetFacFilt()" title="Fecha hasta">
               </label>
               <label>Monto mín.
                 <input type="text" id="pcx-det-fac-monto-min" placeholder="Importe" inputmode="numeric" oninput="pactosCxpApplyDetFacFilt()" style="min-width:90px;max-width:110px;" title="Monto mínimo (importe)">
@@ -8017,7 +8017,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.19.2';
+const APP_VERSION = '2026.12.19.3';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -28207,8 +28207,8 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.19.2"></script>
-<script src="js/pactos-cxp.js?v=2026.12.19.2"></script>
+<script src="js/sac.js?v=2026.12.19.3"></script>
+<script src="js/pactos-cxp.js?v=2026.12.19.3"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
