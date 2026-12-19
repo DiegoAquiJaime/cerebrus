@@ -23,6 +23,9 @@ var PCX_FAC_SORT_PROV_KEY = 'cerebrus_pcx_fac_sort_by_prov';
 var _pcxFacSort = 'amt_desc'; // age_asc | age_desc | amt_desc | amt_asc
 var _pcxFacSortByProv = {}; // proveedor_id → sort mode (override)
 var _pcxFacSortLoaded = false;
+var PCX_DET_FAC_SORT_KEY = 'cerebrus_pcx_det_fac_sort';
+var _pcxDetFacSortByProv = {};
+var _pcxDetFacSortLoaded = false;
 /* Filtros de documentos en ficha proveedor (DOM ids pcx-det-fac-*) */
 
 function pactosCxpOptionalMoney(raw) {
@@ -215,7 +218,8 @@ function pactosCxpRenderProvDetailFacs(provId) {
   var st = pactosCxpProvStats(provId);
   var filt = pactosCxpReadDetFacFilt();
   var matched = pactosCxpFilterDetFacs(st.facsAll, filt);
-  matched.sort(function(a, b) { return (b.saldo || 0) - (a.saldo || 0); });
+  matched = pactosCxpSortDetFacs(matched, provId);
+  pactosCxpPaintDetFacSortHeaders(provId);
   var totalMatch = matched.length;
   var sumSaldo = matched.reduce(function(s, f) { return s + (Number(f.saldo) || 0); }, 0);
   var lim = pactosCxpDetFacFiltActive(filt) ? matched.length : 120;
@@ -386,6 +390,106 @@ function pactosCxpSetProvFacSort(provId, mode) {
   else return;
   pactosCxpPersistFacSortPrefs();
   if (_pcxView === 'pagar') pactosCxpRenderPagar();
+}
+
+var PCX_DET_FAC_SORT_COLS = {
+  tipo: 1, folio: 1, emision: 1, vencimiento: 1, estado: 1, importe: 1, saldo: 1, clasif: 1
+};
+
+function pactosCxpLoadDetFacSortPrefs() {
+  if (_pcxDetFacSortLoaded) return;
+  _pcxDetFacSortLoaded = true;
+  try {
+    var raw = localStorage.getItem(PCX_DET_FAC_SORT_KEY);
+    var parsed = raw ? JSON.parse(raw) : {};
+    _pcxDetFacSortByProv = parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (e) {
+    _pcxDetFacSortByProv = {};
+  }
+}
+
+function pactosCxpDetFacSortState(provId) {
+  pactosCxpLoadDetFacSortPrefs();
+  var st = provId && _pcxDetFacSortByProv ? _pcxDetFacSortByProv[provId] : null;
+  if (st && PCX_DET_FAC_SORT_COLS[st.col] && (st.dir === 'asc' || st.dir === 'desc')) return st;
+  return { col: 'saldo', dir: 'desc' };
+}
+
+function pactosCxpPersistDetFacSortPrefs() {
+  try { localStorage.setItem(PCX_DET_FAC_SORT_KEY, JSON.stringify(_pcxDetFacSortByProv || {})); } catch (e) {}
+}
+
+function pactosCxpToggleDetFacSort(col) {
+  if (!PCX_DET_FAC_SORT_COLS[col]) return;
+  var pid = pactosCxpDetFacProvId_();
+  if (!pid) return;
+  _pcxProvDetailId = pid;
+  var cur = pactosCxpDetFacSortState(pid);
+  var nextDir = (cur.col === col && cur.dir === 'asc') ? 'desc' : 'asc';
+  _pcxDetFacSortByProv[pid] = { col: col, dir: nextDir };
+  pactosCxpPersistDetFacSortPrefs();
+  pactosCxpRenderProvDetailFacs(pid);
+}
+
+function pactosCxpDetFacSortValue(f, col) {
+  if (!f) return col === 'importe' || col === 'saldo' ? 0 : '';
+  if (col === 'importe') return Number(f.importe) || 0;
+  if (col === 'saldo') return Number(f.saldo) || 0;
+  if (col === 'emision' || col === 'vencimiento') {
+    var d = pactosCxpParseDate(f[col]);
+    return d ? d.getTime() : null;
+  }
+  if (col === 'estado') return String(pactosCxpFacEstadoLabel(f) || '').toLowerCase();
+  if (col === 'folio') return String(f.folio || '').trim();
+  if (col === 'tipo') return String(f.tipo_documento || 'factura').toLowerCase();
+  if (col === 'clasif') return String(f.clasificacion || '').toLowerCase();
+  return '';
+}
+
+function pactosCxpCmpDetFac(a, b, col, dir) {
+  var va = pactosCxpDetFacSortValue(a, col);
+  var vb = pactosCxpDetFacSortValue(b, col);
+  var mul = dir === 'desc' ? -1 : 1;
+  if (col === 'emision' || col === 'vencimiento') {
+    if (va == null && vb == null) return 0;
+    if (va == null) return 1;
+    if (vb == null) return -1;
+    return (va - vb) * mul;
+  }
+  if (col === 'importe' || col === 'saldo') return (va - vb) * mul;
+  if (col === 'folio') {
+    var na = parseInt(String(va).replace(/[^\d]/g, ''), 10);
+    var nb = parseInt(String(vb).replace(/[^\d]/g, ''), 10);
+    var aNum = String(va).replace(/\D/g, '') !== '' && !isNaN(na);
+    var bNum = String(vb).replace(/\D/g, '') !== '' && !isNaN(nb);
+    if (aNum && bNum && na !== nb) return (na - nb) * mul;
+  }
+  return String(va).localeCompare(String(vb), 'es', { numeric: true, sensitivity: 'base' }) * mul;
+}
+
+function pactosCxpSortDetFacs(facs, provId) {
+  var st = pactosCxpDetFacSortState(provId);
+  var arr = (facs || []).slice();
+  arr.sort(function(a, b) {
+    var c = pactosCxpCmpDetFac(a, b, st.col, st.dir);
+    if (c) return c;
+    return pactosCxpCmpDetFac(a, b, 'folio', 'asc');
+  });
+  return arr;
+}
+
+function pactosCxpPaintDetFacSortHeaders(provId) {
+  var st = pactosCxpDetFacSortState(provId);
+  var heads = document.querySelectorAll('#pcx-por-prov-detail th[data-pcx-sort]');
+  for (var i = 0; i < heads.length; i++) {
+    var th = heads[i];
+    var col = th.getAttribute('data-pcx-sort');
+    var active = col === st.col;
+    th.classList.toggle('pcx-th-sort-on', active);
+    th.setAttribute('aria-sort', active ? (st.dir === 'desc' ? 'descending' : 'ascending') : 'none');
+    var ind = th.querySelector('.pcx-sort-ind');
+    if (ind) ind.textContent = active ? (st.dir === 'desc' ? '▼' : '▲') : '↕';
+  }
 }
 
 function pactosCxpFacSortLabel(mode) {
