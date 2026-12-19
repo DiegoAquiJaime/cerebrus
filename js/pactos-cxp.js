@@ -81,14 +81,23 @@ function pactosCxpFilterDetFacs(facs, filt) {
 
   if (filt.montoMin != null || filt.montoMax != null) {
     list = list.filter(function(f) {
-      var sal = Number(f.saldo);
-      if (isNaN(sal)) sal = 0;
-      if (filt.montoMin != null && sal < filt.montoMin) return false;
-      if (filt.montoMax != null && sal > filt.montoMax) return false;
+      var monto = Number(f.importe);
+      if (isNaN(monto)) monto = 0;
+      if (filt.montoMin != null && monto < filt.montoMin) return false;
+      if (filt.montoMax != null && monto > filt.montoMax) return false;
       return true;
     });
   }
   return list;
+}
+
+function pactosCxpFacRowClass(f) {
+  var g = pactosCxpFacGrupo(f);
+  if (g === 'pagadas') return 'pcx-fac-row-pagada';
+  if (g === 'parciales') return 'pcx-fac-row-parcial';
+  if (g === 'vencidas' || (f && f.estado_lisa === 'Vencida')) return 'pcx-fac-row-vencida';
+  if ((Number(f && f.saldo) || 0) > 0) return 'pcx-fac-row-pendiente';
+  return '';
 }
 
 function pactosCxpClearDetFacFilt() {
@@ -133,7 +142,8 @@ function pactosCxpRenderProvDetailFacs(provId) {
     var ncBtn = (f.tipo_documento !== 'nota_credito')
       ? (' <button type="button" class="pcx-link-btn" onclick="pactosCxpNotaCredito(\'' + esc(provId) + '\',\'' + esc(f.id) + '\')">NC</button>')
       : '';
-    return '<tr' + (inCart ? ' style="background:rgba(15,118,110,.06);"' : '') + '><td>' + esc(f.tipo_documento || 'factura') + '</td><td>' + esc(f.folio) + '</td><td>' + esc(f.emision) + '</td><td>' + esc(f.vencimiento) +
+    var rowClass = pactosCxpFacRowClass(f) + (inCart ? ' pcx-fac-row-cart' : '');
+    return '<tr class="' + rowClass.trim() + '"><td>' + esc(f.tipo_documento || 'factura') + '</td><td>' + esc(f.folio) + '</td><td>' + esc(f.emision) + '</td><td>' + esc(f.vencimiento) +
       '</td><td>' + esc(pactosCxpFacEstadoLabel(f)) + '</td><td style="text-align:right;">' + fmt(f.importe || 0) +
       '</td><td style="text-align:right;font-weight:700;">' + fmt(sal) + '</td><td>' + esc(f.clasificacion || '') +
       '</td><td style="white-space:nowrap;"><button type="button" class="pcx-link-btn" onclick="pactosCxpEditDocumento(\'' + esc(provId) + '\',\'' + esc(f.id) + '\')">✎</button>' +
@@ -151,6 +161,8 @@ function pactosCxpRenderProvDetailFacs(provId) {
     } else {
       parts.push(st.facsAll.length + ' docs');
     }
+    var sumMonto = matched.reduce(function(s, f) { return s + (Number(f.importe) || 0); }, 0);
+    parts.push('Monto filtrado: ' + (typeof fmt === 'function' ? fmt(sumMonto) : sumMonto));
     parts.push('Saldo filtrado: ' + (typeof fmt === 'function' ? fmt(sumSaldo) : sumSaldo));
     if (trunc) parts.push('vista limitada a ' + lim);
     foot.textContent = parts.join(' · ');
@@ -394,7 +406,13 @@ function pactosCxpProvMap() {
 
 function pactosCxpParseDate(s) {
   if (!s) return null;
-  var m = String(s).trim().match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  var raw = String(s).trim();
+  var iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (iso) {
+    var dIso = new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+    return isNaN(dIso.getTime()) ? null : dIso;
+  }
+  var m = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
   if (!m) return null;
   var d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
   return isNaN(d.getTime()) ? null : d;
@@ -2002,7 +2020,7 @@ function pactosCxpRenderFacturas() {
     var tipo = f.tipo_documento || 'factura';
     var pid = f.proveedor_id || '';
     var rutShow = (p && pactosCxpFmtRut(p.rut)) || pactosCxpFmtRut(f.rut_emisor) || f.rut_emisor || '—';
-    return '<tr class="pcx-row-click" onclick="pactosCxpOpenProvDetail(\'' + esc(pid) + '\')"><td>' + esc(nom) + '</td><td>' + esc(tipo) + '</td><td>' + esc(f.folio) + '</td><td>' + esc(rutShow) + '</td><td>' + esc(f.emision) + '</td><td>' + esc(f.vencimiento) + '</td><td>' + esc(pactosCxpFacEstadoLabel(f)) + '</td><td style="text-align:right;">' + fmt(f.importe || 0) + '</td><td style="text-align:right;font-weight:700;">' + fmt(f.saldo || 0) + '</td><td>' + esc(f.clasificacion || '') + '</td></tr>';
+    return '<tr class="pcx-row-click ' + pactosCxpFacRowClass(f) + '" onclick="pactosCxpOpenProvDetail(\'' + esc(pid) + '\')"><td>' + esc(nom) + '</td><td>' + esc(tipo) + '</td><td>' + esc(f.folio) + '</td><td>' + esc(rutShow) + '</td><td>' + esc(f.emision) + '</td><td>' + esc(f.vencimiento) + '</td><td>' + esc(pactosCxpFacEstadoLabel(f)) + '</td><td style="text-align:right;">' + fmt(f.importe || 0) + '</td><td style="text-align:right;font-weight:700;">' + fmt(f.saldo || 0) + '</td><td>' + esc(f.clasificacion || '') + '</td></tr>';
   }).join('') || '<tr><td colspan="10" style="color:var(--text-faint);">Sin facturas Lisa. Usa «Importar semilla».</td></tr>';
   set('pcx-fac-foot', (trunc ? 'Mostrando ' + lim + ' de ' + totalMatch + ' · ' : totalMatch + ' folios · ') + 'Saldo filtrado: ' + fmt(sumSaldo) + ' · Total Lisa: ' + all.length);
 }

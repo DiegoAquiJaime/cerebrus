@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.19.1",
-  "notes": "Usuario Paty: solo Facturas / Pactos, guardado aislado en pMisc y aviso de conflicto antes de guardar."
+  "version": "2026.12.19.2",
+  "notes": "Ficha proveedor: filtros de facturas por estado, folio, fechas y monto, con colores pagada vs pendiente."
 }

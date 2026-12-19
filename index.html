@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.19.1">
+<meta name="cerebrus-version" content="2026.12.19.2">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.19.1';
+  var bootVer = '2026.12.19.2';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -2969,9 +2969,25 @@ body.dark-mode .sac-period-bar-title{color:#ffedd5;}
 #pcxEditModal .pcx-action-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
 #pactos .pcx-ficha-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
 #pactos .pcx-ficha-meta{display:grid;gap:6px;font-size:12px;margin-bottom:12px;}
-#pactos .pcx-det-fac-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px;}
+#pactos .pcx-det-fac-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:0 0 8px;}
+#pactos .pcx-det-fac-filters label{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:700;color:#64748b;}
 #pactos .pcx-det-fac-filters select,#pactos .pcx-det-fac-filters input,#pactos .pcx-det-fac-filters button{font-size:12px;font-family:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--border);min-height:44px;background:#fff;}
 #pactos .pcx-det-fac-filters .pcx-tap.mute{background:#f1f5f9;color:#475569;}
+#pactos .pcx-det-fac-legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;font-size:11px;font-weight:700;}
+#pactos .pcx-det-fac-legend span{padding:4px 10px;border-radius:999px;border:1px solid transparent;}
+#pactos .pcx-fac-row-pagada{background:#ecfdf5;}
+#pactos .pcx-fac-row-pendiente{background:#fff7ed;}
+#pactos .pcx-fac-row-parcial{background:#eff6ff;}
+#pactos .pcx-fac-row-vencida{background:#fef2f2;}
+#pactos .pcx-fac-row-cart{outline:2px solid rgba(15,118,110,.35);outline-offset:-2px;}
+#pactos .pcx-det-fac-legend .pagada{background:#ecfdf5;border-color:#a7f3d0;color:#047857;}
+#pactos .pcx-det-fac-legend .pendiente{background:#fff7ed;border-color:#fed7aa;color:#c2410c;}
+#pactos .pcx-det-fac-legend .parcial{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8;}
+#pactos .pcx-det-fac-legend .vencida{background:#fef2f2;border-color:#fecaca;color:#b91c1c;}
+body.dark-mode #pactos .pcx-fac-row-pagada{background:rgba(16,185,129,.16);}
+body.dark-mode #pactos .pcx-fac-row-pendiente{background:rgba(249,115,22,.16);}
+body.dark-mode #pactos .pcx-fac-row-parcial{background:rgba(59,130,246,.16);}
+body.dark-mode #pactos .pcx-fac-row-vencida{background:rgba(239,68,68,.16);}
 #pactos .pcx-legacy{margin-top:16px;font-size:12px;}
 #pactos .pcx-legacy summary{cursor:pointer;font-weight:700;color:#0f766e;}
 /* Dashboard Pagar / Carrito */
@@ -5432,25 +5448,45 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           <div class="pcx-sec">
             <div class="pcx-sec-title">Documentos (corriente vs pactada)</div>
             <div class="pcx-det-fac-filters" id="pcx-det-fac-filters">
-              <select id="pcx-det-fac-estado" onchange="pactosCxpApplyDetFacFilt()" title="Estado">
-                <option value="todas">Todas</option>
-                <option value="no_pagadas">Con saldo</option>
-                <option value="vencidas">Vencidas</option>
-                <option value="pagadas">Pagadas</option>
-                <option value="parciales">Parciales</option>
-                <option value="corriente">Corrientes</option>
-                <option value="pactada">Pactadas</option>
-              </select>
-              <input type="search" id="pcx-det-fac-q" placeholder="Folio…" oninput="pactosCxpApplyDetFacFilt()" style="min-width:100px;max-width:140px;">
-              <select id="pcx-det-fac-fecha-campo" onchange="pactosCxpApplyDetFacFilt()" title="Campo de fecha">
-                <option value="emision">Emisión</option>
-                <option value="vencimiento">Vencimiento</option>
-              </select>
-              <input type="text" id="pcx-det-fac-desde" placeholder="Desde DD/MM/AAAA" inputmode="numeric" oninput="pactosCxpApplyDetFacFilt()" style="min-width:118px;max-width:140px;" title="Fecha desde">
-              <input type="text" id="pcx-det-fac-hasta" placeholder="Hasta DD/MM/AAAA" inputmode="numeric" oninput="pactosCxpApplyDetFacFilt()" style="min-width:118px;max-width:140px;" title="Fecha hasta">
-              <input type="text" id="pcx-det-fac-monto-min" placeholder="Saldo mín." inputmode="numeric" oninput="pactosCxpApplyDetFacFilt()" style="min-width:90px;max-width:110px;" title="Saldo mínimo">
-              <input type="text" id="pcx-det-fac-monto-max" placeholder="Saldo máx." inputmode="numeric" oninput="pactosCxpApplyDetFacFilt()" style="min-width:90px;max-width:110px;" title="Saldo máximo">
+              <label>Estado
+                <select id="pcx-det-fac-estado" onchange="pactosCxpApplyDetFacFilt()" title="Pagadas o pendientes">
+                  <option value="todas">Todas</option>
+                  <option value="no_pagadas">Pendientes</option>
+                  <option value="pagadas">Pagadas</option>
+                  <option value="vencidas">Vencidas</option>
+                  <option value="parciales">Parciales</option>
+                  <option value="corriente">Corrientes</option>
+                  <option value="pactada">Pactadas</option>
+                </select>
+              </label>
+              <label>Folio
+                <input type="search" id="pcx-det-fac-q" placeholder="Folio…" oninput="pactosCxpApplyDetFacFilt()" style="min-width:100px;max-width:140px;">
+              </label>
+              <label>Fecha
+                <select id="pcx-det-fac-fecha-campo" onchange="pactosCxpApplyDetFacFilt()" title="Emisión o vencimiento">
+                  <option value="emision">Emisión</option>
+                  <option value="vencimiento">Vencimiento</option>
+                </select>
+              </label>
+              <label>Desde
+                <input type="date" id="pcx-det-fac-desde" onchange="pactosCxpApplyDetFacFilt()" title="Fecha desde">
+              </label>
+              <label>Hasta
+                <input type="date" id="pcx-det-fac-hasta" onchange="pactosCxpApplyDetFacFilt()" title="Fecha hasta">
+              </label>
+              <label>Monto mín.
+                <input type="text" id="pcx-det-fac-monto-min" placeholder="Importe" inputmode="numeric" oninput="pactosCxpApplyDetFacFilt()" style="min-width:90px;max-width:110px;" title="Monto mínimo (importe)">
+              </label>
+              <label>Monto máx.
+                <input type="text" id="pcx-det-fac-monto-max" placeholder="Importe" inputmode="numeric" oninput="pactosCxpApplyDetFacFilt()" style="min-width:90px;max-width:110px;" title="Monto máximo (importe)">
+              </label>
               <button type="button" class="pcx-tap mute" onclick="pactosCxpClearDetFacFilt()">Limpiar</button>
+            </div>
+            <div class="pcx-det-fac-legend" aria-hidden="true">
+              <span class="pagada">Pagada</span>
+              <span class="pendiente">Pendiente</span>
+              <span class="parcial">Parcial</span>
+              <span class="vencida">Vencida</span>
             </div>
             <p class="pcx-note" id="pcx-det-fac-foot"></p>
             <table class="pcx-table"><thead><tr><th>Tipo</th><th>Folio</th><th>Emisión</th><th>Venc.</th><th>Estado</th><th>Importe</th><th>Saldo</th><th>Clasif.</th><th></th></tr></thead><tbody id="pcx-det-facs"></tbody></table>
@@ -7981,7 +8017,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.19.1';
+const APP_VERSION = '2026.12.19.2';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -28171,8 +28207,8 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.19.1"></script>
-<script src="js/pactos-cxp.js?v=2026.12.19.1"></script>
+<script src="js/sac.js?v=2026.12.19.2"></script>
+<script src="js/pactos-cxp.js?v=2026.12.19.2"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
