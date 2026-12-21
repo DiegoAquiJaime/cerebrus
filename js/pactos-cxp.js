@@ -516,6 +516,7 @@ function pactosCxpTouch(note) {
   }
   if (typeof markUnsaved === 'function') markUnsaved();
   if (note && typeof notify === 'function') notify(note);
+  try { pactosCxpSyncSacItem({ silent: true }); } catch (eSac) {}
   pactosCxpQueueCloudSave();
 }
 
@@ -2498,9 +2499,106 @@ function pactosCxpRenderWeekAbonos() {
     '<div><span>Pagado</span><strong>' + paidN + '/' + items.length + '</strong></div>' +
     '<div><span>Falta abonar</span><strong>' + money(pend) + '</strong></div>' +
     '</div></div>' +
-    '<p class="pcx-note">Abono registra el pago del pacto. No hace falta mandar esta lista al carrito.</p>' +
+    '<p class="pcx-note">Abono registra el pago del pacto. La lista no entra sola al SAC: el ítem <b>Pactos proveedores</b> sigue lo pendiente y baja al pagar.</p>' +
     '<div class="pcx-week-abono-list">' + rows + '</div>';
   boxes.forEach(function(box) { box.innerHTML = html; });
+}
+
+var PCX_SAC_NOMBRE = 'Pactos proveedores';
+var PCX_SAC_WEEK = '21/12/2026';
+
+function pactosCxpSacWeekStart() {
+  if (typeof sacPeriodBoundsYMD === 'function') {
+    var b = sacPeriodBoundsYMD();
+    if (b && b.start) return pactosCxpFromIsoDate(b.start);
+  }
+  return pactosCxpMondayOf(pactosCxpTodayCL());
+}
+
+function pactosCxpWeekPendienteSac(weekStart) {
+  weekStart = weekStart || pactosCxpSacWeekStart();
+  return Math.round(pactosCxpWeekAbonoItems(weekStart).reduce(function(s, it) {
+    return s + (Number(it.pendiente) || 0);
+  }, 0));
+}
+
+function pactosCxpIsSacItem(c) {
+  return !!(c && (c._pcxSac || (String(c.nombre || '') === PCX_SAC_NOMBRE && c._pcxSac !== false && /abonos de pactos|pactos proveedores/i.test(String(c.nota || '')))));
+}
+
+function pactosCxpEnsureSacFlag(weekStart) {
+  pactosCxpEnsureState();
+  var d = pactosCxpD();
+  if (!d.sacPactosEnviado || typeof d.sacPactosEnviado !== 'object') d.sacPactosEnviado = {};
+  if (weekStart === PCX_SAC_WEEK) d.sacPactosEnviado[weekStart] = true;
+  return !!d.sacPactosEnviado[weekStart];
+}
+
+function pactosCxpSyncSacItem(opts) {
+  opts = opts || {};
+  if (typeof sacGetCargas !== 'function' || typeof sacDataKey !== 'function') return false;
+  var weekStart = pactosCxpSacWeekStart();
+  if (!weekStart) return false;
+  var catalog = pactosCxpWeekAbonoCatalog(weekStart);
+  if (!catalog) return false;
+  if (!pactosCxpEnsureSacFlag(weekStart) && weekStart !== PCX_SAC_WEEK) return false;
+  var pend = pactosCxpWeekPendienteSac(weekStart);
+  var keys = (typeof sacRelatedDataKeys === 'function') ? sacRelatedDataKeys() : [sacDataKey()];
+  var changed = false;
+  keys.forEach(function(key) {
+    if (!state.sacCargas) state.sacCargas = {};
+    if (!state.sacCargas[key]) state.sacCargas[key] = [];
+    var cargas = state.sacCargas[key];
+    var c = cargas.find(function(x) { return x && (x._pcxSac || x.nombre === PCX_SAC_NOMBRE); });
+    if (!c) {
+      if (weekStart !== PCX_SAC_WEEK) return;
+      c = {
+        id: 'sc_pcx_' + String(weekStart).replace(/\//g, ''),
+        nombre: PCX_SAC_NOMBRE,
+        cat: 'Proveedor',
+        monto: pend,
+        montoReal: null,
+        estado: pend > 0 ? 'nopagado' : 'pagado',
+        resp: (typeof currentUser !== 'undefined' && currentUser) ? currentUser : '',
+        nota: 'Total pendiente de los abonos de pactos de esta semana. La lista no suma sola.',
+        _pcxSac: true,
+        pagadoParcial: 0
+      };
+      cargas.push(c);
+      changed = true;
+    } else {
+      var nextEstado = pend > 0 ? 'nopagado' : 'pagado';
+      if (c.nombre !== PCX_SAC_NOMBRE || c.monto !== pend || c.estado !== nextEstado || !c._pcxSac) {
+        c.nombre = PCX_SAC_NOMBRE;
+        c.cat = c.cat || 'Proveedor';
+        c.monto = pend;
+        c.estado = nextEstado;
+        c.pagadoParcial = 0;
+        c._pcxSac = true;
+        c.nota = 'Total pendiente de los abonos de pactos de esta semana. La lista no suma sola.';
+        if (typeof sacTouchCarga === 'function') sacTouchCarga(c);
+        changed = true;
+      }
+    }
+  });
+  if (changed && !opts.silent && typeof markUnsaved === 'function') markUnsaved();
+  if (changed && typeof sacRenderCargas === 'function' && typeof sacCalcAll === 'function' && !opts.silent) {
+    try { sacRenderCargas(); sacCalcAll(); } catch (eRen) {}
+  }
+  return changed;
+}
+
+function pactosCxpGuardSacAction(c, accion) {
+  if (!pactosCxpIsSacItem(c) && !(c && c._pcxSac)) return false;
+  if (typeof notify === 'function') {
+    notify('⚠ El ítem «Pactos proveedores» sigue el total pendiente de la lista. ' + (accion || 'Edítalo') + ' con Abono en Pactos.');
+  }
+  return true;
+}
+
+function pactosCxpOnSacRender() {
+  try { pactosCxpEnsureSemana2127(); } catch (eSem) {}
+  try { pactosCxpSyncSacItem({ silent: true }); } catch (eSync) {}
 }
 
 function pactosCxpProposeWeekFromActivePactos() {

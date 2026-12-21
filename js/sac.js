@@ -1078,6 +1078,9 @@ function sacRender() {
   if (typeof mpOnSacRender === 'function') {
     try { mpOnSacRender(); } catch (eMpRen) {}
   }
+  if (typeof pactosCxpOnSacRender === 'function') {
+    try { pactosCxpOnSacRender(); } catch (ePcxRen) {}
+  }
   sacCalcAll();
   sacUpdateToolbarDesc();
   sacRenderPeriodDataBanner();
@@ -2038,6 +2041,7 @@ function sacDelCarga(id) {
   const c = cargas.find(x => x.id === id);
   if (!c) return;
   if (typeof mpGuardSacAction === 'function' && mpGuardSacAction(c, 'Quítalo')) return;
+  if (typeof pactosCxpGuardSacAction === 'function' && pactosCxpGuardSacAction(c, 'Quítalo')) return;
   const motivo = prompt(
     '¿Por qué se elimina "' + (c.nombre || 'esta carga') + '" (' + fmt(c.monto) + ')?\n\n'
     + 'El motivo queda registrado con tu usuario, la fecha y la hora.'
@@ -2101,6 +2105,7 @@ function sacRenderBorrados() {
 function sacTogglePausa(id) {
   const _mpC = sacGetCargas().find(x => x.id === id);
   if (_mpC && typeof mpGuardSacAction === 'function' && mpGuardSacAction(_mpC, 'Pausa o reactiva el proveedor')) return;
+  if (_mpC && typeof pactosCxpGuardSacAction === 'function' && pactosCxpGuardSacAction(_mpC, 'Pausa o reactiva el pacto')) return;
   const c = sacGetCargas().find(x => x.id === id);
   if (!c || c._esPago) return;
   const abonado = sacCargaAbonadoNum(c);
@@ -2246,6 +2251,7 @@ async function sacPagarTodoSaldo(id) {
   const c = sacGetCargas().find(x => x.id === id);
   if (!c || c._esPago) return;
   if (typeof mpGuardSacAction === 'function' && mpGuardSacAction(c, 'Registra el pago')) return;
+  if (typeof pactosCxpGuardSacAction === 'function' && pactosCxpGuardSacAction(c, 'Registra el pago')) return;
   if (c.estado === 'pausa') { notify('⚠ Quita PAUSA antes de pagar.'); return; }
   if (c.estado === 'pagado') { notify('⚠ Ya está pagada.'); return; }
   const pendiente = Math.max(0, sacCargaPendienteAcum(c));
@@ -2280,6 +2286,7 @@ async function sacPagarParcial(id) {
   const cargas = sacGetCargas();
   const c = cargas.find(x=>x.id===id); if(!c) return;
   if (typeof mpGuardSacAction === 'function' && mpGuardSacAction(c, 'Registra el pago')) return;
+  if (typeof pactosCxpGuardSacAction === 'function' && pactosCxpGuardSacAction(c, 'Registra el pago')) return;
   if (c.estado === 'pausa') { notify('⚠ Quita PAUSA antes de registrar pagos parciales.'); return; }
 
   const pendiente = c.monto - (c.pagadoParcial||0);
@@ -2378,6 +2385,7 @@ function sacAjustarSaldo(id) {
   const c = sacGetCargas().find(x=>x.id===id); if(!c) return;
   if (c._esPago) return;
   if (typeof mpGuardSacAction === 'function' && mpGuardSacAction(c, 'Ajusta el saldo')) return;
+  if (typeof pactosCxpGuardSacAction === 'function' && pactosCxpGuardSacAction(c, 'Ajusta el saldo')) return;
   if (c.estado === 'pausa') { notify('⚠ Quita PAUSA antes de ajustar saldo.'); return; }
   if (c.estado === 'pagado') { notify('⚠ Esta carga ya está pagada.'); return; }
 
@@ -2414,6 +2422,7 @@ function sacQuickEditMonto(id) {
   const c = sacGetCargas().find(x => x.id === id);
   if (!c || c._esPago) return;
   if (typeof mpGuardSacAction === 'function' && mpGuardSacAction(c, 'Cambia el monto')) return;
+  if (typeof pactosCxpGuardSacAction === 'function' && pactosCxpGuardSacAction(c, 'Cambia el monto')) return;
   const raw = prompt('Monto de la carga (CLP). Actual: ' + (typeof fmt === 'function' ? fmt(c.monto || 0) : (c.monto || 0)), String(c.monto || 0));
   if (raw === null) return;
   const next = Math.round(parseNumCL(String(raw), false) || 0);
@@ -2435,6 +2444,7 @@ function sacQuickEditMonto(id) {
 function sacEditCarga(id) {
   const c = sacGetCargas().find(x=>x.id===id); if(!c) return;
   if (typeof mpGuardSacAction === 'function' && mpGuardSacAction(c, 'Modifícalo')) return;
+  if (typeof pactosCxpGuardSacAction === 'function' && pactosCxpGuardSacAction(c, 'Modifícalo')) return;
   const CAT_LIST = ['Crédito','TC','Retiro','Proveedor','Impuesto','Servicio','Bono','Arriendo','Compra','RRHH','Otro'];
   const row = document.getElementById('sac-cr-'+id); if(!row) return;
 
@@ -2455,6 +2465,7 @@ function sacEditCarga(id) {
 function sacSaveEdit(id) {
   const c = sacGetCargas().find(x=>x.id===id); if(!c) return;
   if (typeof mpGuardSacAction === 'function' && mpGuardSacAction(c, 'Modifícalo')) return;
+  if (typeof pactosCxpGuardSacAction === 'function' && pactosCxpGuardSacAction(c, 'Modifícalo')) return;
   pushUndo();
   c.nombre = document.getElementById('se-nombre-'+id)?.value || c.nombre;
   c.cat    = document.getElementById('se-cat-'+id)?.value    || c.cat;
