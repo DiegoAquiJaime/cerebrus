@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.19.8">
+<meta name="cerebrus-version" content="2026.12.21.1">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.19.8';
+  var bootVer = '2026.12.21.1';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -1960,6 +1960,24 @@ body.dark-mode .sac-res-mov{border-color:rgba(255,255,255,.08);}
 .sac-ventas-card{border-left:3px solid #5e5ce6;}
 .sac-cargas-card{border-left:3px solid var(--accent);overflow:visible;display:flex;flex-direction:column;}
 .sac-ingresos-card{border-left:3px solid #10b981;}
+.mp-card{background:var(--white);border-radius:18px;border:1px solid var(--sac-line);border-left:3px solid #0f766e;box-shadow:0 6px 20px rgba(15,23,42,.05);margin:14px 0 0;overflow:hidden;}
+.mp-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 16px;background:linear-gradient(180deg,#f0fdfa,#ecfeff);border-bottom:1px solid var(--sac-line);}
+.mp-kpis{display:flex;gap:16px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--sac-line);font-size:12px;}
+.mp-kpis b{display:block;font-size:16px;}
+.mp-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(90px,.6fr) 90px minmax(220px,1.2fr);gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--sac-line);font-size:12px;}
+.mp-row.edit{grid-template-columns:1.4fr .8fr .8fr .7fr auto auto;}
+.mp-row.pausa{background:rgba(99,102,241,.05);}
+.mp-row.pagado{opacity:.7;}
+.mp-row.pagado .mp-name{text-decoration:line-through;}
+.mp-name{font-weight:800;}
+.mp-sub{font-size:10px;color:#64748b;margin-top:2px;}
+.mp-amt{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;}
+.mp-est{font-size:10px;font-weight:700;color:#64748b;}
+.mp-actions{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;}
+.mp-actions .fac-btn{font-size:10px;padding:5px 8px;}
+.mp-empty{padding:18px;text-align:center;color:#94a3b8;font-size:12px;font-style:italic;}
+.mp-note{padding:8px 16px 12px;font-size:11px;color:#334155;line-height:1.4;}
+@media(max-width:800px){.mp-row,.mp-row.edit{grid-template-columns:1fr;}.mp-amt,.mp-est{text-align:left;}}
 .sac-ventas-head,.sac-cargas-head:not(.sac-ingresos-head){
   background:linear-gradient(180deg,#fafafa,#f3f4f6);color:var(--sac-ink);
   border-bottom:1px solid var(--sac-line);padding:12px 16px;font-size:13px;font-weight:750;letter-spacing:-.01em;
@@ -4088,6 +4106,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
   </div>
   <div class="nav-sep nav-sep-ops">Operación diaria</div>
   <div class="nav-item active" id="nav-sac" onclick="showTab('sac')" role="button" tabindex="0" title="Semana Actual"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><span class="nav-label">Semana Actual</span></div>
+  <div class="nav-item" id="nav-materia" onclick="mpOpenSection()" role="button" tabindex="0" title="Proyección materia prima"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg></span><span class="nav-label">Materia prima</span></div>
   <div class="nav-item" id="nav-informe" onclick="showTab('informe')" role="button" tabindex="0" title="Informe Diario"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></span><span class="nav-label">Informe Diario</span></div>
   <div class="nav-item" id="nav-propinas" onclick="showTab('propinas')" role="button" tabindex="0" title="Propinas"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span><span class="nav-label">Propinas</span></div>
   <div class="nav-item" id="nav-pactos" onclick="showTab('pactos')" role="button" tabindex="0" title="Pactos y cuentas por pagar"><span class="ni" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span><span class="nav-label">Facturas / Pactos</span></div>
@@ -4687,6 +4706,27 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
         </details>
         </div><!-- .sac-desk-split -->
       </div>
+
+      <details class="mp-card" id="mp-fold" open>
+        <summary class="mp-head">
+          <div>
+            <div style="font-size:13px;font-weight:800;">🥬 Proyección materia prima</div>
+            <div class="mp-note" style="padding:4px 0 0;">Simula lo que se estima pagar. Esta lista no entra sola al cálculo semanal.</div>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;" onclick="event.preventDefault(); event.stopPropagation();">
+            <button type="button" class="sac-head-btn accent" onclick="event.preventDefault(); event.stopPropagation(); mpAgregar()">+ Agregar</button>
+            <button type="button" class="sac-head-btn success" id="mp-send-sac" onclick="event.preventDefault(); event.stopPropagation(); mpEnviarSac()">→ Enviar al SAC</button>
+          </div>
+        </summary>
+        <div class="mp-kpis">
+          <div>Pendiente <b id="mp-total">$0</b></div>
+          <div>Pagado en lista <b id="mp-pagado">$0</b></div>
+          <div>Ítems <b id="mp-count">0</b></div>
+          <div id="mp-sac-status" style="align-self:center;color:#0f766e;font-weight:700;"></div>
+        </div>
+        <div id="mp-list"></div>
+        <p class="mp-note">Pausa, quitar, modificar o pagar un proveedor cambia el total pendiente. Si ya enviaste la lista, el ítem <b>Materia prima</b> del SAC sigue ese total. Pausados, pagados y filas sin monto no suman.</p>
+      </details>
 
       <div class="sac-bottom-folds">
         <details class="sac-ingresos-card sac-ingresos-discreto sac-ingresos-fold">
@@ -5460,7 +5500,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           <button type="button" onclick="pactosCxpPdfOpen('resultado_semana')">📑 PDF resultado</button>
           <button type="button" onclick="pactosCxpPdfOpen('plan_mensual')">📑 PDF mes</button>
         </div>
-        <div class="pcx-rule-box"><b>Abonos de la semana:</b> la lista muestra los pactos a abonar. Usa <b>Abono</b> en cada uno. No hace falta mandarlos al carrito. Semana 14–20/12/2026: Veit, Khater Sharif, Mar Azul, Marpesca, Ebisu, La Vinoteca, Logística Costera, Valea Internacional, Seven SpA (Pan) y Hielo Escalona · total $3.145.430.</div>
+        <div class="pcx-rule-box"><b>Abonos de la semana:</b> la lista muestra los pactos a abonar. Usa <b>Abono</b> en cada uno. No hace falta mandarlos al carrito. Semana 21–27/12/2026: Veit, Khater Sharif, Mar Azul, Marpesca, Ebisu, La Vinoteca, Logística Costera, Valea Internacional, Seven SpA (Pan) y Hielo Escalona · cuotas previstas 27/12/2026 · total $3.145.430. No están marcadas pagadas.</div>
         <div id="pcx-week-abonos-semana" data-pcx-week-abonos class="pcx-week-abonos"></div>
         <p class="pcx-note">Simulación = intención de carga. Editar / Otra sem. / Deshacer conf. / Ajustar pagado = control manual. Al confirmar Pagado/Parcial se crea Pago + Aplicación y se rebajan saldos (≠ voucher bancario). Facturas pactadas no se mezclan con corrientes.</p>
         <div id="pcx-plan-lines" class="pcx-plan-lines"></div>
@@ -8100,7 +8140,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.19.8';
+const APP_VERSION = '2026.12.21.1';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -16938,6 +16978,9 @@ function _postLoadSetup() {
   cerebrusStripFacFromState_(state);
   try { document.body.classList.add('cerebrus-sin-inventario'); } catch (e) {}
   if (typeof pactosCxpPostLoad === 'function') pactosCxpPostLoad();
+  if (typeof mpEnsureState === 'function') {
+    try { mpEnsureState(); } catch (eMpLoad) {}
+  }
   if (!state.creditos)    state.creditos    = makeDefaultCreditos();
   if (!_pldBodega && !_pldPaty) applyOfficialCreditosCloudSyncIfNeeded();
   // pFac retirado: no recrear state.facturas
@@ -17081,6 +17124,9 @@ function _postLoadSetup() {
     }, 1200);
   }
   _cloudInitialLoadDone = true;
+  if (!_pldBodega && !_pldPaty && typeof sacRender === 'function') {
+    try { sacRender(); } catch (eMpAfterCloud) {}
+  }
 }
 
 // ============================================================
@@ -28290,8 +28336,9 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.19.8"></script>
-<script src="js/pactos-cxp.js?v=2026.12.19.8"></script>
+<script src="js/sac.js?v=2026.12.21.1"></script>
+<script src="js/materia-prima.js?v=2026.12.21.1"></script>
+<script src="js/pactos-cxp.js?v=2026.12.21.1"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
@@ -28662,7 +28709,7 @@ function splitStateForCloudParts(st, opts) {
   const PART_DEF = [
     { id: 'pInv', keys: ['inventario', 'preciosProveedor', 'semanaActiva', 'semanasHistorial', 'catInventario', 'unidadesInventario', 'movimientos', 'movimientosAudit', 'movimientosArchivo', 'invFamilias', 'invBodegaN3Applied', 'inventorySnapshotId', 'inventorySnapshotDate', 'inventorySnapshotSource'] },
     { id: 'pSem', keys: ['sacCargas', 'sacBorrados', 'sacIngresos', 'sacCierresHistorial', 'sacPeriodoTrabajo', 'sacSemanaTrabajo', 'sacFinanciamientoRegistro', 'sacEfectivo', 'sacCajaChica', 'sacCajaChicaNota', 'sacReservaSaldo', 'sacReservaMovs', 'sacMerc', 'pagosSemanales', 'vsData', 'vsExtraData', 'facSemana', 'facSemHoySel', 'facSemHoyMeta', 'facSemHistorialPagos', 'mercaderiaSemanasSimple'] },
-    { id: 'pMisc', keys: ['propinas', 'informesDiarios', 'sebasFinanzas', 'creditos', 'pactosCxp', 'planMensual'] }
+    { id: 'pMisc', keys: ['propinas', 'informesDiarios', 'sebasFinanzas', 'creditos', 'pactosCxp', 'planMensual', 'proyeccionMateriaPrima'] }
   ];
   // Seguridad: por defecto todas las particiones; includePartIds filtra (admin siempre
   // fuerza hermanos vía saveToCloud — Apps Script borra las omitidas del payload).
@@ -28806,6 +28853,7 @@ async function enforceBodegaIsolationOnSave_(stateToSave) {
       'sacEfectivo','sacCajaChica','sacCajaChicaNota','sacReservaSaldo','sacReservaMovs','sacMerc',
       'pagosSemanales','vsData','vsExtraData','facSemana','facSemHoySel','facSemHoyMeta','facSemHistorialPagos',
       'mercaderiaSemanasSimple','propinas','informesDiarios','sebasFinanzas','creditos','pactosCxp',
+      'proyeccionMateriaPrima',
       'cajaEmpresa','revisarPapel','provDocumentos','calMultOverrides'
     ];
     keepRemoteKeys.forEach(function(k) {
@@ -28861,7 +28909,7 @@ function cerebrusPartitionDefs_() {
   return [
     { id: 'pInv', keys: cerebrusInvKeys_() },
     { id: 'pSem', keys: ['sacCargas', 'sacBorrados', 'sacIngresos', 'sacCierresHistorial', 'sacPeriodoTrabajo', 'sacSemanaTrabajo', 'sacFinanciamientoRegistro', 'sacEfectivo', 'sacCajaChica', 'sacCajaChicaNota', 'sacReservaSaldo', 'sacReservaMovs', 'sacMerc', 'pagosSemanales', 'vsData', 'vsExtraData', 'facSemana', 'facSemHoySel', 'facSemHoyMeta', 'facSemHistorialPagos', 'mercaderiaSemanasSimple'] },
-    { id: 'pMisc', keys: ['propinas', 'informesDiarios', 'sebasFinanzas', 'creditos', 'pactosCxp', 'planMensual'] }
+    { id: 'pMisc', keys: ['propinas', 'informesDiarios', 'sebasFinanzas', 'creditos', 'pactosCxp', 'planMensual', 'proyeccionMateriaPrima'] }
   ];
 }
 
