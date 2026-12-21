@@ -569,6 +569,7 @@ function pactosCxpPostLoad() {
   pactosCxpEnsureState();
   if (!_pcxWeekStart) _pcxWeekStart = pactosCxpMondayOf(new Date());
   if (pactosCxpNeedsSeed()) pactosCxpTrySeedFromFile(false);
+  try { pactosCxpEnsureSemana2127(); } catch (eSem2127) {}
   try { pactosCxpBindDetFacFilt(); } catch (eBind) {}
 }
 
@@ -2167,6 +2168,23 @@ var PACTOS_CXP_SEMANA_ABONOS_FIJAS = {
       { pacto_id: 'PAC-SEV-V1', proveedor_id: 'PRV-SEV', monto: 200000, nombre: 'Seven SpA (Pan)' },
       { pacto_id: 'PAC-HIE-V1', proveedor_id: 'PRV-HIE', monto: 150000, nombre: 'Hielo Escalona' }
     ]
+  },
+  '21/12/2026': {
+    total: 3145430,
+    fecha_prevista: '27/12/2026',
+    nota: 'Abonos pactos 21–27/12/2026 · cuotas previstas 27/12/2026',
+    items: [
+      { pacto_id: 'PAC-VEI-CAL', proveedor_id: 'PRV-VEI', monto: 580000, nombre: 'Veit' },
+      { pacto_id: 'PAC-KHA-V1', proveedor_id: 'PRV-KHA', monto: 500000, nombre: 'Khater Sharif' },
+      { pacto_id: 'PAC-MAZ-DIC', proveedor_id: 'PRV-MAZ', monto: 400000, nombre: 'Mar Azul' },
+      { pacto_id: 'PAC-MPS-V1', proveedor_id: 'PRV-MPS', monto: 400000, nombre: 'Marpesca' },
+      { pacto_id: 'PAC-EBI-V2', proveedor_id: 'PRV-EBI', monto: 300000, nombre: 'Ebisu' },
+      { pacto_id: 'PAC-VIN-V2', proveedor_id: 'PRV-VIN', monto: 215430, nombre: 'La Vinoteca' },
+      { pacto_id: 'PAC-COS-V1', proveedor_id: 'PRV-COS', monto: 200000, nombre: 'Logística Costera' },
+      { pacto_id: 'PAC-VAL-V1', proveedor_id: 'PRV-VAL', monto: 200000, nombre: 'Valea Internacional' },
+      { pacto_id: 'PAC-SEV-V1', proveedor_id: 'PRV-SEV', monto: 200000, nombre: 'Seven SpA (Pan)' },
+      { pacto_id: 'PAC-HIE-V1', proveedor_id: 'PRV-HIE', monto: 150000, nombre: 'Hielo Escalona' }
+    ]
   }
 };
 
@@ -2340,6 +2358,8 @@ function pactosCxpWeekAbonoItems(weekStart) {
 }
 
 function pactosCxpFechaCuotaSemana(weekStart) {
+  var catalog = pactosCxpWeekAbonoCatalog(weekStart);
+  if (catalog && catalog.fecha_prevista) return catalog.fecha_prevista;
   var today = pactosCxpTodayCL();
   var start = pactosCxpParseDate(weekStart);
   var end = pactosCxpParseDate(pactosCxpSundayOfMonday(weekStart));
@@ -2354,7 +2374,20 @@ function pactosCxpFechaCuotaSemana(weekStart) {
 function pactosCxpEnsureCuotaSemana(pac, monto, weekStart) {
   if (!pac || !(Number(monto) > 0)) return null;
   var existing = pactosCxpPickCuotaSemana(pac, weekStart);
-  if (existing && pactosCxpCuotaSaldo(existing) > 0) return existing;
+  var fechaCat = pactosCxpFechaCuotaSemana(weekStart);
+  if (existing && pactosCxpCuotaSaldo(existing) > 0) {
+    if (fechaCat && existing.fecha_prevista !== fechaCat) existing.fecha_prevista = fechaCat;
+    if (Math.round(Number(existing.importe) || 0) !== Math.round(monto) && pactosCxpCuotaSaldo(existing) === (Number(existing.importe) || 0)) {
+      existing.importe = Math.round(monto);
+      existing.saldo_cuota = Math.round(monto);
+    }
+    if (existing.estado === 'saldada' || existing.estado === 'pagada') {
+      /* no reabrir pagadas */
+    } else if (!existing.estado || existing.estado === 'por_definir') {
+      existing.estado = 'programada';
+    }
+    return existing;
+  }
   var d = pactosCxpD();
   var empty = (d.cuotas || []).filter(function(c) {
     if (!c || c.pacto_id !== pac.id) return false;
@@ -2368,7 +2401,9 @@ function pactosCxpEnsureCuotaSemana(pac, monto, weekStart) {
     var fill = empty[0];
     fill.importe = Math.round(monto);
     fill.saldo_cuota = Math.round(monto);
-    fill.fecha_prevista = fill.fecha_prevista || fecha;
+    var catalogFecha = pactosCxpWeekAbonoCatalog(weekStart);
+    if (catalogFecha && catalogFecha.fecha_prevista) fill.fecha_prevista = fecha;
+    else if (!fill.fecha_prevista) fill.fecha_prevista = fecha;
     fill.estado = 'programada';
     return fill;
   }
@@ -2408,6 +2443,27 @@ function pactosCxpEnsureWeekAbonoCuotas() {
     if (pac.abono_sugerido == null || pac.abono_sugerido === '') pac.abono_sugerido = it.monto;
   });
   return created;
+}
+
+/** Semana 21–27/12/2026: catálogo fijo + cuotas previstas 27/12, sin marcar pagadas. */
+function pactosCxpEnsureSemana2127() {
+  pactosCxpEnsureState();
+  var weekStart = '21/12/2026';
+  var catalog = PACTOS_CXP_SEMANA_ABONOS_FIJAS[weekStart];
+  if (!catalog) return false;
+  var d = pactosCxpD();
+  if (!d.semana_abonos || typeof d.semana_abonos !== 'object') d.semana_abonos = {};
+  var stored = d.semana_abonos[weekStart];
+  var same = stored && Array.isArray(stored.items) && stored.items.length === catalog.items.length &&
+    stored.items.every(function(it, i) {
+      return it && catalog.items[i] && it.pacto_id === catalog.items[i].pacto_id && Number(it.monto) === catalog.items[i].monto;
+    });
+  if (!same) d.semana_abonos[weekStart] = JSON.parse(JSON.stringify(catalog));
+  var prevWeek = _pcxWeekStart;
+  _pcxWeekStart = weekStart;
+  pactosCxpEnsureWeekAbonoCuotas();
+  _pcxWeekStart = prevWeek;
+  return true;
 }
 
 function pactosCxpRenderWeekAbonos() {

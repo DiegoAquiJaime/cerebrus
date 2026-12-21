@@ -1037,6 +1037,9 @@ function sacMigrateLegacySacKeys() {
 // ── RENDER ──
 function sacRender() {
   if (cerebrusUsuarioBodega()) return;
+  if (typeof mpMaybeSeedAndOpenWeek === 'function') {
+    try { mpMaybeSeedAndOpenWeek(); } catch (eMpSeed) {}
+  }
   if (typeof sacSyncRelatedPeriodKeys === 'function') sacSyncRelatedPeriodKeys();
   if (typeof sacPreferIsoWhenSlotMatchesIsoWeek === 'function') sacPreferIsoWhenSlotMatchesIsoWeek();
   if (typeof sacSyncRelatedPeriodKeys === 'function') sacSyncRelatedPeriodKeys();
@@ -1072,6 +1075,9 @@ function sacRender() {
   sacRenderCargas();
   sacRenderIngresos();
   sacRenderFinanciamientoPanel();
+  if (typeof mpOnSacRender === 'function') {
+    try { mpOnSacRender(); } catch (eMpRen) {}
+  }
   sacCalcAll();
   sacUpdateToolbarDesc();
   sacRenderPeriodDataBanner();
@@ -1997,6 +2003,9 @@ function updateDashSac(disponible, porPagar, pagado, ventas, balance) {
 }
 
 function sacCalcAll() {
+  if (typeof mpSyncSacItem === 'function') {
+    try { mpSyncSacItem({ silent: true }); } catch (eMpSync) {}
+  }
   sacCalcVentas();
   sacCalcCargasTotals();
   sacCalcBalance();
@@ -2028,6 +2037,7 @@ function sacDelCarga(id) {
   const cargas = sacGetCargas(k);
   const c = cargas.find(x => x.id === id);
   if (!c) return;
+  if (typeof mpGuardSacAction === 'function' && mpGuardSacAction(c, 'Quítalo')) return;
   const motivo = prompt(
     '¿Por qué se elimina "' + (c.nombre || 'esta carga') + '" (' + fmt(c.monto) + ')?\n\n'
     + 'El motivo queda registrado con tu usuario, la fecha y la hora.'
@@ -2089,6 +2099,8 @@ function sacRenderBorrados() {
 }
 
 function sacTogglePausa(id) {
+  const _mpC = sacGetCargas().find(x => x.id === id);
+  if (_mpC && typeof mpGuardSacAction === 'function' && mpGuardSacAction(_mpC, 'Pausa o reactiva el proveedor')) return;
   const c = sacGetCargas().find(x => x.id === id);
   if (!c || c._esPago) return;
   const abonado = sacCargaAbonadoNum(c);
@@ -2233,6 +2245,7 @@ function sacEditMonto(id) {
 async function sacPagarTodoSaldo(id) {
   const c = sacGetCargas().find(x => x.id === id);
   if (!c || c._esPago) return;
+  if (typeof mpGuardSacAction === 'function' && mpGuardSacAction(c, 'Registra el pago')) return;
   if (c.estado === 'pausa') { notify('⚠ Quita PAUSA antes de pagar.'); return; }
   if (c.estado === 'pagado') { notify('⚠ Ya está pagada.'); return; }
   const pendiente = Math.max(0, sacCargaPendienteAcum(c));
@@ -2266,6 +2279,7 @@ async function sacPagarTodoSaldo(id) {
 async function sacPagarParcial(id) {
   const cargas = sacGetCargas();
   const c = cargas.find(x=>x.id===id); if(!c) return;
+  if (typeof mpGuardSacAction === 'function' && mpGuardSacAction(c, 'Registra el pago')) return;
   if (c.estado === 'pausa') { notify('⚠ Quita PAUSA antes de registrar pagos parciales.'); return; }
 
   const pendiente = c.monto - (c.pagadoParcial||0);
@@ -2363,6 +2377,7 @@ async function sacPagarParcial(id) {
 function sacAjustarSaldo(id) {
   const c = sacGetCargas().find(x=>x.id===id); if(!c) return;
   if (c._esPago) return;
+  if (typeof mpGuardSacAction === 'function' && mpGuardSacAction(c, 'Ajusta el saldo')) return;
   if (c.estado === 'pausa') { notify('⚠ Quita PAUSA antes de ajustar saldo.'); return; }
   if (c.estado === 'pagado') { notify('⚠ Esta carga ya está pagada.'); return; }
 
@@ -2398,6 +2413,7 @@ function sacAjustarSaldo(id) {
 function sacQuickEditMonto(id) {
   const c = sacGetCargas().find(x => x.id === id);
   if (!c || c._esPago) return;
+  if (typeof mpGuardSacAction === 'function' && mpGuardSacAction(c, 'Cambia el monto')) return;
   const raw = prompt('Monto de la carga (CLP). Actual: ' + (typeof fmt === 'function' ? fmt(c.monto || 0) : (c.monto || 0)), String(c.monto || 0));
   if (raw === null) return;
   const next = Math.round(parseNumCL(String(raw), false) || 0);
@@ -2418,6 +2434,7 @@ function sacQuickEditMonto(id) {
 
 function sacEditCarga(id) {
   const c = sacGetCargas().find(x=>x.id===id); if(!c) return;
+  if (typeof mpGuardSacAction === 'function' && mpGuardSacAction(c, 'Modifícalo')) return;
   const CAT_LIST = ['Crédito','TC','Retiro','Proveedor','Impuesto','Servicio','Bono','Arriendo','Compra','RRHH','Otro'];
   const row = document.getElementById('sac-cr-'+id); if(!row) return;
 
@@ -2437,6 +2454,7 @@ function sacEditCarga(id) {
 
 function sacSaveEdit(id) {
   const c = sacGetCargas().find(x=>x.id===id); if(!c) return;
+  if (typeof mpGuardSacAction === 'function' && mpGuardSacAction(c, 'Modifícalo')) return;
   pushUndo();
   c.nombre = document.getElementById('se-nombre-'+id)?.value || c.nombre;
   c.cat    = document.getElementById('se-cat-'+id)?.value    || c.cat;
