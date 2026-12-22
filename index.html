@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.21.2">
+<meta name="cerebrus-version" content="2026.12.22.1">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.21.2';
+  var bootVer = '2026.12.22.1';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -6222,6 +6222,8 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
             <div class="inf-field"><label>Venta de ayer ($)</label><input type="text" inputmode="decimal" class="inf-monto-inp" id="inf-venta" placeholder="0" oninput="infCalcLive()" onblur="formatNumericInputValue(this)"></div>
             <div class="inf-field inf-full"><label>Caja ($)</label><input type="text" inputmode="decimal" class="inf-monto-inp" id="inf-caja" placeholder="0" oninput="infCalcLive()" onblur="formatNumericInputValue(this)"></div>
           </div>
+          <button type="button" class="fac-btn" id="inf-copiar-sac" onclick="infCopiarSaldosSac()" style="margin-top:12px;font-size:12px;width:100%;">Copiar saldos de Semana Actual</button>
+          <p style="font-size:10px;color:var(--text-faint);margin:6px 0 0;line-height:1.4;">Trae banco, caja y la venta real de ayer desde SAC. No cambia lo que ya escribiste si no lo confirmas. La caja chica queda en SAC: este informe no tiene ese campo.</p>
         </div>
 
         <!-- Balance en tiempo real -->
@@ -6256,15 +6258,15 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           <div class="inf-block-title" style="justify-content:flex-start;gap:12px;">Egresos
             <button class="fac-btn" onclick="infOpenEgresosSelector()" style="font-size:10px;padding:4px 10px;">📋 Seleccionar desde egresos</button>
           </div>
+          <div class="inf-propina-junto" id="inf-propina-block" style="border:2px solid rgba(245,158,11,.45);background:rgba(245,158,11,.06);border-radius:12px;padding:12px 14px;margin:0 0 12px;">
+            <div class="inf-block-title" style="color:#b45309;margin-bottom:8px;">💵 Propina del día (junto a egresos / cargas)</div>
+            <div class="inf-fields">
+              <div class="inf-field inf-full"><label>Monto propina ($)</label><input type="text" inputmode="decimal" class="inf-monto-inp" id="inf-propina" placeholder="0" oninput="infCalcLive()" onblur="formatNumericInputValue(this)"></div>
+            </div>
+            <p style="font-size:10px;color:#92400e;margin:8px 0 0;line-height:1.4;">Al generar el informe, esta propina queda como pagada en el módulo Propinas, con la misma fecha.</p>
+          </div>
           <div id="inf-cargas-list"></div>
           <button class="inf-add-btn" onclick="infAddItem('cargas')">+ Agregar carga</button>
-        </div>
-
-        <div class="inf-block" style="border:2px solid rgba(245,158,11,.45);background:rgba(245,158,11,.06);">
-          <div class="inf-block-title" style="color:#b45309;">💵 Propina del día (sumar a cargas)</div>
-          <div class="inf-fields">
-            <div class="inf-field inf-full"><label>Monto propina ($)</label><input type="text" inputmode="decimal" class="inf-monto-inp" id="inf-propina" placeholder="0" oninput="infCalcLive()" onblur="formatNumericInputValue(this)"></div>
-          </div>
         </div>
 
         <div class="inf-block">
@@ -8140,7 +8142,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.21.2';
+const APP_VERSION = '2026.12.22.1';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -24866,6 +24868,239 @@ function infCalcLive() {
   }
 }
 
+/** Id estable de la propina que Informe diario escribe en Propinas para una fecha. */
+function infPropinaSyncId(fecha) {
+  return 'p_inf_' + String(fecha || '');
+}
+
+function infPropinaEsDeInforme(p, fecha) {
+  if (!p) return false;
+  if (fecha && String(p.fecha || '') !== String(fecha)) return false;
+  if (p.origen === 'informe-diario') return true;
+  return String(p.id || '') === infPropinaSyncId(p.fecha);
+}
+
+/**
+ * Escribe la propina del informe en Propinas como pagada, misma fecha.
+ * Si el informe se edita, actualiza la misma fila. Si se confirma que no hay propina
+ * y ya había una fila sincronizada, la deja en $0 (pagada) para que la unión con la nube
+ * no recupere el monto anterior. No crea una fila nueva cuando no hay propina.
+ */
+function infSyncPropinaPagada(fecha, monto) {
+  if (!fecha) return { accion: 'sin-fecha' };
+  if (!state.propinas) state.propinas = [];
+  const montoN = Math.round(Number(monto) || 0);
+  const syncId = infPropinaSyncId(fecha);
+  let idx = state.propinas.findIndex(p => p && String(p.id || '') === syncId);
+  if (idx < 0) idx = state.propinas.findIndex(p => infPropinaEsDeInforme(p, fecha));
+  if (idx < 0) {
+    const sameDate = state.propinas
+      .map((p, i) => ({ p, i }))
+      .filter(x => x.p && String(x.p.fecha || '') === String(fecha));
+    if (sameDate.length === 1) idx = sameDate[0].i;
+  }
+
+  const range = (typeof sacMondaySundayRangeContaining === 'function' && typeof sacParseISODate === 'function')
+    ? sacMondaySundayRangeContaining(sacParseISODate(fecha) || new Date(fecha + 'T12:00:00'))
+    : null;
+  const semanaKey = range ? ('R|' + range.start + '|' + range.end) : '';
+  const semana = range ? range.start : '';
+
+  if (!(montoN > 0)) {
+    if (idx < 0) return { accion: 'sin-propina' };
+    const prev = state.propinas[idx];
+    state.propinas[idx] = Object.assign({}, prev, {
+      id: prev.id || syncId,
+      fecha: fecha,
+      monto: 0,
+      estado: 'pagada',
+      origen: 'informe-diario',
+      desc: prev.desc || 'Propina del día (Informe diario)',
+      semanaKey: prev.semanaKey || semanaKey,
+      semana: prev.semana || semana
+    });
+    return { accion: 'actualizada-cero', id: state.propinas[idx].id };
+  }
+
+  const registro = {
+    id: idx >= 0 ? (state.propinas[idx].id || syncId) : syncId,
+    fecha: fecha,
+    desc: 'Propina del día (Informe diario)',
+    quien: idx >= 0 ? (state.propinas[idx].quien || '') : '',
+    monto: montoN,
+    estado: 'pagada',
+    semanaKey: semanaKey || (idx >= 0 ? state.propinas[idx].semanaKey : ''),
+    semana: semana || (idx >= 0 ? state.propinas[idx].semana : ''),
+    origen: 'informe-diario'
+  };
+  if (idx >= 0) {
+    state.propinas[idx] = Object.assign({}, state.propinas[idx], registro);
+    return { accion: 'actualizada', id: registro.id };
+  }
+  state.propinas.unshift(registro);
+  return { accion: 'creada', id: registro.id };
+}
+
+function infPropinaVaciaAhora() {
+  const propRaw = String(document.getElementById('inf-propina')?.value || '').trim();
+  const propina = parseNumCL(propRaw, false) || 0;
+  return !propRaw || !(propina > 0);
+}
+
+/** Sí = no hay propina y se puede guardar. No = volver al campo. */
+function infPreguntarSinPropina() {
+  return new Promise(function(resolve) {
+    const prev = document.getElementById('inf-propina-confirm');
+    if (prev) prev.remove();
+    const overlay = document.createElement('div');
+    overlay.id = 'inf-propina-confirm';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:4000;display:flex;align-items:center;justify-content:center;padding:16px;';
+    overlay.innerHTML =
+      '<div style="background:var(--white);border-radius:14px;width:420px;max-width:96vw;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden;">' +
+        '<div style="padding:18px 18px 8px;">' +
+          '<div style="font-size:15px;font-weight:800;color:var(--primary);">¿De verdad no hay propina que cargar?</div>' +
+          '<p style="font-size:13px;color:var(--text-faint);line-height:1.45;margin:10px 0 0;">El campo de propina está vacío o en 0. El informe no se guarda hasta que respondas.</p>' +
+        '</div>' +
+        '<div style="padding:12px 18px 18px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">' +
+          '<button type="button" id="inf-propina-no" class="fac-btn" style="font-size:13px;">No, volver a la propina</button>' +
+          '<button type="button" id="inf-propina-si" class="fac-btn primary" style="font-size:13px;">Sí, no hay propina</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+    const finish = function(si) {
+      try { overlay.remove(); } catch (e) {}
+      resolve(!!si);
+    };
+    overlay.querySelector('#inf-propina-si').onclick = function() { finish(true); };
+    overlay.querySelector('#inf-propina-no').onclick = function() { finish(false); };
+  });
+}
+
+function infSacPeriodStartFromKey(key) {
+  const parts = String(key || '').split('|');
+  if (parts[0] === 'R' && parts.length >= 3) return parts[1];
+  if (parts[0] === 'S' && parts.length >= 4 && typeof getCalWeekRanges === 'function' && typeof sacYMDLocal === 'function') {
+    const y = +parts[1], m = +parts[2], w = +parts[3];
+    const ranges = getCalWeekRanges(y, m - 1);
+    const r = ranges[w - 1];
+    if (r) return sacYMDLocal(new Date(y, m - 1, r.start));
+  }
+  if (/^[1-4]$/.test(String(key)) && typeof getCalWeekRanges === 'function' && typeof sacYMDLocal === 'function') {
+    const n = new Date();
+    const ranges = getCalWeekRanges();
+    const r = ranges[parseInt(key, 10) - 1];
+    if (r) return sacYMDLocal(new Date(n.getFullYear(), n.getMonth(), r.start));
+  }
+  return '';
+}
+
+function infYmdAddDays(ymd, delta) {
+  const d = (typeof sacParseISODate === 'function') ? sacParseISODate(ymd) : null;
+  if (!d) return '';
+  d.setDate(d.getDate() + delta);
+  return (typeof sacYMDLocal === 'function') ? sacYMDLocal(d) : '';
+}
+
+/** Venta real SAC del día indicado, buscando en las claves de vsData. */
+function infSacVentaRealDeFecha(ymd) {
+  if (!ymd || !state.vsData || typeof state.vsData !== 'object') return null;
+  const target = (typeof sacParseISODate === 'function') ? sacParseISODate(ymd) : null;
+  if (!target) return null;
+  let found = null;
+  Object.keys(state.vsData).forEach(function(key) {
+    const days = state.vsData[key];
+    if (!Array.isArray(days)) return;
+    const start = infSacPeriodStartFromKey(key);
+    const d0 = start && typeof sacParseISODate === 'function' ? sacParseISODate(start) : null;
+    if (!d0) return;
+    const idx = Math.round((target - d0) / 86400000);
+    if (idx < 0 || idx >= days.length) return;
+    const real = Number(days[idx] && days[idx].real) || 0;
+    if (!(real > 0)) return;
+    if (found == null || String(key).indexOf('R|') === 0) found = real;
+  });
+  return found;
+}
+
+function infCampoInformeTieneValor(id) {
+  const el = document.getElementById(id);
+  return !!(el && String(el.value || '').trim() !== '');
+}
+
+function infSetCampoInformeMonto(id, monto) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const n = Number(monto) || 0;
+  el.value = (typeof fmtCL === 'function') ? fmtCL(n, 0, 0) : String(Math.round(n));
+  if (typeof formatNumericInputValue === 'function') formatNumericInputValue(el);
+}
+
+/**
+ * Copia banco, caja y venta de ayer desde SAC al formulario.
+ * No pisa un campo ya escrito salvo que Diego confirme el reemplazo.
+ * No guarda en la nube: solo llena el formulario.
+ */
+function infCopiarSaldosSac() {
+  const fecha = (document.getElementById('inf-fecha') || {}).value || '';
+  const ayer = fecha ? infYmdAddDays(fecha, -1) : '';
+  const banco = Math.round(Number(state.cajaEmpresa && state.cajaEmpresa.banco) || 0);
+  const caja = Math.round(Number(state.sacEfectivo) || 0);
+  const venta = ayer ? infSacVentaRealDeFecha(ayer) : null;
+
+  const plan = [
+    { id: 'inf-banco', label: 'Banco', valor: banco, hay: true },
+    { id: 'inf-caja', label: 'Caja', valor: caja, hay: true },
+    { id: 'inf-venta', label: 'Venta de ayer', valor: venta, hay: venta != null && venta > 0 }
+  ];
+
+  const aLlenar = [];
+  const aPisar = [];
+  plan.forEach(function(f) {
+    if (!f.hay) return;
+    if (!infCampoInformeTieneValor(f.id)) aLlenar.push(f);
+    else {
+      const actual = parseNumCL((document.getElementById(f.id) || {}).value, f.id === 'inf-banco');
+      if (Math.round(Number(actual) || 0) !== Math.round(Number(f.valor) || 0)) aPisar.push(f);
+    }
+  });
+
+  if (!aLlenar.length && !aPisar.length) {
+    if (venta == null || !(venta > 0)) {
+      notify('SAC no tiene venta real de ayer' + (ayer ? ' (' + ayer + ')' : '') + '. Banco y caja ya coinciden o no hay nada nuevo que copiar.');
+    } else {
+      notify('Los saldos de Semana Actual ya están en el informe.');
+    }
+    return;
+  }
+
+  let reemplazar = true;
+  if (aPisar.length) {
+    const detalle = aPisar.map(function(f) {
+      return '• ' + f.label + ': en el informe ' + infFmt(parseNumCL(document.getElementById(f.id).value, f.id === 'inf-banco') || 0) + ' → SAC ' + infFmt(f.valor);
+    }).join('\n');
+    reemplazar = confirm(
+      'Estos campos del informe ya tienen un valor distinto al de Semana Actual:\n\n' +
+      detalle +
+      '\n\n¿Reemplazarlos con los saldos de SAC?\nAceptar = reemplazar. Cancelar = dejar lo que ya escribiste.'
+    );
+  }
+
+  aLlenar.forEach(function(f) { infSetCampoInformeMonto(f.id, f.valor); });
+  if (reemplazar) aPisar.forEach(function(f) { infSetCampoInformeMonto(f.id, f.valor); });
+  infCalcLive();
+
+  const copiados = aLlenar.concat(reemplazar ? aPisar : []).map(function(f) { return f.label; });
+  let msg = copiados.length
+    ? '✅ Copiado desde Semana Actual: ' + copiados.join(', ') + '.'
+    : 'Se dejaron los valores que ya estaban en el informe.';
+  if (!(venta > 0)) msg += ' No había venta real de ayer en SAC.';
+  const chica = Math.round(Number(state.sacCajaChica) || 0);
+  if (chica > 0) msg += ' Caja chica SAC ' + infFmt(chica) + ' no se copia: el informe no tiene ese campo.';
+  notify(msg);
+}
+
 // Save informe to state for persistence
 function infGuardarEnState() {
   if (!state.informesDiarios) state.informesDiarios = [];
@@ -24891,11 +25126,16 @@ function infGuardarEnState() {
   }
   // Keep only last 60 informes
   if (state.informesDiarios.length > 60) state.informesDiarios = state.informesDiarios.slice(-60);
+  const sync = infSyncPropinaPagada(d.fecha, propina);
   markUnsaved();
   infRenderHistorial();
+  if (typeof updateTotalDisponible === 'function') updateTotalDisponible();
   if (typeof saveState === 'function') {
     saveState('Informe diario ' + (d.fecha || ''), true);
   }
+  if (sync && sync.accion === 'creada') notify('💵 Propina guardada en Propinas como pagada');
+  else if (sync && sync.accion === 'actualizada') notify('💵 Propina de Propinas actualizada (pagada)');
+  else if (sync && sync.accion === 'actualizada-cero') notify('💵 Propinas: la propina de esa fecha quedó en $0 y pagada');
   return true;
 }
 
@@ -25187,17 +25427,13 @@ function infCopiarTextoDesdePreview() {
   infCopiarTexto(true);
 }
 
-function infGenerar() {
+async function infGenerar() {
+  if (window._infGenerando) return;
+  window._infGenerando = true;
+  try {
   const d = infRecolectar();
-  const propRaw = String(document.getElementById('inf-propina')?.value || '').trim();
-  const propinaVacia = !propRaw || !(d.propina > 0);
-  if (propinaVacia) {
-    const seguir = confirm(
-      '⚠ No hay monto de propina ingresado.\n\n' +
-      'El informe se guardará sin propina del día.\n\n' +
-      '¿Continuar de todas formas?\n' +
-      '(Cancelar = volver a ingresar la propina)'
-    );
+  if (infPropinaVaciaAhora()) {
+    const seguir = await infPreguntarSinPropina();
     if (!seguir) {
       const propEl = document.getElementById('inf-propina');
       if (propEl) {
@@ -25270,6 +25506,9 @@ function infGenerar() {
   setTimeout(function() {
     infOpenWhatsappPreview({ afterSave: true });
   }, 160);
+  } finally {
+    window._infGenerando = false;
+  }
 }
 
 function infApplyBancoCajaToSac(d) {
@@ -25366,7 +25605,7 @@ function infCopiarTexto(fromPreview) {
 }
 
 function infReset() {
-  ['inf-banco','inf-venta','inf-caja','inf-notas'].forEach(id=>{
+  ['inf-banco','inf-venta','inf-caja','inf-notas','inf-propina'].forEach(id=>{
     const el=document.getElementById(id); if(el) el.value='';
   });
   ['inf-ingresos-list','inf-cargas-list'].forEach(id=>{
@@ -27599,7 +27838,7 @@ function propRender() {
   } catch (eW) {}
   const days = (typeof vsGetWeekSac === 'function') ? vsGetWeekSac(propPeriodoKey()) : [];
   const ventaReal = (days || []).filter(d => d && (d.cerrado || d.real > 0)).reduce((s,d)=>s+(d.real||0),0);
-  const propsSemana = state.propinas.filter(p => propFechaInPeriodo(p.fecha, periodo));
+  const propsSemana = state.propinas.filter(p => propFechaInPeriodo(p.fecha, periodo) && !(infPropinaEsDeInforme(p) && !(Number(p.monto) > 0)));
   const fechaDefault = propDefaultFecha();
   const todayYmd = new Date().toISOString().slice(0, 10);
   const fechaMax = periodo.end < todayYmd ? periodo.end : todayYmd;
@@ -28336,9 +28575,9 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.21.2"></script>
-<script src="js/materia-prima.js?v=2026.12.21.2"></script>
-<script src="js/pactos-cxp.js?v=2026.12.21.2"></script>
+<script src="js/sac.js?v=2026.12.22.1"></script>
+<script src="js/materia-prima.js?v=2026.12.22.1"></script>
+<script src="js/pactos-cxp.js?v=2026.12.22.1"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
