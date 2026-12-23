@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.22.1",
-  "notes": "Informe diario: propina junto a egresos, confirmación si va en blanco o 0, sync a Propinas como pagada, y copia de saldos SAC."
+  "version": "2026.12.23.1",
+  "notes": "Pactos: la lista de la semana 21–27 dic conserva las cuotas ya guardadas en la nube, incluida Aseo, y no vuelve al catálogo de 10."
 }
