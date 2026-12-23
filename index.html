@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="cerebrus-version" content="2026.12.23.1">
+<meta name="cerebrus-version" content="2026.12.23.2">
 <title>CEREBRUS — Gastronomy Suite · Aquí Jaime</title>
 <script>
 (function(){
@@ -24,7 +24,7 @@
     }
   } catch(e){}
   // Si el navegador abrió una copia vieja de esta página, recargar la versión publicada.
-  var bootVer = '2026.12.23.1';
+  var bootVer = '2026.12.23.2';
   var guardKey = 'cerebrus_boot_reload';
   fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function(r) {
     return r.json();
@@ -1964,8 +1964,11 @@ body.dark-mode .sac-res-mov{border-color:rgba(255,255,255,.08);}
 .mp-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 16px;background:linear-gradient(180deg,#f0fdfa,#ecfeff);border-bottom:1px solid var(--sac-line);}
 .mp-kpis{display:flex;gap:16px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--sac-line);font-size:12px;}
 .mp-kpis b{display:block;font-size:16px;}
-.mp-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(90px,.6fr) 90px minmax(220px,1.2fr);gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--sac-line);font-size:12px;}
-.mp-row.edit{grid-template-columns:1.4fr .8fr .8fr .7fr auto auto;}
+.mp-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(90px,.6fr) 90px minmax(240px,1.3fr);gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--sac-line);font-size:12px;}
+.mp-row.edit{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;}
+.mp-edit-lbl{display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:700;color:#64748b;flex:1 1 120px;min-width:110px;}
+.mp-edit-lbl .sac-edit-inp{width:100%;box-sizing:border-box;}
+.mp-edit-actions{display:flex;gap:4px;align-items:center;padding-bottom:1px;flex:0 0 auto;}
 .mp-row.pausa{background:rgba(99,102,241,.05);}
 .mp-row.pagado{opacity:.7;}
 .mp-row.pagado .mp-name{text-decoration:line-through;}
@@ -4725,7 +4728,7 @@ body.dark-mode .sac-toolbar-fold{background:#1c1c1e;border-color:rgba(255,255,25
           <div id="mp-sac-status" style="align-self:center;color:#0f766e;font-weight:700;"></div>
         </div>
         <div id="mp-list"></div>
-        <p class="mp-note">Pausa, quitar, modificar o pagar un proveedor cambia el total pendiente. Si ya enviaste la lista, el ítem <b>Materia prima</b> del SAC sigue ese total. Pausados, pagados y filas sin monto no suman.</p>
+        <p class="mp-note">Cada fila se puede modificar: proveedor, factura o referencia, monto y pagado. <b>Abono</b> registra un pago parcial o total: baja el pendiente de esa fila y el ítem <b>Materia prima</b> del SAC. Pausa, quitar o agregar también actualiza el total. Pausados, pagados y filas sin monto no suman. Una fila pagada queda visible y no suma.</p>
       </details>
 
       <div class="sac-bottom-folds">
@@ -8142,7 +8145,7 @@ let _lastConflictInfo = { user:'', date:'', keys:[] };
 let _lastConflictVoiceKey = '';
 let _hasOtherOnlineUsers = false;
 let _hasSacConcurrencyPeers = false;
-const APP_VERSION = '2026.12.23.1';
+const APP_VERSION = '2026.12.23.2';
 let _versionCheckTimer = null;
 let _versionPromptOpen = false;
 const CEREBRUS_VERSION_RELOAD_GUARD_KEY = 'cerebrus_ver_reload_guard';
@@ -28575,9 +28578,9 @@ function psemEliminar(w, i) {
 }
 
 </script>
-<script src="js/sac.js?v=2026.12.23.1"></script>
-<script src="js/materia-prima.js?v=2026.12.23.1"></script>
-<script src="js/pactos-cxp.js?v=2026.12.23.1"></script>
+<script src="js/sac.js?v=2026.12.23.2"></script>
+<script src="js/materia-prima.js?v=2026.12.23.2"></script>
+<script src="js/pactos-cxp.js?v=2026.12.23.2"></script>
 <script>
 
 // ── UNSAVED CHANGES ──
