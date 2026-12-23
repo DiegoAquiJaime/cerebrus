@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.23.1",
-  "notes": "Pactos: la lista de la semana 21–27 dic conserva las cuotas ya guardadas en la nube, incluida Aseo, y no vuelve al catálogo de 10."
+  "version": "2026.12.23.2",
+  "notes": "Materia prima: cada fila se puede editar (proveedor, factura, monto y pagado) y abonar; el pendiente y el SAC bajan con el abono."
 }
