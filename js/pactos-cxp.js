@@ -2148,6 +2148,9 @@ function pactosCxpSuggestWeekFromCuotas() {
 /**
  * Lista semanal de abonos a pactos.
  * Semana 14/12/2026: catálogo fijo de 10 pactos · total $3.145.430.
+ * Semana 21/12/2026: catálogo de arranque con los 10 pactos de esa semana
+ * más Aseo cuota 2. Si la nube ya tiene semana_abonos, esa lista se conserva
+ * (incluye pactos extra) y no se reescribe al catálogo.
  * Otras semanas: pactos activos; cuota de la semana, atrasada o sin fecha;
  * si no queda cuota abierta, usa el abono semanal de condiciones.
  * No adelanta cheques ni cuotas con fecha posterior al domingo.
@@ -2171,7 +2174,7 @@ var PACTOS_CXP_SEMANA_ABONOS_FIJAS = {
     ]
   },
   '21/12/2026': {
-    total: 3145430,
+    total: 3332669,
     fecha_prevista: '27/12/2026',
     nota: 'Abonos pactos 21–27/12/2026 · cuotas previstas 27/12/2026',
     items: [
@@ -2184,7 +2187,8 @@ var PACTOS_CXP_SEMANA_ABONOS_FIJAS = {
       { pacto_id: 'PAC-COS-V1', proveedor_id: 'PRV-COS', monto: 200000, nombre: 'Logística Costera' },
       { pacto_id: 'PAC-VAL-V1', proveedor_id: 'PRV-VAL', monto: 200000, nombre: 'Valea Internacional' },
       { pacto_id: 'PAC-SEV-V1', proveedor_id: 'PRV-SEV', monto: 200000, nombre: 'Seven SpA (Pan)' },
-      { pacto_id: 'PAC-HIE-V1', proveedor_id: 'PRV-HIE', monto: 150000, nombre: 'Hielo Escalona' }
+      { pacto_id: 'PAC-HIE-V1', proveedor_id: 'PRV-HIE', monto: 150000, nombre: 'Hielo Escalona' },
+      { pacto_id: 'PAC-ASE-V1', proveedor_id: 'PRV-ASE', monto: 187239, nombre: 'Distribuidora de Artículos de Aseo' }
     ]
   }
 };
@@ -2446,7 +2450,7 @@ function pactosCxpEnsureWeekAbonoCuotas() {
   return created;
 }
 
-/** Semana 21–27/12/2026: catálogo fijo + cuotas previstas 27/12, sin marcar pagadas. */
+/** Semana 21–27/12/2026: conserva la lista ya guardada; si no hay, usa el catálogo. */
 function pactosCxpEnsureSemana2127() {
   pactosCxpEnsureState();
   var weekStart = '21/12/2026';
@@ -2455,11 +2459,8 @@ function pactosCxpEnsureSemana2127() {
   var d = pactosCxpD();
   if (!d.semana_abonos || typeof d.semana_abonos !== 'object') d.semana_abonos = {};
   var stored = d.semana_abonos[weekStart];
-  var same = stored && Array.isArray(stored.items) && stored.items.length === catalog.items.length &&
-    stored.items.every(function(it, i) {
-      return it && catalog.items[i] && it.pacto_id === catalog.items[i].pacto_id && Number(it.monto) === catalog.items[i].monto;
-    });
-  if (!same) d.semana_abonos[weekStart] = JSON.parse(JSON.stringify(catalog));
+  var hasStored = !!(stored && Array.isArray(stored.items) && stored.items.length);
+  if (!hasStored) d.semana_abonos[weekStart] = JSON.parse(JSON.stringify(catalog));
   var prevWeek = _pcxWeekStart;
   _pcxWeekStart = weekStart;
   pactosCxpEnsureWeekAbonoCuotas();
