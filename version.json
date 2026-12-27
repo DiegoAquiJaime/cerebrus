@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.23.2",
-  "notes": "Materia prima: cada fila se puede editar (proveedor, factura, monto y pagado) y abonar; el pendiente y el SAC bajan con el abono."
+  "version": "2026.12.27.2",
+  "notes": "Materia prima: cada fila se puede editar (proveedor, factura, monto y pagado) y abonar; el pendiente y el SAC bajan con el abono. Incluye la corrección de Abonar en Pactos."
 }
