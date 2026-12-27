@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.23.1",
-  "notes": "Pactos: la lista de la semana 21–27 dic conserva las cuotas ya guardadas en la nube, incluida Aseo, y no vuelve al catálogo de 10."
+  "version": "2026.12.27.1",
+  "notes": "Pactos: Abonar acepta el abono de la semana en pactos de saldo desconocido y lo aplica a la cuota de esa semana. Las fechas se ordenan cronológicamente."
 }
