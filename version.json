@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.27.1",
-  "notes": "Pactos: Abonar acepta el abono de la semana en pactos de saldo desconocido y lo aplica a la cuota de esa semana. Las fechas se ordenan cronológicamente."
+  "version": "2026.12.27.2",
+  "notes": "Materia prima: cada fila se puede editar (proveedor, factura, monto y pagado) y abonar; el pendiente y el SAC bajan con el abono. Incluye la corrección de Abonar en Pactos."
 }

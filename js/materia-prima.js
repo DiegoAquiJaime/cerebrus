@@ -145,6 +145,23 @@ function mpItemPendiente(it) {
   if (monto <= 0) return 0;
   return Math.max(0, monto - mpItemPagado(it));
 }
+function mpReconcilePago(it) {
+  if (!it || it.estado === 'pausa') return;
+  var monto = mpItemMonto(it);
+  var pagado = mpItemPagado(it);
+  if (monto > 0 && pagado >= monto) {
+    it.pagado = monto;
+    it.estado = 'pagado';
+  } else {
+    it.estado = 'pendiente';
+  }
+}
+function mpFmtInput(n) {
+  if (n == null || n === '') return '';
+  var v = Math.round(Number(n) || 0);
+  if (!v) return v === 0 ? '0' : '';
+  return typeof fmtInputCL === 'function' ? fmtInputCL(v) : String(v);
+}
 function mpWeekPendiente(week) {
   week = week || mpCurrentWeek(false);
   if (!week) return 0;
@@ -381,18 +398,22 @@ function mpRender() {
     if (it.factura) sub.push('F° ' + it.factura);
     if (it.rut) sub.push(it.rut);
     if (it.proveedor_id) sub.push('en Cerebrus');
-    if (mpItemPagado(it) > 0 && est !== 'pagado') sub.push('Abonado ' + mpFmt(mpItemPagado(it)));
+    if (it.monto != null && it.monto !== '') sub.push('Monto ' + mpFmt(mpItemMonto(it)));
+    if (mpItemPagado(it) > 0) sub.push('Pagado ' + mpFmt(mpItemPagado(it)));
+    if (est !== 'pagado' && est !== 'pausa' && mpItemPagado(it) > 0) sub.push('Pendiente ' + mpFmt(mpItemPendiente(it)));
     if (it.monto == null || it.monto === '') sub.push('Sin monto · no suma');
     var cls = est === 'pausa' ? ' pausa' : (est === 'pagado' ? ' pagado' : '');
     if (_mpEditId === it.id) {
       return '<div class="mp-row edit" id="mp-row-' + mpEsc(it.id) + '">' +
-        '<input class="sac-edit-inp" id="mp-e-prov" value="' + mpEsc(it.proveedor || '') + '" placeholder="Proveedor">' +
-        '<input class="sac-edit-inp" id="mp-e-fac" value="' + mpEsc(it.factura || '') + '" placeholder="Factura">' +
-        '<input class="sac-edit-inp" id="mp-e-rut" value="' + mpEsc(it.rut || '') + '" placeholder="RUT">' +
-        '<input class="sac-edit-inp" id="mp-e-monto" inputmode="numeric" value="' + (it.monto ? (typeof fmtInputCL === 'function' ? fmtInputCL(it.monto) : it.monto) : '') + '" placeholder="Monto">' +
+        '<label class="mp-edit-lbl">Proveedor<input class="sac-edit-inp" id="mp-e-prov" value="' + mpEsc(it.proveedor || '') + '" placeholder="Proveedor"></label>' +
+        '<label class="mp-edit-lbl">Factura o ref.<input class="sac-edit-inp" id="mp-e-fac" value="' + mpEsc(it.factura || '') + '" placeholder="Factura o referencia"></label>' +
+        '<label class="mp-edit-lbl">RUT<input class="sac-edit-inp" id="mp-e-rut" value="' + mpEsc(it.rut || '') + '" placeholder="RUT"></label>' +
+        '<label class="mp-edit-lbl">Monto<input class="sac-edit-inp" id="mp-e-monto" inputmode="numeric" value="' + (it.monto == null || it.monto === '' ? '' : mpFmtInput(it.monto)) + '" placeholder="Monto"></label>' +
+        '<label class="mp-edit-lbl">Pagado<input class="sac-edit-inp" id="mp-e-pagado" inputmode="numeric" value="' + mpFmtInput(mpItemPagado(it)) + '" placeholder="Pagado"></label>' +
+        '<div class="mp-edit-actions">' +
         '<button type="button" class="fac-btn primary" onclick="mpSaveEdit(\'' + it.id + '\')">Guardar</button>' +
         '<button type="button" class="fac-btn" onclick="mpCancelEdit()">✕</button>' +
-        '</div>';
+        '</div></div>';
     }
     return '<div class="mp-row' + cls + '" id="mp-row-' + mpEsc(it.id) + '">' +
       '<div><div class="mp-name">' + mpEsc(it.proveedor || '') + '</div>' +
@@ -404,7 +425,7 @@ function mpRender() {
           ? '<button type="button" class="fac-btn" onclick="mpTogglePausa(\'' + it.id + '\')">Reactivar</button>'
           : '<button type="button" class="fac-btn" onclick="mpTogglePausa(\'' + it.id + '\')">Pausa</button>') +
         (est !== 'pagado' && est !== 'pausa'
-          ? '<button type="button" class="fac-btn" onclick="mpPagar(\'' + it.id + '\')">Pagar</button>'
+          ? '<button type="button" class="fac-btn" onclick="mpAbono(\'' + it.id + '\')">Abono</button>'
           : '') +
         (est === 'pagado'
           ? '<button type="button" class="fac-btn" onclick="mpDeshacerPago(\'' + it.id + '\')">Deshacer</button>'
@@ -431,8 +452,8 @@ function mpTogglePausa(id) {
   if (!it) return;
   if (typeof pushUndo === 'function') pushUndo();
   if (it.estado === 'pausa') {
-    it.estado = mpItemPagado(it) > 0 && mpItemPendiente({ estado: 'pendiente', monto: it.monto, pagado: it.pagado }) <= 0 ? 'pagado' : 'pendiente';
-    if (mpItemMonto(it) > 0 && mpItemPagado(it) >= mpItemMonto(it)) it.estado = 'pagado';
+    it.estado = 'pendiente';
+    mpReconcilePago(it);
   } else {
     it._prevEstado = it.estado || 'pendiente';
     it.estado = 'pausa';
@@ -460,16 +481,21 @@ function mpSaveEdit(id) {
   var it = mpFindItem(id);
   if (!it) return;
   if (typeof pushUndo === 'function') pushUndo();
-  it.proveedor = (document.getElementById('mp-e-prov') || {}).value || it.proveedor;
-  it.factura = (document.getElementById('mp-e-fac') || {}).value || '';
-  it.rut = (document.getElementById('mp-e-rut') || {}).value || '';
+  var provNom = String((document.getElementById('mp-e-prov') || {}).value || '').trim();
+  if (provNom) it.proveedor = provNom;
+  it.factura = String((document.getElementById('mp-e-fac') || {}).value || '').trim();
+  it.rut = String((document.getElementById('mp-e-rut') || {}).value || '').trim();
   var monto = mpParseMonto((document.getElementById('mp-e-monto') || {}).value);
   it.monto = monto;
+  var pagadoRaw = String((document.getElementById('mp-e-pagado') || {}).value || '').trim();
+  var pagado = pagadoRaw ? mpParseMonto(pagadoRaw) : 0;
+  if (pagado == null) pagado = 0;
+  it.pagado = Math.max(0, pagado);
   var prov = mpFindProveedor(it.rut, it.proveedor);
   it.proveedor_id = prov ? prov.id : '';
-  if (it.estado === 'pagado' && mpItemMonto(it) > mpItemPagado(it)) it.estado = 'pendiente';
+  mpReconcilePago(it);
   _mpEditId = '';
-  mpAfterChange('Ítem modificado');
+  mpAfterChange('Ítem modificado · pendiente ' + mpFmt(mpWeekPendiente()));
 }
 function mpAgregar() {
   var prov = prompt('Proveedor', '');
@@ -485,24 +511,27 @@ function mpAgregar() {
   week.items.push(mpMakeItem({ proveedor: prov, factura: String(fac).trim(), rut: String(rut).trim(), monto: mpParseMonto(montoRaw) }, week.items.length));
   mpAfterChange('Ítem agregado');
 }
-function mpPagar(id) {
+function mpAbono(id) {
   var it = mpFindItem(id);
   if (!it) return;
-  if (it.estado === 'pausa') { notify('⚠ Quita la pausa antes de pagar'); return; }
+  if (it.estado === 'pausa') { notify('⚠ Quita la pausa antes de abonar'); return; }
   var pend = mpItemPendiente(it);
   if (pend <= 0) { notify('⚠ Este ítem no suma (sin monto o ya pagado)'); return; }
-  var raw = prompt('¿Cuánto se paga ahora de «' + it.proveedor + '»?\nPendiente: ' + mpFmt(pend), String(pend));
+  var raw = prompt('¿Cuánto abonas ahora a «' + it.proveedor + '»?\nPendiente: ' + mpFmt(pend) + '\nPuedes poner el total o una parte.', String(pend));
   if (raw == null) return;
   var add = mpParseMonto(raw);
   if (!add || add <= 0) { notify('⚠ Monto inválido'); return; }
   if (add > pend) add = pend;
   if (typeof pushUndo === 'function') pushUndo();
   it.pagado = mpItemPagado(it) + add;
-  if (mpItemPagado(it) >= mpItemMonto(it)) {
-    it.estado = 'pagado';
-    it.pagado = mpItemMonto(it);
-  }
-  mpAfterChange('Pago registrado · el SAC baja ' + mpFmt(add));
+  mpReconcilePago(it);
+  var queda = mpItemPendiente(it);
+  mpAfterChange(queda > 0
+    ? 'Abono ' + mpFmt(add) + ' · pendiente de la fila ' + mpFmt(queda) + ' · SAC Materia prima baja ' + mpFmt(add)
+    : 'Abono ' + mpFmt(add) + ' · fila pagada · SAC Materia prima baja ' + mpFmt(add));
+}
+function mpPagar(id) {
+  mpAbono(id);
 }
 function mpDeshacerPago(id) {
   var it = mpFindItem(id);
